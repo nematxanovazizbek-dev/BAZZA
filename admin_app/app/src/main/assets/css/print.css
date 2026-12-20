@@ -1,0 +1,236 @@
+/**
+ * BOZOR - Dekorativ va PVX Devor Panellari Boshqaruv Tizimi
+ * Print CSS - Chek va Invoyslarni Chop Etish Maxsus Uslublari
+ */
+
+/* Ekranda ko'rinuvchi chek modali */
+.receipt-container {
+    background: #ffffff;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 24px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius);
+    font-family: 'Courier New', Courier, monospace;
+    color: #000000;
+    line-height: 1.35;
+    box-sizing: border-box;
+}
+
+.receipt-header {
+    text-align: center;
+    border-bottom: 1px dashed #000000;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.receipt-logo-img {
+    max-height: 54px;
+    max-width: 160px;
+    object-fit: contain;
+    margin: 0 auto 8px auto;
+    display: block;
+}
+
+.receipt-logo {
+    font-size: 17px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+}
+
+.receipt-sub {
+    font-size: 11px;
+    line-height: 1.35;
+    color: #1e293b;
+}
+
+.receipt-meta {
+    font-size: 11.5px;
+    margin-bottom: 12px;
+    line-height: 1.45;
+    border-bottom: 1px dashed #000000;
+    padding-bottom: 10px;
+}
+
+.receipt-meta-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-bottom: 12px;
+}
+
+.receipt-table th {
+    text-align: left;
+    border-top: 1px solid #000000;
+    border-bottom: 1px solid #000000;
+    padding: 5px 0;
+    font-weight: 700;
+}
+
+.receipt-table td {
+    padding: 6px 0;
+    vertical-align: top;
+    border-bottom: 1px dotted #e2e8f0;
+}
+
+.receipt-item-title {
+    font-weight: 700;
+    color: #000000;
+}
+
+.receipt-item-spec {
+    font-size: 10px;
+    color: #475569;
+}
+
+.receipt-table .text-right {
+    text-align: right;
+}
+
+.receipt-table .text-center {
+    text-align: center;
+}
+
+.receipt-totals {
+    border-top: 1px dashed #000000;
+    padding-top: 8px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.receipt-totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+}
+
+.receipt-totals-row.grand-total {
+    font-size: 15px;
+    font-weight: 800;
+    border-top: 1.5px solid #000000;
+    border-bottom: 1.5px solid #000000;
+    padding: 8px 0;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+.receipt-footer {
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.4;
+    border-top: 1px dashed #000000;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+.receipt-policy {
+    font-size: 10px;
+    margin-top: 6px;
+    font-style: italic;
+    color: #334155;
+}
+
+.receipt-barcode-box {
+    text-align: center;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dotted #000000;
+}
+
+.receipt-barcode {
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    letter-spacing: 4px;
+    font-weight: 900;
+}
+
+.receipt-barcode-number {
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 2px;
+}
+
+/* Standart ekranda print rootni yashirish */
+#printReceiptRoot {
+    display: none;
+}
+
+/* ==========================================
+   @MEDIA PRINT QOIDALARI (Thermal & Browser Print)
+   ========================================== */
+@media print {
+    @page {
+        margin: 4mm 2mm;
+        size: 80mm auto;
+    }
+
+    html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        color: #000000 !important;
+        font-family: 'Courier New', Courier, monospace !important;
+    }
+
+    /* Brauzer interfeysi va boshqa hamma narsani butunlay yashirish */
+    .app-container,
+    .sidebar,
+    .topbar,
+    .sidebar-overlay,
+    .modal,
+    .modal-backdrop,
+    .toast-container,
+    button,
+    nav,
+    aside,
+    header {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Faqatgina alohida print root elementini chiqarish */
+    #printReceiptRoot {
+        display: block !important;
+        visibility: visible !important;
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 80mm !important;
+        margin: 0 auto !important;
+        padding: 4mm !important;
+        box-sizing: border-box !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    #printReceiptRoot * {
+        visibility: visible !important;
+    }
+
+    #printReceiptRoot .receipt-container {
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+    }
+
+    #printReceiptRoot .receipt-table td {
+        border-bottom: 1px solid #000000 !important;
+    }
+}

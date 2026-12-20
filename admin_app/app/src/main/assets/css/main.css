@@ -1,0 +1,706 @@
+/**
+ * BAZZAR - Savdo va Ombor Boshqaruvi Tizimi
+ * Main CSS - Layout, Tipografiya, Ranglar, Theme Tokenlar va Asosiy Struktura
+ * Mobil (360px - 430px) birinchi va barcha ekranlarga moslashtirilgan
+ */
+
+:root, [data-theme="light"] {
+    color-scheme: only light;
+
+    /* ==========================================
+       THEME TIZIMI (KUN / YORUG' REJIM)
+       WCAG AAA / AA muvofiq, markaziy juftliklar
+       ========================================== */
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --on-primary: #ffffff;
+
+    /* Tizimdagi boshqa komponentlar bilan 100% moslik (Aliases) */
+    --bg-main: var(--bg);
+    --bg-card: var(--surface);
+    --bg-card-subtle: var(--surface-2);
+    --bg-input: var(--surface);
+    --border-color: #cbd5e1;
+    --border-light: #e2e8f0;
+    --border: var(--border-color);
+
+    --text-main: var(--text);
+    --text-white: #ffffff;
+
+    /* WCAG AA Asosiy Ranglar */
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --primary-dark: #1e40af;
+
+    --success: #047857;          /* WCAG AA muvofiq yashil */
+    --success-hover: #065f46;
+    --success-light: #ecfdf5;
+
+    --warning: #b45309;          /* WCAG AA muvofiq to'q sariq */
+    --warning-hover: #92400e;
+    --warning-light: #fffbeb;
+
+    --danger: #b91c1c;           /* WCAG AA muvofiq qizil */
+    --danger-hover: #991b1b;
+    --danger-light: #fef2f2;
+
+    --purple: #6d28d9;
+    --purple-light: #f5f3ff;
+
+    /* Badge va maxsus elementlar */
+    --badge-blue-bg: #e0f2fe;
+    --badge-blue-text: #0369a1;
+    --badge-amber-bg: #fef3c7;
+    --badge-amber-text: #d97706;
+    --badge-gray-bg: #f1f5f9;
+    --badge-gray-text: #475569;
+
+    /* Pastki panel */
+    --bottom-nav-bg: var(--surface);
+    --bottom-nav-border: var(--border-color);
+    --bottom-nav-active: var(--primary);
+
+    /* Grafiklar */
+    --chart-grid: rgba(0, 0, 0, 0.06);
+    --chart-text: #475569;
+    --chart-border: #ffffff;
+
+    /* Soya va radius */
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08);
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+    --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+
+    /* MARKAZIY SHRIFT O'LCHAMLARI (Theme Tokenlar) */
+    --font-xs: 13px;             /* badge, mayda meta (min 13px) */
+    --font-sm: 14px;             /* ikkilamchi matn, pastki panel, yordamchi matn (kamida 14px) */
+    --font-base: 16px;           /* asosiy matn, input, select, tugmalar (kamida 16px) */
+    --font-md: 18px;             /* kichik sarlavha, muhim yozuvlar */
+    --font-lg: 20px;             /* o'rta sarlavha, karta summalar */
+    --font-xl: 24px;             /* katta summalar */
+    --font-2xl: 28px;            /* asosiy kassa ko'rsatkichlari */
+
+    --line-height-base: 1.5;     /* 1.4 - 1.6 qulay oraliq */
+
+    --topbar-height: 64px;
+    --bottom-nav-height: 62px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"],
+[data-theme="light"] body {
+    color-scheme: only light;
+}
+
+/* ==========================================
+   TUN REJIMI (DARK MODE) - WCAG AA
+   APK bilan bir xil qulay to'q ko'k-kulrang fon (#0f172a),
+   sirt (#1e293b) va ko'zni charchatmaydigan yorug' matn (#f1f5f9)
+   ========================================== */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-light: #64748b;
+    --on-primary: #ffffff;
+
+    --bg-main: var(--bg);
+    --bg-card: var(--surface);
+    --bg-card-subtle: var(--surface-2);
+    --bg-input: #172033;
+    --border-color: #334155;
+    --border-light: #243247;
+    --border: var(--border-color);
+
+    --text-main: var(--text);
+    --text-white: #ffffff;
+
+    --primary: #3b82f6;          /* Tun rejimida o'qiluvchi moviy */
+    --primary-hover: #60a5fa;
+    --primary-light: rgba(59, 130, 246, 0.16);
+    --primary-dark: #1d4ed8;
+
+    --success: #10b981;          /* Tun rejimida aniq ko'rinuvchi yashil */
+    --success-hover: #34d399;
+    --success-light: rgba(16, 185, 129, 0.16);
+
+    --warning: #f59e0b;          /* Tun rejimida aniq sariq */
+    --warning-hover: #fbbf24;
+    --warning-light: rgba(245, 158, 11, 0.16);
+
+    --danger: #f87171;           /* Tun rejimida aniq qizil */
+    --danger-hover: #fca5a5;
+    --danger-light: rgba(248, 113, 113, 0.16);
+
+    --purple: #a78bfa;
+    --purple-light: rgba(167, 139, 250, 0.16);
+
+    /* Badge va maxsus elementlar tun rejimida */
+    --badge-blue-bg: rgba(2, 132, 199, 0.25);
+    --badge-blue-text: #7dd3fc;
+    --badge-amber-bg: rgba(217, 119, 6, 0.2);
+    --badge-amber-text: #fbbf24;
+    --badge-gray-bg: rgba(148, 163, 184, 0.15);
+    --badge-gray-text: #cbd5e1;
+
+    --bottom-nav-bg: var(--surface);
+    --bottom-nav-border: var(--border-color);
+    --bottom-nav-active: #60a5fa;
+
+    /* Grafiklar tun rejimida */
+    --chart-grid: rgba(255, 255, 255, 0.08);
+    --chart-text: #94a3b8;
+    --chart-border: #1e293b;
+
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.35);
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.45);
+    --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.55);
+}
+
+/* Reset & Global */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: var(--line-height-base);
+    font-size: var(--font-base);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-light);
+}
+
+/* Asosiy Layout */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+}
+
+/* ==========================================
+   SIDEBAR VA OVERLAY - Olib tashlangan (Navigatsiya pastki panelda)
+   ========================================== */
+.sidebar, .sidebar-overlay {
+    display: none !important;
+}
+
+/* ==========================================
+   ASOSIY MAZMUN QISMI (Main Content Area)
+   ========================================== */
+.main-wrapper {
+    flex: 1;
+    min-width: 0;
+    margin-left: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    background-color: var(--bg-main);
+    transition: var(--transition);
+}
+
+/* Header / Topbar */
+.topbar {
+    min-height: var(--topbar-height);
+    height: auto;
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px clamp(12px, 3vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+/* Kun / Tun Rejimi Tugmasi */
+.theme-toggle-btn {
+    background-color: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    cursor: pointer;
+    padding: 8px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.theme-toggle-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.page-title-box {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.page-title {
+    font-size: clamp(16px, 3.8vw, 19px);
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.25;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.page-subtitle {
+    font-size: var(--font-sm);
+    color: var(--text-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.system-clock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--bg-card-subtle);
+    padding: 6px 12px;
+    min-height: 42px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.system-clock svg {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   CONTENT BODY (Pastki panel uchun yetarli bo'sh joy bilan)
+   ========================================== */
+.content-body {
+    padding: clamp(12px, 3vw, 24px);
+    padding-bottom: calc(var(--bottom-nav-height) + 24px + var(--safe-bottom));
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+/* View Sections */
+.app-view {
+    display: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.app-view.active {
+    display: block;
+    animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   PASTKI NAVIGATSIYA PANELİ (BOTTOM NAVIGATION BAR)
+   Rasm 3 uslubida: Doimiy, ixcham (~64px), gorizontal scroll-snap,
+   chetlarida yumshoq fade effekti, safe-area ni bitta hisoblash
+   ========================================== */
+.bottom-nav-wrapper {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    height: calc(var(--bottom-nav-height) + var(--safe-bottom));
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+
+/* Chetlarida so'nish (Fade effect) */
+.bottom-nav-wrapper::before,
+.bottom-nav-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: var(--safe-bottom);
+    width: 16px;
+    z-index: 905;
+    pointer-events: none;
+    opacity: 0.95;
+    transition: opacity 0.2s ease;
+}
+
+.bottom-nav-wrapper::before {
+    left: 0;
+    background: linear-gradient(to right, var(--bottom-nav-bg), transparent);
+}
+
+.bottom-nav-wrapper::after {
+    right: 0;
+    background: linear-gradient(to left, var(--bottom-nav-bg), transparent);
+}
+
+/* Klaviatura ochilganda pastki panelni to'liq yashirish */
+body.keyboard-open .bottom-nav-wrapper {
+    transform: translateY(100%);
+    pointer-events: none;
+}
+
+.bottom-nav {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    background-color: var(--bottom-nav-bg);
+    border-top: 1px solid var(--bottom-nav-border);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    height: calc(var(--bottom-nav-height) + var(--safe-bottom));
+    padding: 0 0 var(--safe-bottom) 0;
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 10px;
+    scrollbar-width: none; /* Firefox */
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bottom-nav::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+}
+
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 66px;
+    flex: 0 0 auto;
+    height: var(--bottom-nav-height);
+    padding: 6px 6px 8px 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    scroll-snap-align: center;
+    box-sizing: border-box;
+}
+
+.bottom-nav-item:active {
+    transform: scale(0.95);
+}
+
+.bottom-nav-item svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.1;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.bottom-nav-item span {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-overflow: clip;
+    overflow: visible;
+}
+
+/* Faol Bo'lim */
+.bottom-nav-item.active {
+    color: var(--bottom-nav-active);
+}
+
+.bottom-nav-item.active svg {
+    stroke-width: 2.5;
+    transform: translateY(-1px);
+}
+
+.bottom-nav-item.active span {
+    font-weight: 700;
+}
+
+/* Faol indikator chizig'i */
+.bottom-nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 18%;
+    right: 18%;
+    height: 3px;
+    background-color: var(--bottom-nav-active);
+    border-radius: 0 0 4px 4px;
+}
+
+/* Badge (Masalan kam qolgan tovarlar soni) */
+.bottom-nav-badge {
+    position: absolute;
+    top: 3px;
+    right: 10px;
+    background-color: var(--danger);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+    line-height: 1.3;
+}
+
+[data-theme="dark"] .bottom-nav-badge {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+/* ==========================================
+   RESPONSIV LAYOUT - Mobile-First Tizimi
+   Breakpoints: <=360px, 361-480px, 481-767px, 768-1023px, >=1024px
+   ========================================== */
+
+/* 1. Kichik Mobil (<= 360px) */
+@media (max-width: 360px) {
+    .topbar {
+        padding: 6px 8px;
+        min-height: 52px;
+    }
+    .page-title {
+        font-size: 15.5px;
+    }
+    .page-subtitle {
+        display: none;
+    }
+    .theme-toggle-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 6px;
+    }
+    .topbar-right .topbar-pos-btn {
+        padding: 8px 10px;
+        min-width: 44px;
+        min-height: 44px;
+        gap: 0;
+    }
+    .topbar-pos-btn-text {
+        display: none !important;
+    }
+    .system-clock, .topbar-web-btn {
+        display: none !important;
+    }
+    .content-body {
+        padding: 8px;
+        padding-bottom: calc(var(--bottom-nav-height) + 18px + var(--safe-bottom));
+    }
+    .bottom-nav-item {
+        min-width: 62px;
+        padding: 4px 4px 6px 4px;
+    }
+    .bottom-nav-item span {
+        font-size: 13px;
+    }
+}
+
+/* 2. Standart Mobil (361px - 480px) */
+@media (min-width: 361px) and (max-width: 480px) {
+    .topbar {
+        padding: 8px 10px;
+        min-height: 54px;
+    }
+    .page-title {
+        font-size: 16.5px;
+    }
+    .page-subtitle {
+        display: none;
+    }
+    .system-clock, .topbar-web-btn {
+        display: none !important;
+    }
+    .content-body {
+        padding: 10px;
+        padding-bottom: calc(var(--bottom-nav-height) + 20px + var(--safe-bottom));
+    }
+    .bottom-nav-item {
+        min-width: 66px;
+    }
+}
+
+/* 3. Katta Mobil va Planshet (481px - 767px) */
+@media (min-width: 481px) and (max-width: 767px) {
+    .topbar {
+        padding: 8px 14px;
+        min-height: 56px;
+    }
+    .page-title {
+        font-size: 17.5px;
+    }
+    .system-clock, .topbar-web-btn {
+        display: none !important;
+    }
+    .content-body {
+        padding: 14px;
+        padding-bottom: calc(var(--bottom-nav-height) + 22px + var(--safe-bottom));
+    }
+    .bottom-nav-item {
+        min-width: 72px;
+    }
+}
+
+/* 4. Planshet va Kichik Noutbuk (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .topbar {
+        padding: 10px 18px;
+        min-height: 60px;
+    }
+    .page-title {
+        font-size: 18.5px;
+    }
+    .page-subtitle {
+        display: block;
+    }
+    .system-clock {
+        display: flex;
+    }
+    .topbar-web-btn {
+        display: inline-flex !important;
+    }
+    .content-body {
+        padding: 18px;
+        padding-bottom: calc(var(--bottom-nav-height) + 24px + var(--safe-bottom));
+    }
+    .bottom-nav-item {
+        min-width: 76px;
+    }
+}
+
+/* 5. Katta Ekranlar / Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+    .topbar {
+        padding: 10px 24px;
+        min-height: var(--topbar-height);
+    }
+    .content-body {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
+        padding-bottom: calc(var(--bottom-nav-height) + 40px);
+    }
+    .bottom-nav-wrapper::before,
+    .bottom-nav-wrapper::after {
+        display: none !important;
+    }
+    .bottom-nav {
+        justify-content: center;
+    }
+    .bottom-nav-item {
+        min-width: 90px;
+        padding: 6px 14px 8px 14px;
+    }
+}

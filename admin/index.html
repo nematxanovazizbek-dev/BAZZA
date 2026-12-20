@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" id="colorSchemeMeta" content="only light">
+    <meta name="supported-color-schemes" id="supportedColorSchemesMeta" content="only light">
+    <title>BAZZAR - Savdo va Ombor Boshqaruvi Tizimi</title>
+    
+    <!-- Dastlabki yuklanishda oq chaqnashi bo'lmasligi va APK kabi qurilma rejimiga mos ochilishi uchun -->
+    <script>
+        (function() {
+            try {
+                var saved = localStorage.getItem('bazzar_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+                var csVal = theme === 'dark' ? 'dark' : 'only light';
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.style.colorScheme = csVal;
+                var csm = document.getElementById('colorSchemeMeta');
+                if (csm) csm.setAttribute('content', csVal);
+                var scs = document.getElementById('supportedColorSchemesMeta');
+                if (scs) scs.setAttribute('content', csVal);
+                if (window.ReactNativeWebView) {
+                    document.documentElement.style.setProperty('--safe-bottom', '0px');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    <!-- Google Fonts: Inter (offline-safe fallback) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js Offline Local Bundle -->
+    <script src="js/chart.umd.min.js"></script>
+
+    <!-- CSS Uslublar -->
+    <link rel="stylesheet" href="css/main.css?v=2.0.0">
+    <link rel="stylesheet" href="css/components.css?v=2.0.0">
+    <link rel="stylesheet" href="css/pos.css?v=2.0.0">
+    <link rel="stylesheet" href="css/print.css?v=2.0.0">
+    <link rel="manifest" href="./manifest.json?v=2.0.0">
+    <meta name="theme-color" id="themeColorMeta" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BAZZAR Admin">
+    <script>
+        (function() {
+            try {
+                var t = document.documentElement.getAttribute('data-theme');
+                var m = document.getElementById('themeColorMeta');
+                if (m) m.setAttribute('content', t === 'dark' ? '#1e293b' : '#ffffff');
+            } catch(e) {}
+        })();
+    </script>
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png?v=1.0.6">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=1.0.6">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ==========================================
+             ASOSIY OYNA (MAIN WRAPPER)
+             ========================================== -->
+        <main class="main-wrapper">
+            <!-- Yuqori Header (Topbar) -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <!-- Kun / Tun rejimi tugmasi (oy/quyosh ikonkasi) -->
+                    <button class="theme-toggle-btn" id="themeToggleBtn" onclick="Theme.toggle()" aria-label="Kun/Tun rejimini almashtirish" title="Kun/Tun rejimini almashtirish">
+                        <svg id="themeToggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                    <div class="page-title-box">
+                        <h1 class="page-title" id="pageMainTitle">Boshqaruv Paneli</h1>
+                        <span class="page-subtitle" id="pageSubTitle">Savdo va omborning umumiy holati</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Jonli Soat -->
+                    <div class="system-clock">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span id="systemClockTime">00:00:00</span>
+                        <span class="clock-date" style="color: var(--border-color);">|</span>
+                        <span class="clock-date" id="systemClockDate">01.01.2026</span>
+                    </div>
+
+                    <!-- Veb-saytni ochish tugmasi -->
+                    <a href="#" onclick="App.openWebsite(event)" class="btn btn-outline btn-sm topbar-web-btn" title="Mijozlar uchun DECO LUXE veb-saytini ochish" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <span>🌐 Veb-sayt</span>
+                    </a>
+
+                    <!-- Kassa Tezkor Tugmasi -->
+                    <button class="btn btn-success btn-sm topbar-pos-btn" onclick="App.navigateTo('pos')" title="Yangi Savdo (POS)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        <span class="topbar-pos-btn-text">Yangi Savdo</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Asosiy Sahifalar Maydoni -->
+            <section class="content-body">
+                <!-- 1. Boshqaruv Paneli -->
+                <div class="app-view" id="dashboardView"></div>
+
+                <!-- 2. Mahsulotlar va Ombor -->
+                <div class="app-view" id="productsView"></div>
+
+                <!-- 3. Kassa / Savdo (POS) -->
+                <div class="app-view" id="posView"></div>
+
+                <!-- 4. Savdolar Jurnali -->
+                <div class="app-view" id="salesView"></div>
+
+                <!-- 5. Mijozlar Bazasi -->
+                <div class="app-view" id="customersView"></div>
+
+                <!-- 6. Qarzlar (Qarz Daftari) -->
+                <div class="app-view" id="debtsView"></div>
+
+                <!-- 7. Qaytish (Vozvrat) -->
+                <div class="app-view" id="returnsView"></div>
+
+                <!-- 8. Ta'minotchilar -->
+                <div class="app-view" id="suppliersView"></div>
+
+                <!-- 9. Biznes Xarajatlari / Kassa -->
+                <div class="app-view" id="expensesView"></div>
+
+                <!-- 10. Tahlil va Hisobotlar -->
+                <div class="app-view" id="reportsView"></div>
+
+                <!-- 11. Tizim Sozlamalari -->
+                <div class="app-view" id="settingsView"></div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             DOIMIY PASTKI NAVIGATSIYA PANELI (BOTTOM NAV)
+             ========================================== -->
+        <div class="bottom-nav-wrapper">
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="bottom-nav-item active" data-view="dashboard" onclick="App.navigateTo('dashboard')" title="Asosiy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Asosiy</span>
+            </button>
+            <button class="bottom-nav-item" data-view="pos" onclick="App.navigateTo('pos')" title="Sotuv">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span>Sotuv</span>
+            </button>
+            <button class="bottom-nav-item" data-view="sales" onclick="App.navigateTo('sales')" title="Savdolar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>Savdolar</span>
+            </button>
+            <button class="bottom-nav-item" data-view="products" onclick="App.navigateTo('products')" title="Ombor">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span>Ombor</span>
+                <span class="bottom-nav-badge" id="bottomNavLowStockBadge" style="display: none;">0</span>
+            </button>
+            <button class="bottom-nav-item" data-view="expenses" onclick="App.navigateTo('expenses')" title="Kassa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                <span>Kassa</span>
+            </button>
+            <button class="bottom-nav-item" data-view="customers" onclick="App.navigateTo('customers')" title="Mijozlar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Mijozlar</span>
+            </button>
+            <button class="bottom-nav-item" data-view="debts" onclick="App.navigateTo('debts')" title="Qarzlar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                <span>Qarzlar</span>
+                <span class="bottom-nav-badge" id="bottomNavDebtBadge" style="display: none;">0</span>
+            </button>
+            <button class="bottom-nav-item" data-view="returns" onclick="App.navigateTo('returns')" title="Qaytish">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Qaytish</span>
+            </button>
+            <button class="bottom-nav-item" data-view="suppliers" onclick="App.navigateTo('suppliers')" title="Ta'minot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                <span>Ta'minot</span>
+            </button>
+            <button class="bottom-nav-item" data-view="reports" onclick="App.navigateTo('reports')" title="Tahlil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Tahlil</span>
+            </button>
+            <button class="bottom-nav-item" data-view="settings" onclick="App.navigateTo('settings')" title="Sozlamalar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Sozlamalar</span>
+            </button>
+        </nav>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL OYNALAR (SHARED MODALS)
+         ========================================== -->
+
+    <!-- 1. Mahsulot Qo'shish / Tahrirlash Modali -->
+    <div class="modal" id="productFormModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('productFormModal')"></div>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title" id="productFormModalTitle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    Yangi Mahsulot Qo'shish
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('productFormModal')">&times;</button>
+            </div>
+            <form id="productForm" onsubmit="ProductsModule.saveProductFromForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="prodFormId">
+
+                    <!-- BO'LIM 1: ASOSIY MA'LUMOTLAR -->
+                    <div class="form-section-card">
+                        <div class="form-section-header">
+                            <div class="form-section-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                1. Mahsulot Asosiy Ma'lumotlari
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Artikul / ID Kodi</label>
+                                <input type="text" class="form-control" id="prodFormCustomId" placeholder="Masalan: PNL-105">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Kategoriya <span class="required">*</span></label>
+                                <select class="form-select" id="prodFormCategory" required>
+                                    <option value="PVC Panels">PVC Panels</option>
+                                    <option value="Dekorativ Plast 25 sm">Dekorativ Plast 25 sm</option>
+                                    <option value="Dekorativ Plast 30 sm">Dekorativ Plast 30 sm</option>
+                                    <option value="Dekorativ Plast 40 sm">Dekorativ Plast 40 sm</option>
+                                    <option value="Qovurg‘ali Dekorativ Plast">Qovurg‘ali Dekorativ Plast</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Mahsulot Nomi <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="prodFormName" placeholder="Masalan: UV Marmar PVX Panel (Calacatta Gold)" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Shtrix-kod (Barcode)</label>
+                                <input type="text" class="form-control" id="prodFormBarcode" placeholder="Ixtiyoriy shtrix-kod">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Rangi / Teksturasi</label>
+                            <input type="text" class="form-control" id="prodFormColor" placeholder="Masalan: Oq oltin marmar (Yaltiroq)">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">O'lchami (sm / mm)</label>
+                                <input type="text" class="form-control" id="prodFormSize" placeholder="Masalan: 280 x 60 x 2.1 sm">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">O'lchov Birligi</label>
+                                <select class="form-select" id="prodFormUnit">
+                                    <option value="dona">dona (list/reyka)</option>
+                                    <option value="m²">m² (kvadrat metr)</option>
+                                    <option value="list">list (PVX marmar)</option>
+                                    <option value="quti">quti (paket)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BO'LIM 2: MAHSULOT RASMI -->
+                    <div class="form-section-card">
+                        <div class="form-section-header">
+                            <div class="form-section-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                2. Mahsulot Rasmi (Kompyuterdan yuklang)
+                            </div>
+                        </div>
+                        
+                        <div class="image-upload-box">
+                            <div id="prodFormImagePreview" class="image-preview-large" onclick="document.getElementById('prodFormImageFile').click()" title="Rasm yuklash yoki almashtirish uchun bosing">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 32px; height: 32px; color: var(--text-light); margin-bottom: 4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
+                            </div>
+                            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                                <input type="file" id="prodFormImageFile" accept="image/jpeg,image/png,image/webp,image/jpg" style="display: none;" onchange="ProductsModule.handleImageUpload(event)">
+                                <input type="hidden" id="prodFormImage" value="">
+                                
+                                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="document.getElementById('prodFormImageFile').click()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        Kompyuterdan Rasm Tanlash
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline" id="prodFormImageRemoveBtn" style="display: none; color: var(--danger); border-color: var(--danger);" onclick="ProductsModule.removeImage()">
+                                        ✕ Rasmni O'chirish
+                                    </button>
+                                </div>
+                                <div id="prodFormImageFileName" style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Rasm tanlanmagan (ixtiyoriy)</div>
+                                <div class="input-hint">JPG, PNG yoki WEBP formatdagi sifatli rasm faylini tanlang. Rasm avtomatik ravishda optimallashtiriladi.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BO'LIM 3: NARXLAR VA SOF FOYDA HISOBI -->
+                    <div class="form-section-card">
+                        <div class="form-section-header">
+                            <div class="form-section-title" style="color: var(--success);">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                3. Narxlar va Sof Foyda Hisobi
+                            </div>
+                            <div class="currency-segment" style="display: flex; align-items: center; gap: 6px;">
+                                <label class="form-label" style="margin: 0; font-size: 13px;">Valyuta:</label>
+                                <select class="form-select" id="prodFormPriceCurrency" onchange="ProductsModule.onFormCurrencyChange()" style="width: auto; min-width: 120px; min-height: 36px; padding: 4px 28px 4px 10px; font-weight: 700;">
+                                    <option value="UZS">So'm (UZS)</option>
+                                    <option value="USD">Dollar ($)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" style="font-size: 13.5px;">Keltirilgan Narxi (Tan narx) <span class="required">*</span></label>
+                                <div class="price-input-wrapper">
+                                    <input type="number" class="form-control-price" id="prodFormBuyPrice" placeholder="120000" min="0" step="any" required oninput="ProductsModule.calculateFormProfit()">
+                                    <span class="price-currency-badge" id="prodFormBuyBadge">so'm</span>
+                                </div>
+                                <div class="price-helper-formatted" id="prodFormBuyPriceHelper">0 so'm</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" style="font-size: 13.5px;">Sotish Narxi (Web-sayt / Kassa) <span class="required">*</span></label>
+                                <div class="price-input-wrapper">
+                                    <input type="number" class="form-control-price" id="prodFormSellPrice" placeholder="185000" min="0" step="any" required oninput="ProductsModule.calculateFormProfit()">
+                                    <span class="price-currency-badge" id="prodFormSellBadge">so'm</span>
+                                </div>
+                                <div class="price-helper-formatted" id="prodFormSellPriceHelper">0 so'm</div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Unit Profit Calculation Card -->
+                        <div class="unit-profit-card" id="prodFormProfitCard">
+                            <div>
+                                <div class="unit-profit-label">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                                    1 Dona (Birlik) Uchun Sof Foyda:
+                                </div>
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                                    Sotish narxi - Keltirilgan narx = Sof foyda
+                                </div>
+                            </div>
+                            <div style="text-align: right; display: flex; align-items: center; gap: 10px;">
+                                <div class="unit-profit-amount" id="prodFormUnitProfitAmount">0 so'm</div>
+                                <span class="unit-profit-margin" id="prodFormUnitProfitMargin">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BO'LIM 4: OMBOR QOLDIG'I -->
+                    <div class="form-section-card">
+                        <div class="form-section-header">
+                            <div class="form-section-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                4. Ombor Qoldig'i
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Ombordagi Qoldiq Soni <span class="required">*</span></label>
+                                <input type="number" class="form-control" id="prodFormStock" placeholder="50" min="0" required>
+                                <div style="display: flex; gap: 6px; margin-top: 6px;">
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(-10)">-10</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(-1)">-1</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(+1)">+1</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(+10)">+10</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Minimal Chegara (Kam qolish ogohlantirishi) <span class="required">*</span></label>
+                                <input type="number" class="form-control" id="prodFormMinStock" placeholder="10" min="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BO'LIM 5: TA'MINOTCHI VA TAVSIF -->
+                    <div class="form-section-card" style="margin-bottom: 0;">
+                        <div class="form-section-header">
+                            <div class="form-section-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                5. Ta'minotchi va Tavsif
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Ta'minotchi (Zavod / Diler)</label>
+                            <select class="form-select" id="prodFormSupplier">
+                                <option value="">-- Ta'minotchini tanlang (ixtiyoriy) --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Mahsulot Tavsifi / Izoh</label>
+                            <textarea class="form-control form-textarea" id="prodFormDescription" placeholder="Mahsulotning o'ziga xos xususiyatlari, qayerga o'rnatilishi va tavsifi..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL STICKY FOOTER WITH PROMINENT SAVE BUTTON -->
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('productFormModal')">
+                        Bekor qilish
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="prodFormSubmitBtn" style="font-size: 14.5px; font-weight: 700; padding: 11px 24px; box-shadow: var(--shadow-md);">
+                        ➕ Mahsulotni Qo‘shish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Ombordagi Qoldiqni O'zgartirish Modali (Kirim / Chiqim) -->
+    <div class="modal" id="stockAdjustModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('stockAdjustModal')"></div>
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Ombor Qoldig'i (Kirim / Chiqim)</h3>
+                <button class="modal-close" onclick="Utils.closeModal('stockAdjustModal')">&times;</button>
+            </div>
+            <form id="stockAdjustForm" onsubmit="ProductsModule.saveStockAdjust(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="stockAdjustProdId">
+                    <div style="margin-bottom: 14px;">
+                        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Mahsulot:</div>
+                        <div style="font-weight: 700; font-size: 14px;" id="stockAdjustProdName">Panel nomi</div>
+                        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                            Hozirgi qoldiq: <strong id="stockAdjustCurrentStock" style="color: var(--primary);">0 dona</strong>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Amal Turi</label>
+                        <select class="form-select" id="stockAdjustType">
+                            <option value="add">+ Omborga Kirim Qilish (Yangi partiya)</option>
+                            <option value="subtract">- Chiqim / Brak / Hisobdan chiqarish</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Miqdor (dona) <span class="required">*</span></label>
+                        <input type="number" class="form-control" id="stockAdjustDelta" placeholder="Masalan: 20" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Sababi / Izoh</label>
+                        <input type="text" class="form-control" id="stockAdjustReason" placeholder="Masalan: Samarqand zavodidan kelgan yangi yuk">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('stockAdjustModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary">Tasdiqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Mijoz Qo'shish / Tahrirlash Modali -->
+    <div class="modal" id="customerFormModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('customerFormModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="customerFormModalTitle">Yangi Mijoz Qo'shish</h3>
+                <button class="modal-close" onclick="Utils.closeModal('customerFormModal')">&times;</button>
+            </div>
+            <form id="customerForm" onsubmit="CustomersModule.saveCustomerFromForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="custFormId">
+                    <input type="hidden" id="custFormIsFromPOS">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Mijoz Ism-Familiyasi yoki Kompaniya Nomi <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="custFormName" placeholder="Masalan: Dilshod Qurilish Servis MCHJ" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefon Raqami</label>
+                            <input type="text" class="form-control" id="custFormPhone" placeholder="+998 90 123 45 67">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Do'koni Nomi</label>
+                            <input type="text" class="form-control" id="custFormShopName" placeholder="Masalan: BAZZAR Stroy Market">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Manzili</label>
+                            <input type="text" class="form-control" id="custFormAddress" placeholder="Masalan: Toshkent sh., Chilonzor">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Izoh</label>
+                        <textarea class="form-control form-textarea" id="custFormNotes" placeholder="Usta, korporativ mijoz yoki xususiy buyurtmachi haqida qo'shimcha ma'lumot"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('customerFormModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Mijoz Xaridlar Tarixi Modali -->
+    <div class="modal" id="customerHistoryModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('customerHistoryModal')"></div>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <h3 class="modal-title">Mijoz Xaridlar Tarixi</h3>
+                <button class="modal-close" onclick="Utils.closeModal('customerHistoryModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="customerHistoryContent">
+                <!-- Dinamik to'ldiriladi -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('customerHistoryModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Ta'minotchi Qo'shish / Tahrirlash Modali -->
+    <div class="modal" id="supplierFormModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('supplierFormModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="supplierFormModalTitle">Yangi Ta'minotchi Qo'shish</h3>
+                <button class="modal-close" onclick="Utils.closeModal('supplierFormModal')">&times;</button>
+            </div>
+            <form id="supplierForm" onsubmit="SuppliersModule.saveSupplierFromForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="supFormId">
+
+                    <div class="form-group">
+                        <label class="form-label">Ta'minotchi Nomi / Zavod <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="supFormName" placeholder="Masalan: Grand Panel Plast MCHJ" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Korxona Nomi</label>
+                            <input type="text" class="form-control" id="supFormCompany" placeholder="Grand Panel Plast Zavodi">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mas'ul Shaxs (Menejer)</label>
+                            <input type="text" class="form-control" id="supFormContactPerson" placeholder="Rustam Xoliqov">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Telefon Raqami</label>
+                            <input type="text" class="form-control" id="supFormPhone" placeholder="+998 90 911 22 33">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Manzili</label>
+                            <input type="text" class="form-control" id="supFormAddress" placeholder="Zangiota sanoat zonasi">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Yetkazib Beriladigan Panellar / Mahsulot Turlari</label>
+                        <input type="text" class="form-control" id="supFormProductTypes" placeholder="PVX Marmar listlar, L/H Profillar, Suyuq mix kley">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Izoh / Shartnoma Shartlari</label>
+                        <textarea class="form-control form-textarea" id="supFormNotes" placeholder="To'lov shartlari, chegirmalar yoki yetkazib berish muddatlari"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('supplierFormModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Xarajat Qo'shish / Tahrirlash Modali -->
+    <div class="modal" id="expenseFormModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('expenseFormModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="expenseFormModalTitle">Yangi Xarajat Kiritish</h3>
+                <button class="modal-close" onclick="Utils.closeModal('expenseFormModal')">&times;</button>
+            </div>
+            <form id="expenseForm" onsubmit="ExpensesModule.saveExpenseFromForm(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="expFormId">
+
+                    <div class="form-group">
+                        <label class="form-label">Xarajat Nomi <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="expFormTitle" placeholder="Masalan: Do'kon oylik ijarasi" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Xarajat Kategoriyasi <span class="required">*</span></label>
+                            <select class="form-select" id="expFormCategory" required>
+                                <option value="Ijara">Do'kon va Ombor Ijarasi</option>
+                                <option value="Elektr va kommunal">Elektr va Kommunal To'lovlar</option>
+                                <option value="Yetkazib berish va transport">Yetkazib berish / Transport / Yoqilg'i</option>
+                                <option value="Reklama va marketing">Reklama va Marketing</option>
+                                <option value="Ish haqi">Xodimlar Ish Haqi / Avans</option>
+                                <option value="Xo'jalik va ta'mirlash">Xo'jalik va Ta'mirlash</option>
+                                <option value="Boshqa">Boshqa Chiqimlar</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Xarajat Sanasi</label>
+                            <input type="date" class="form-control" id="expFormDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Valyuta</label>
+                            <select class="form-select" id="expFormCurrency">
+                                <option value="UZS">So'm (UZS)</option>
+                                <option value="USD">Dollar ($)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Summa <span class="required">*</span></label>
+                            <input type="number" class="form-control" id="expFormAmount" placeholder="4500000" min="0" step="any" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Izoh</label>
+                        <textarea class="form-control form-textarea" id="expFormNote" placeholder="To'lov haqida qo'shimcha eslatma"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('expenseFormModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Chek Ko'rish va Chop Etish Modali -->
+    <div class="modal" id="receiptModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('receiptModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">Savdo Cheki (Kvitansiya)</h3>
+                <button class="modal-close" onclick="Utils.closeModal('receiptModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="receiptModalContent">
+                <!-- Chek shabloni dinamik yuklanadi -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="receiptReturnBtn" onclick="SalesModule.openReceiptReturn()" style="margin-right: auto;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    Qaytarish (Vozvrat)
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('receiptModal')">Yopish</button>
+                <button type="button" class="btn btn-primary" onclick="SalesModule.printReceipt()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Chekni Chop Etish (Print)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. Tasdiqlash Modali (Confirm Modal) -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('confirmModal')"></div>
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirmModalTitle">Tasdiqlash</h3>
+                <button class="modal-close" onclick="Utils.closeModal('confirmModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmModalMessage" style="font-size: 14px; color: var(--text-main); line-height: 1.4;">Bu amalni bajarishga ishonchingiz komilmi?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('confirmModal')">Bekor qilish</button>
+                <button type="button" class="btn btn-danger" id="confirmModalActionBtn">Ha, bajarilsin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TOAST CONTAINER
+         ========================================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==========================================
+         PRINT ONLY RECEIPT ROOT (Thermal & Browser Print)
+         ========================================== -->
+    <div id="printReceiptRoot"></div>
+
+    <!-- ==========================================
+         JAVASCRIPT MODULLARI
+         ========================================== -->
+    <script src="js/utils.js?v=2.0.0"></script>
+    <script src="js/store.js?v=2.0.0"></script>
+    <script src="js/modules/dashboard.js?v=2.0.0"></script>
+    <script src="js/modules/products.js?v=2.0.0"></script>
+    <script src="js/modules/pos.js?v=2.0.0"></script>
+    <script src="js/modules/sales.js?v=2.0.0"></script>
+    <script src="js/modules/customers.js?v=2.0.0"></script>
+    <script src="js/modules/debts.js?v=2.0.0"></script>
+    <script src="js/modules/returns.js?v=2.0.0"></script>
+    <script src="js/modules/suppliers.js?v=2.0.0"></script>
+    <script src="js/modules/expenses.js?v=2.0.0"></script>
+    <script src="js/modules/reports.js?v=2.0.0"></script>
+    <script src="js/modules/settings.js?v=2.0.0"></script>
+    <script src="js/app.js?v=2.0.0"></script>
+</body>
+</html>

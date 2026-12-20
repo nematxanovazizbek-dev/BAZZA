@@ -1,0 +1,16 @@
+.vercel
+.env*
+node_modules/
+**/node_modules/
+android-sdk/
+cmdline-tools/
+jdk17.0.20_10/
+node-v20.9.0-win-x64/
+admin_app/app/build/
+admin_app/.gradle/
+admin_backup_*/
+backup_pre_fixes_*/
+*.apk
+*.aab
+*.zip
+*.log

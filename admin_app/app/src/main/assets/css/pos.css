@@ -1,0 +1,746 @@
+/**
+ * BOZOR - Dekorativ va PVX Devor Panellari Boshqaruv Tizimi
+ * POS CSS - Kassa va Tezkor Savdo Interfeysi Uslublari
+ * Responsive Design Master System - 320px to 1440px+
+ */
+
+.pos-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    height: calc(100vh - var(--topbar-height) - 56px);
+    height: calc(100dvh - var(--topbar-height) - 56px);
+    min-height: 560px;
+}
+
+/* ==========================================
+   CHAP TOMON: MAHSULOTLAR KATALOGI
+   ========================================== */
+.pos-catalog-panel {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.pos-catalog-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: var(--bg-card);
+    flex-shrink: 0;
+}
+
+.pos-search-row {
+    display: flex;
+    gap: 10px;
+}
+
+.pos-search-input {
+    flex: 1;
+    position: relative;
+}
+
+.pos-search-input input {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    min-height: 44px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    font-size: var(--font-base);
+    color: var(--text-main);
+    background-color: var(--bg-input);
+    transition: var(--transition);
+}
+
+.pos-search-input input:focus {
+    background-color: var(--bg-input);
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.pos-search-input svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-light);
+}
+
+/* Kategoriya filtr tugmalari */
+.pos-category-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+}
+
+.pos-category-pills::-webkit-scrollbar {
+    display: none;
+}
+
+.pos-cat-pill {
+    padding: 6px 14px;
+    min-height: 38px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--transition);
+    flex-shrink: 0;
+    touch-action: manipulation;
+}
+
+.pos-cat-pill:hover {
+    background-color: var(--surface-2);
+    color: var(--text-main);
+}
+
+.pos-cat-pill.active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Mahsulotlar to'ri (Grid) */
+.pos-products-scroll {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+}
+
+.pos-products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+/* Mahsulot kartochkasi */
+.pos-product-card {
+    background-color: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    user-select: none;
+    min-width: 0;
+}
+
+.pos-product-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.pos-product-card.out-of-stock {
+    opacity: 0.55;
+    cursor: not-allowed;
+    filter: grayscale(0.6);
+}
+
+.pos-product-card.out-of-stock:hover {
+    transform: none;
+    border-color: var(--border-color);
+    box-shadow: none;
+}
+
+.pos-card-texture {
+    height: clamp(48px, 10vw, 64px);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 4px 6px;
+    border: 1px solid var(--border-color);
+}
+
+.pos-stock-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    backdrop-filter: blur(4px);
+}
+
+.pos-product-name {
+    font-size: clamp(12px, 2.5vw, 13px);
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.3;
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 32px;
+}
+
+.pos-product-details {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pos-card-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-color);
+    gap: 6px;
+}
+
+.pos-product-price {
+    font-size: clamp(13px, 2.8vw, 14.5px);
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.pos-add-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    touch-action: manipulation;
+}
+
+.pos-product-card:hover .pos-add-btn {
+    background-color: var(--primary);
+    color: var(--on-primary);
+}
+
+/* ==========================================
+   O'NG TOMON: SAVAT VA TO'LOV PANELI
+   ========================================== */
+.pos-cart-panel {
+    background-color: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.pos-cart-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--surface);
+    color: var(--text);
+    flex-shrink: 0;
+}
+
+.pos-cart-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pos-cart-count-badge {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+[data-theme="dark"] .pos-cart-count-badge {
+    background-color: rgba(37, 99, 235, 0.25);
+    color: #93c5fd;
+}
+
+.clear-cart-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 6px 10px;
+    min-height: 34px;
+    transition: var(--transition);
+}
+.clear-cart-btn:hover {
+    color: var(--danger);
+}
+
+/* Savatdagi tovarlar ro'yxati */
+.pos-cart-items {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: var(--bg-main);
+    min-height: 0;
+}
+
+.cart-item {
+    background-color: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: var(--transition);
+}
+
+.cart-item:hover {
+    border-color: var(--primary);
+}
+
+.cart-item-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cart-item-name {
+    font-size: var(--font-base);
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.35;
+}
+
+.cart-item-remove {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    padding: 4px;
+    min-width: 32px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+.cart-item-remove:hover {
+    color: var(--danger);
+}
+
+.cart-item-sub {
+    font-size: var(--font-sm);
+    color: var(--text-muted);
+}
+
+.cart-item-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Miqdor kiritish maydoni (Faqat bitta qulay maydon, -/+ olib tashlangan) */
+.pos-qty-container {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--bg-input);
+    height: 46px;
+    min-height: 46px;
+    padding: 0 10px;
+    gap: 6px;
+    transition: var(--transition);
+}
+.pos-qty-container:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+.pos-qty-input {
+    width: 68px;
+    min-width: 52px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text-main);
+    padding: 0;
+    outline: none;
+    font-family: inherit;
+}
+.pos-qty-unit {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+    pointer-events: none;
+    user-select: none;
+}
+
+.cart-item-total {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+/* Bo'sh savat holati */
+.cart-empty {
+    height: 100%;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    text-align: center;
+    padding: 20px;
+}
+
+.cart-empty svg {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+}
+
+.pos-empty-mobile {
+    display: inline;
+}
+.pos-empty-desktop {
+    display: none;
+}
+@media (min-width: 901px) {
+    .pos-empty-mobile {
+        display: none;
+    }
+    .pos-empty-desktop {
+        display: inline;
+    }
+}
+
+/* ==========================================
+   TO'LOV VA HISOB-KITOB BO'LIMI
+   ========================================== */
+.pos-checkout-box {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+/* Mijoz tanlash */
+.pos-customer-select-row {
+    display: flex;
+    gap: 8px;
+}
+
+.pos-customer-select-row select {
+    flex: 1;
+    font-size: var(--font-base);
+    min-height: 44px;
+}
+
+/* Hisob qatori */
+.checkout-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--font-base);
+    color: var(--text-muted);
+}
+
+.checkout-discount-input {
+    width: 130px;
+    padding: 8px 12px;
+    min-height: 44px;
+    font-size: var(--font-base);
+    font-weight: 600;
+    text-align: right;
+    background-color: var(--bg-input);
+    color: var(--text-main);
+}
+
+.checkout-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-color);
+}
+
+.checkout-total-label {
+    font-size: var(--font-md);
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.checkout-total-val {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--success);
+    letter-spacing: -0.5px;
+}
+
+/* To'lov turlari tugmalari */
+.payment-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.pm-btn {
+    padding: 8px 4px;
+    min-height: 42px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: var(--transition);
+    touch-action: manipulation;
+}
+
+.pm-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.pm-btn:hover {
+    background-color: var(--surface-2);
+    color: var(--text-main);
+}
+
+.pm-btn.active {
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Katta to'lov tugmasi */
+.btn-complete-sale {
+    width: 100%;
+    padding: 14px;
+    min-height: 52px;
+    font-size: 17px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: var(--on-primary);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+    touch-action: manipulation;
+}
+
+.btn-complete-sale:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    transform: translateY(-1px);
+}
+
+.btn-complete-sale:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Responsiv POS */
+@media (max-width: 1100px) {
+    .pos-layout {
+        grid-template-columns: 1fr 340px;
+    }
+}
+
+@media (max-width: 900px) {
+    .pos-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    .pos-cart-panel {
+        min-height: 420px;
+    }
+    .pos-cart-items {
+        max-height: 350px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pos-products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .pos-card-texture {
+        height: 100px;
+        margin-bottom: 6px;
+    }
+    .pos-product-details {
+        display: none;
+    }
+    .payment-methods-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 360px) {
+    .pos-products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* POS Ikki Valyuta va Aralash To'lov */
+.pos-cur-toggle {
+    display: inline-flex;
+    background-color: var(--surface-2);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.pos-cur-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.pos-cur-btn.active {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+.payment-methods-grid.payment-methods-5 {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+@media (max-width: 480px) {
+    .payment-methods-grid.payment-methods-5 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.pos-mixed-box {
+    background-color: var(--surface-2);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pos-mixed-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.pos-mixed-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (max-width: 420px) {
+    .pos-mixed-inputs {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pos-mixed-inputs label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.pos-mixed-inputs input {
+    min-height: 38px !important;
+    padding: 6px 8px !important;
+    font-size: 14px !important;
+    font-weight: 700;
+}
+
+.pos-mixed-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--text-main);
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-color);
+}
+
