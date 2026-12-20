@@ -94,9 +94,25 @@ const SettingsModule = {
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                                         Ikki Valyuta Tizimi (So'm / USD $)
                                     </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="SettingsModule.syncRateNow()" id="syncUsdNowBtn">
+                                        🔄 Hozir Yangilash
+                                    </button>
                                 </div>
+
+                                <div style="margin-bottom: 14px; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; font-size: 14.5px;">
+                                        <input type="checkbox" id="setAutoUsdSync" ${settings.autoUsdSync !== false ? 'checked' : ''} onchange="SettingsModule.toggleAutoUsdSync(this.checked)" style="width: 18px; height: 18px;">
+                                        Telegram (@Namangan_Dollar_rasmiy) dan avtomatik yangilash
+                                    </label>
+                                    <div style="font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 10px;">
+                                        <span>Olinishi ⤵️: <strong>${settings.usdBuyRate ? Utils.formatMoney(settings.usdBuyRate) : '-'}</strong></span>
+                                        <span>· Sotilishi ⤴️: <strong>${settings.usdSellRate ? Utils.formatMoney(settings.usdSellRate) : '-'}</strong></span>
+                                        ${settings.usdPostTime ? `<span>· Post: <strong>${Utils.escapeHtml(settings.usdPostTime)}</strong></span>` : ''}
+                                    </div>
+                                </div>
+
                                 <div class="form-row">
-                                    <div class="form-group" style="margin-bottom: 0;">
+                                    <div class="form-group">
                                         <label class="form-label">Valyuta Ko'rsatish Rejimi</label>
                                         <select class="form-select" id="setCurrencyMode" onchange="SettingsModule.updateRatePreview()">
                                             <option value="both" ${(settings.currencyMode || 'both') === 'both' ? 'selected' : ''}>Ikkalasi (So'm + $)</option>
@@ -104,14 +120,22 @@ const SettingsModule = {
                                             <option value="usd" ${settings.currencyMode === 'usd' ? 'selected' : ''}>Dollar ($)</option>
                                         </select>
                                     </div>
-                                    <div class="form-group" style="margin-bottom: 0;">
-                                        <label class="form-label">Joriy Dollar Kursi (1 $ = so'm) <span class="required">*</span></label>
-                                        <div class="price-input-wrapper">
-                                            <input type="number" class="form-control-price" id="setUsdRate" value="${settings.usdRate || 12850}" min="100" step="any" required oninput="SettingsModule.updateRatePreview()">
-                                            <span class="price-currency-badge">so'm</span>
-                                        </div>
-                                        <div class="price-helper-formatted" id="setUsdRatePreview">1 $ = ${Utils.formatMoney(settings.usdRate || 12850)}</div>
+                                    <div class="form-group">
+                                        <label class="form-label">Avto-kurs Turi</label>
+                                        <select class="form-select" id="setUsdRateType" onchange="SettingsModule.onRateTypeChange(this.value)">
+                                            <option value="sell" ${(settings.usdRateType || 'sell') === 'sell' ? 'selected' : ''}>Sotilish kursi (⤴️)</option>
+                                            <option value="buy" ${settings.usdRateType === 'buy' ? 'selected' : ''}>Olinish kursi (⤵️)</option>
+                                        </select>
                                     </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label class="form-label">Joriy Dollar Kursi (1 $ = so'm) <span class="required">*</span></label>
+                                    <div class="price-input-wrapper">
+                                        <input type="number" class="form-control-price" id="setUsdRate" value="${settings.usdRate || 12850}" min="100" step="any" required oninput="SettingsModule.updateRatePreview()">
+                                        <span class="price-currency-badge">so'm</span>
+                                    </div>
+                                    <div class="price-helper-formatted" id="setUsdRatePreview">1 $ = ${Utils.formatMoney(settings.usdRate || 12850)} | Avtomatik saqlanadi</div>
                                 </div>
                             </div>
 
@@ -237,6 +261,39 @@ const SettingsModule = {
         Utils.showToast("Logotip o'chirildi", "info");
     },
 
+    async syncRateNow() {
+        const btn = document.getElementById('syncUsdNowBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Yangilanmoqda...';
+        }
+        await Store.syncUsdRateFromChannel({ force: true, silent: false });
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '🔄 Hozir Yangilash';
+        }
+    },
+
+    toggleAutoUsdSync(enabled) {
+        Store.updateSettings({ autoUsdSync: Boolean(enabled) });
+        if (enabled) {
+            Store.syncUsdRateFromChannel({ force: true, silent: false });
+        } else {
+            Utils.showToast("Avtomatik kurs yangilash o'chirildi", "info");
+        }
+    },
+
+    onRateTypeChange(type) {
+        const val = type === 'buy' ? 'buy' : 'sell';
+        const s = Store.getSettings();
+        const updates = { usdRateType: val };
+        if (val === 'buy' && s.usdBuyRate) updates.usdRate = s.usdBuyRate;
+        if (val === 'sell' && s.usdSellRate) updates.usdRate = s.usdSellRate;
+        Store.updateSettings(updates);
+        this.render();
+        Utils.showToast(`Kurs turi o'zgartirildi: 1 $ = ${Utils.formatMoney(Store.getUsdRate())}`, "success");
+    },
+
     updateRatePreview() {
         const rateInput = document.getElementById('setUsdRate');
         const previewEl = document.getElementById('setUsdRatePreview');
@@ -257,6 +314,8 @@ const SettingsModule = {
         const address = document.getElementById('setAddress').value.trim();
         const currency = document.getElementById('setCurrency').value.trim() || 'so\'m';
         const currencyMode = document.getElementById('setCurrencyMode')?.value || 'both';
+        const autoUsdSync = document.getElementById('setAutoUsdSync') ? document.getElementById('setAutoUsdSync').checked : true;
+        const usdRateType = document.getElementById('setUsdRateType')?.value || 'sell';
         const usdRate = Math.max(1, Number(document.getElementById('setUsdRate')?.value) || 12850);
         const sellerName = document.getElementById('setSellerName').value.trim() || 'Kassir';
         const receiptFooter = document.getElementById('setReceiptFooter').value.trim();
@@ -277,6 +336,8 @@ const SettingsModule = {
                 address,
                 currency,
                 currencyMode,
+                autoUsdSync,
+                usdRateType,
                 usdRate,
                 sellerName,
                 receiptFooter,

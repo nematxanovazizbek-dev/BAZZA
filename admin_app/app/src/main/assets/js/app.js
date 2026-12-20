@@ -32,6 +32,25 @@ const App = {
         // Dastlabki sahifani yuklash (URL hash yoki dashboard)
         const hash = window.location.hash.replace('#', '') || 'dashboard';
         this.navigateTo(hash, false, true);
+
+        // Telegram kanaldan dollar kursini avtomatik yangilash (ochilganda, har 5 daqiqada va oynaga qaytganda)
+        this.initUsdAutoSync();
+    },
+
+    initUsdAutoSync() {
+        try {
+            if (window.Store && typeof Store.syncUsdRateFromChannel === 'function') {
+                Store.syncUsdRateFromChannel({ silent: true });
+                setInterval(() => {
+                    Store.syncUsdRateFromChannel({ silent: true });
+                }, 5 * 60 * 1000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        Store.syncUsdRateFromChannel({ silent: true });
+                    }
+                });
+            }
+        } catch (e) {}
     },
 
     // Jonli soat va sana

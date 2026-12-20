@@ -30,6 +30,13 @@ const SEED_DATA = {
         currency: "so'm",
         currencyMode: "both", // 'uzs', 'usd', 'both'
         usdRate: 12850,
+        autoUsdSync: true,
+        usdRateType: "sell", // 'sell' (Sotilish ⤴️) | 'buy' (Olinish ⤵️)
+        usdChannelUrl: "https://t.me/Namangan_Dollar_rasmiy",
+        usdBuyRate: null,
+        usdSellRate: null,
+        usdPostTime: "",
+        usdRateUpdatedAt: null,
         receiptFooter: "Xaridingiz uchun tashakkur!",
         taxRate: 0,
         sellerName: "Boshqaruvchi (Kassir)"
@@ -963,6 +970,90 @@ class StoreManager {
             }
         }
         return updated;
+    }
+
+    async syncUsdRateFromChannel({ force = false, silent = true } = {}) {
+        try {
+            const settings = this.getSettings();
+            if (!force && settings.autoUsdSync === false) {
+                return null;
+            }
+            if (typeof fetch !== 'function') return null;
+
+            const endpoints = ['/api/usd-rate', 'https://bazzar-uz.vercel.app/api/usd-rate'];
+            let data = null;
+
+            for (const url of endpoints) {
+                try {
+                    const resp = await fetch(`${url}?_=${Date.now()}`, { cache: 'no-store' });
+                    if (resp && resp.ok) {
+                        const json = await resp.json();
+                        if (json && json.ok && (json.sellRate || json.buyRate)) {
+                            data = json;
+                            break;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!data) {
+                if (!silent && typeof Utils !== 'undefined') {
+                    Utils.showToast("Telegram kanaldan kursni olib bo'lmadi (internetni tekshiring)", "warning");
+                }
+                return null;
+            }
+
+            const rateType = (settings.usdRateType || 'sell') === 'buy' ? 'buy' : 'sell';
+            const chosenRate = rateType === 'buy'
+                ? (Number(data.buyRate) || Number(data.sellRate))
+                : (Number(data.sellRate) || Number(data.buyRate));
+
+            if (!chosenRate || chosenRate < 5000) return null;
+
+            const prevRate = Number(settings.usdRate) || 0;
+            const changed = prevRate !== chosenRate;
+
+            this.updateSettings({
+                usdRate: chosenRate,
+                usdBuyRate: Number(data.buyRate) || chosenRate,
+                usdSellRate: Number(data.sellRate) || chosenRate,
+                usdPostTime: data.postTime || '',
+                usdRateUpdatedAt: new Date().toISOString()
+            });
+
+            // Ochiq bo'limlarni avtomatik yangilash
+            if (changed && typeof window !== 'undefined') {
+                const view = window.App ? window.App.currentView : '';
+                if (view === 'products' && window.ProductsModule) ProductsModule.render();
+                else if (view === 'pos' && window.POSModule) POSModule.render();
+                else if (view === 'sales' && window.SalesModule) SalesModule.render();
+                else if (view === 'debts' && window.DebtsModule) DebtsModule.render();
+                else if (view === 'expenses' && window.ExpensesModule) ExpensesModule.render();
+                else if (view === 'reports' && window.ReportsModule) ReportsModule.render();
+                else if (view === 'customers' && window.CustomersModule) CustomersModule.render();
+                else if (view === 'settings' && window.SettingsModule) SettingsModule.render();
+
+                if (typeof Utils !== 'undefined') {
+                    Utils.showToast(`Dollar kursi yangilandi: 1 $ = ${Utils.formatMoney(chosenRate)}`, "info");
+                }
+            } else if (!silent && typeof Utils !== 'undefined') {
+                if (window.App && window.App.currentView === 'settings' && window.SettingsModule) {
+                    SettingsModule.render();
+                }
+                Utils.showToast(`Kurs tekshirildi: 1 $ = ${Utils.formatMoney(chosenRate)}`, "success");
+            }
+
+            return {
+                changed,
+                rate: chosenRate,
+                buyRate: data.buyRate,
+                sellRate: data.sellRate,
+                postTime: data.postTime
+            };
+        } catch (err) {
+            console.warn("syncUsdRateFromChannel error:", err);
+            return null;
+        }
     }
 
     // ==========================================
