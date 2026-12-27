@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bazzar-site-v1.0.0';
+const CACHE_NAME = 'bazzar-site-v2.0.1';
 
 const PRECACHE_URLS = [
   './',

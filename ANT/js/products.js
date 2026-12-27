@@ -1,223 +1,371 @@
 /**
- * Har bir mahsulot quyidagi parametrlarga ega:
- * - id: Noyob raqam
- * - category: 'decorative' (Dekorativ panellar) yoki 'pvc' (PVX panellar)
- * - name: Mahsulot nomi
- * - model: Model kodi / artikuli
- * - price: Narxi (raqam yoki matn)
- * - priceUnit: O'lchov birligi (dona, mВІ, list)
- * - dimensions: O'lchamlari (masalan: 280 x 60 x 2.1 sm)
- * - image: Sifatli rasm havolasi
- * - description: Qisqa tavsifi
- * - isFeatured: true bo'lsa, Bosh sahifada "Saralangan mahsulotlar" qismida ham chiqadi
- * - badge: Kartochkadagi belgi (masalan: "Top mahsulot", "Yangi", "Ko'p sotilgan")
+ * UNIVERSAL XARID M — ochiq katalog (mijozlar uchun)
+ * Tannarx, yetkazib beruvchi va mijoz ma'lumotlari bu yerda yo'q.
  */
 
-const productsData = [
-  // ----------------------------------------------------
-  // DEKORATIV DEVOR PANELLARI (Decorative Wall Panels)
-  // ----------------------------------------------------
-  {
-    id: 1,
-    category: "Dekorativ Plast 25 sm",
-    name: "Akustik Reyka Paneli (Yong'oq)",
-    model: "DEC-W101",
-    price: 185000,
-    priceUnit: "dona",
-    dimensions: "280 x 60 x 2.1 sm",
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
-    description: "Tabiiy yong'oq yog'ochi qoplamali, shovqin yutuvchi (akustik) namat asosli premium devor paneli. Mehmonxona va yotoqxona interyeri uchun ajoyib yechim.",
-    isFeatured: true,
-    badge: "Top Mahsulot"
-  },
-  {
-    id: 2,
-    category: "Dekorativ Plast 25 sm",
-    name: "3D Geometrik Gips Paneli",
-    model: "DEC-3D204",
-    price: 95000,
-    priceUnit: "m²",
-    dimensions: "50 x 50 x 3 sm",
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
-    description: "Toza ekologik gipsdan tayyorlangan 3D to'lqinli va geometrik devor paneli. Xohlagan rangga bo'yash mumkin va choksiz o'rnatiladi.",
-    isFeatured: false,
-    badge: "Eko Sifat"
-  },
-  {
-    id: 3,
-    category: "Dekorativ Plast 25 sm",
-    name: "Eman Reykali Akustik Panel",
-    model: "DEC-W105",
-    price: 195000,
-    priceUnit: "dona",
-    dimensions: "280 x 60 x 2.1 sm",
-    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=80",
-    description: "Och rangli skandinavcha eman (Oak) teksturasi. Xonaga tabiiy iliqlik va zamonaviy minimalizm bag'ishlaydi.",
-    isFeatured: true,
-    badge: "Trend"
-  },
-  {
-    id: 4,
-    category: "Dekorativ Plast 25 sm",
-    name: "MDF Frezerlangan Relyef Paneli",
-    model: "DEC-M302",
-    price: 240000,
-    priceUnit: "list",
-    dimensions: "244 x 122 x 1.8 sm",
-    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
-    description: "Yuqori zichlikdagi namga chidamli MDF panel. Vertikal kanallar va nozik bo'rtma chiziqlar bilan zamonaviy TV zonalar uchun ideal.",
-    isFeatured: false,
-    badge: "Yangi"
-  },
-  {
-    id: 5,
-    category: "Dekorativ Plast 25 sm",
-    name: "To'q Grafit Akustik Panel",
-    model: "DEC-W109",
-    price: 210000,
-    priceUnit: "dona",
-    dimensions: "280 x 60 x 2.1 sm",
-    image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80",
-    description: "To'q qora va grafit ohangidagi hashamatli devor paneli. Ofis, studiya va zamonaviy restoranlar interyeriga o'zgacha ko'rk beradi.",
-    isFeatured: true,
-    badge: "Premium"
-  },
+const PRODUCT_IMAGE_PRESETS = {
+  "marble-gold": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80",
+  "marble-black": "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80",
+  "marble-green": "https://images.unsplash.com/photo-1615876236407-a6b0c5e0b0e7?auto=format&fit=crop&w=1000&q=80",
+  "wood-oak": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=80",
+  "wood-walnut": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80",
+  "acoustic-grey": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
+  "bamboo-wave": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
+  "pvc-ceiling-white": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80",
+  "pvc-ceiling-gold": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
+  "pu-stone": "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=80",
+  "prof-gold": "https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?auto=format&fit=crop&w=1000&q=80",
+  "prof-black": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1000&q=80",
+  "glue-tube": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1000&q=80"
+};
 
-  // ----------------------------------------------------
-  // PVX DEVOR PANELLARI (PVC Wall Panels)
-  // ----------------------------------------------------
+const productsData = [
   {
-    id: 6,
-    category: "PVC Panels",
-    name: "Marmar Teksturali PVX List (Calacatta)",
-    model: "PVC-M101",
-    price: 165000,
-    priceUnit: "list",
-    dimensions: "244 x 122 x 0.3 sm",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80",
-    description: "Tabiiy oq Italiya marmari (Calacatta Gold) ko'rinishidagi yaltiroq UV-qoplamali PVX list. Vanna, oshxona va zallar uchun 100% suvga chidamli.",
-    isFeatured: true,
-    badge: "Xit Sotuv"
-  },
-  {
-    id: 7,
-    category: "PVC Panels",
-    name: "Qora Oltin Marmar PVX Panel",
-    model: "PVC-M108",
-    price: 175000,
-    priceUnit: "list",
-    dimensions: "244 x 122 x 0.3 sm",
-    image: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80",
-    description: "Hashamatli qora rang va tilla tomirlar uyg'unligi (Black Gold Marble). Tirnalishga chidamli yuqori sifatli yaltiroq qoplama.",
-    isFeatured: false,
-    badge: "Eksklyuziv"
-  },
-  {
-    id: 8,
-    category: "PVC Panels",
-    name: "Beton / Loft Teksturali PVX Panel",
-    model: "PVC-L202",
-    price: 145000,
-    priceUnit: "list",
-    dimensions: "244 x 122 x 0.3 sm",
-    image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=80",
-    description: "Zamonaviy loft va minimalizm uslubidagi mot kulrang silliq beton tekstura. Oshxona fartuki va koridor devorlari uchun juda qulay.",
-    isFeatured: false,
-    badge: "Loft Style"
-  },
-  {
-    id: 9,
-    category: "PVC Panels",
-    name: "Oq Mat PVX Choksiz Panel",
-    model: "PVC-P015",
-    price: 65000,
+    id: "PNL-101",
+    category: "PVX Panellar",
+    name: "UV Marmar PVX Panel (Calacatta Gold)",
+    model: "UV-Marble-01",
+    price: 285000,
     priceUnit: "dona",
-    dimensions: "300 x 25 x 0.8 sm",
-    image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80",
-    description: "Vanna xonalari, sanuzel va shiftlar uchun engillik va 100% suv o'tkazmaydigan choksiz qulflanuvchi PVX panel.",
-    isFeatured: false,
-    badge: "Ekonom"
+    dimensions: "1220 x 2440 x 3 mm",
+    image: "marble-gold",
+    description: "3 mm qalinlikdagi UV laklangan marmar PVX panel. Suvga chidamli, vanna va oshxona uchun qulay.",
+    isFeatured: true,
+    badge: "Xit sotuv",
+    stock: 48,
+    minStock: 15
   },
   {
-    id: 10,
-    category: "PVC Panels",
-    name: "Zanglamas Bronza Metall PVX",
-    model: "PVC-BR401",
-    price: 190000,
-    priceUnit: "list",
-    dimensions: "244 x 122 x 0.3 sm",
-    image: "https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?auto=format&fit=crop&w=1000&q=80",
-    description: "Metallik jilo beruvchi bronza va cho'tkalangan oltin teksturasi. Mehmonxona qabulxonalari va restoran ustunlari uchun ajoyib dekor.",
+    id: "PNL-102",
+    category: "PVX Panellar",
+    name: "UV Marmar PVX Panel (Black Marquina)",
+    model: "UV-Marble-02",
+    price: 295000,
+    priceUnit: "dona",
+    dimensions: "1220 x 2440 x 3 mm",
+    image: "marble-black",
+    description: "Qora marmar teksturali PVX list. TV zonasi va restoranlar uchun hashamatli ko'rinish.",
+    isFeatured: true,
+    badge: "Premium",
+    stock: 22,
+    minStock: 10
+  },
+  {
+    id: "PNL-103",
+    category: "PVX Panellar",
+    name: "UV Marmar PVX Panel (Onyx Royal Emerald)",
+    model: "UV-Onyx-05",
+    price: 320000,
+    priceUnit: "dona",
+    dimensions: "1220 x 2440 x 3 mm",
+    image: "marble-green",
+    description: "Zumrad oniks teksturasi. Premium interyerlar uchun.",
+    isFeatured: true,
+    badge: "Kam qolgan",
+    stock: 6,
+    minStock: 10
+  },
+  {
+    id: "PNL-104",
+    category: "Dekorativ Plast 25 sm",
+    name: "MDF Reykali Devor Paneli (Tabiiy Eman)",
+    model: "MDF-Reyka-290",
+    price: 135000,
+    priceUnit: "dona",
+    dimensions: "2900 x 160 x 22 mm",
+    image: "wood-oak",
+    description: "Tabiiy eman fakturali MDF reykali panel. Polidan shiftgacha bir butun tushadi.",
+    isFeatured: true,
+    badge: "Trend",
+    stock: 140,
+    minStock: 30
+  },
+  {
+    id: "PNL-105",
+    category: "Dekorativ Plast 25 sm",
+    name: "MDF Reykali Devor Paneli (Qora Yong'oq)",
+    model: "MDF-Reyka-291",
+    price: 140000,
+    priceUnit: "dona",
+    dimensions: "2900 x 160 x 22 mm",
+    image: "wood-walnut",
+    description: "To'q yong'oq teksturali reykali panel. Loft va neoklassika uslubiga mos.",
     isFeatured: false,
-    badge: "Yangi"
+    badge: "",
+    stock: 95,
+    minStock: 25
+  },
+  {
+    id: "PNL-106",
+    category: "Dekorativ Plast 25 sm",
+    name: "Akustik Kigiz Asosli Reykali Panel (SoundProof)",
+    model: "Acoustic-Panel-Pro",
+    price: 420000,
+    priceUnit: "dona",
+    dimensions: "2400 x 600 x 21 mm",
+    image: "acoustic-grey",
+    description: "Shovqin yutuvchi kigiz asosli reykali panel. Studiya va dam olish xonalari uchun.",
+    isFeatured: false,
+    badge: "Akustik",
+    stock: 18,
+    minStock: 8
+  },
+  {
+    id: "PNL-107",
+    category: "Dekorativ Plast 25 sm",
+    name: "3D Bambuk Tolali Devor Paneli (To'lqin Wave)",
+    model: "3D-Bamboo-Wave",
+    price: 105000,
+    priceUnit: "m²",
+    dimensions: "500 x 500 x 18 mm",
+    image: "bamboo-wave",
+    description: "Bambuk tolasidan 3D relyefli panel. O'rnatilgach istalgan rangga bo'yaladi.",
+    isFeatured: false,
+    badge: "Eko",
+    stock: 45,
+    minStock: 20
+  },
+  {
+    id: "PNL-108",
+    category: "PVX Panellar",
+    name: "Shift uchun PVX Panel (Yaltiroq Oq + Kumush Lenta)",
+    model: "PVC-Ceiling-Silver",
+    price: 44000,
+    priceUnit: "dona",
+    dimensions: "3000 x 250 x 8 mm",
+    image: "pvc-ceiling-white",
+    description: "Vanna, oshxona va balkon shiftlari uchun namlikka chidamli PVX panel.",
+    isFeatured: false,
+    badge: "",
+    stock: 260,
+    minStock: 50
+  },
+  {
+    id: "PNL-109",
+    category: "PVX Panellar",
+    name: "Shift uchun PVX Panel (Oltin chiziqli)",
+    model: "PVC-Ceiling-Gold",
+    price: 46000,
+    priceUnit: "dona",
+    dimensions: "3000 x 250 x 8 mm",
+    image: "pvc-ceiling-gold",
+    description: "Oltin chiziqli klassik shift paneli.",
+    isFeatured: false,
+    badge: "",
+    stock: 8,
+    minStock: 40
+  },
+  {
+    id: "PNL-110",
+    category: "Dekorativ Plast 25 sm",
+    name: "PU Tosh Teksturali Devor Paneli (Tog' Qoyasi)",
+    model: "PU-Stone-Cliff",
+    price: 235000,
+    priceUnit: "dona",
+    dimensions: "1200 x 600 x 30 mm",
+    image: "pu-stone",
+    description: "Yengil poliuretan tosh relyefi. Devorga og'irlik bermaydi.",
+    isFeatured: false,
+    badge: "Yangi",
+    stock: 32,
+    minStock: 12
+  },
+  {
+    id: "PNL-111",
+    category: "Aksessuarlar",
+    name: "Alyumin Birlashtiruvchi H-Profil (Oltin Yaltiroq)",
+    model: "PROF-H-GOLD",
+    price: 55000,
+    priceUnit: "dona",
+    dimensions: "2800 x 15 x 3.5 mm",
+    image: "prof-gold",
+    description: "PVX listlarni chiroyli ulash uchun anodlangan alyumin profil.",
+    isFeatured: false,
+    badge: "",
+    stock: 85,
+    minStock: 20
+  },
+  {
+    id: "PNL-112",
+    category: "Aksessuarlar",
+    name: "Alyumin Burchak L-Profil (Mat Qora)",
+    model: "PROF-L-BLACK",
+    price: 52000,
+    priceUnit: "dona",
+    dimensions: "2800 x 20 x 20 mm",
+    image: "prof-black",
+    description: "Ichki va tashqi burchaklarni yopish uchun mat qora profil.",
+    isFeatured: false,
+    badge: "",
+    stock: 70,
+    minStock: 15
+  },
+  {
+    id: "PNL-113",
+    category: "Aksessuarlar",
+    name: "Maxsus Montaj Yelimi (Panel Fix 310ml)",
+    model: "GLUE-FIX-310",
+    price: 40000,
+    priceUnit: "dona",
+    dimensions: "310 ml kartrij",
+    image: "glue-tube",
+    description: "PVX va MDF panellarni beton, gipsokarton va g'ishtga yopishtirish uchun.",
+    isFeatured: false,
+    badge: "",
+    stock: 110,
+    minStock: 30
   }
 ];
 
-// ==========================================
-// REAL-TIME INTEGRATION WITH ADMIN LOCALSTORAGE
-// ==========================================
-window.ProductService = {
-    getPublicProducts(category = 'all', searchQuery = '') {
-        let products = this._readRawProducts();
-        
-        // MIGRATION: map old categories
-        products = products.map(p => {
-            if (p.category === 'Dekorativ panellar' || p.category === 'decorative') p.category = 'Dekorativ Plast 25 sm';
-            if (p.category === 'PVX panellar' || p.category === 'pvc' || p.category === 'Aksessuarlar va profillar') p.category = 'PVC Panels';
-            return p;
-        });
+function normalizeCategory(category) {
+  const value = String(category || "").trim();
+  if (!value) return "PVX Panellar";
+  if (["decorative", "Dekorativ panellar", "Dekorativ Plast 25 sm"].includes(value)) {
+    return "Dekorativ Plast 25 sm";
+  }
+  if (["pvc", "PVX panellar", "PVC Panels", "PVX Panellar"].includes(value)) {
+    return "PVX Panellar";
+  }
+  if (["accessories", "Aksessuarlar va profillar", "Aksessuarlar"].includes(value)) {
+    return "Aksessuarlar";
+  }
+  return value;
+}
 
-        // Filter published
-        products = products.filter(p => p.websiteStatus !== 'hidden' && p.isPublished !== false);
-        
-        if (category && category !== 'all') {
-            products = products.filter(p => p.category === category);
-        }
-        
-        if (searchQuery) {
-            const query = searchQuery.toLowerCase().trim();
-            products = products.filter(p => {
-                const name = p.name ? p.name.toLowerCase() : '';
-                const model = p.model ? p.model.toLowerCase() : '';
-                const desc = p.description ? p.description.toLowerCase() : '';
-                return name.includes(query) || model.includes(query) || desc.includes(query);
-            });
-        }
-        return products;
-    },
-    
-    _readRawProducts() {
-        const fallback = typeof productsData !== 'undefined' ? productsData : [];
-        try {
-            const raw = localStorage.getItem('bozor_products');
-            if (!raw) return fallback;
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : fallback;
-        } catch (err) {
-            console.warn('Katalog ma\'lumotlarini o\'qishda xatolik, standart ro\'yxat ishlatiladi:', err);
-            return fallback;
-        }
-    },
+function resolveProductImage(image) {
+  if (!image || typeof image !== "string") {
+    return { type: "placeholder", value: "" };
+  }
+  const trimmed = image.trim();
+  if (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("./") ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("data:")
+  ) {
+    return { type: "url", value: trimmed };
+  }
+  if (PRODUCT_IMAGE_PRESETS[trimmed]) {
+    return { type: "url", value: PRODUCT_IMAGE_PRESETS[trimmed], texture: trimmed };
+  }
+  return { type: "texture", value: trimmed };
+}
 
-    getFeaturedProducts(limit = 4) {
-        let products = this._readRawProducts();
-        products = products.filter(p => p.websiteStatus !== 'hidden' && p.isPublished !== false);
-        // Assuming no explicit isFeatured flag in admin products yet, or if it exists:
-        const featured = products.filter(p => p.isFeatured);
-        if (featured.length > 0) return featured.slice(0, limit);
-        return products.slice(0, limit);
-    },
-    
-    getProductById(id) {
-        const products = this._readRawProducts();
-        return products.find(p => String(p.id) === String(id)) || null;
-    },
-
-    onCatalogChange(callback) {
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'bozor_products') {
-                callback();
-            }
-        });
+function getCurrentUsdRate() {
+  try {
+    if (window.Store && typeof window.Store.getUsdRate === "function") {
+      const r = Number(window.Store.getUsdRate());
+      if (Number.isFinite(r) && r > 0) return r;
     }
+    const rawSettings = localStorage.getItem("bozor_settings");
+    if (rawSettings) {
+      const parsed = JSON.parse(rawSettings);
+      const r = Number(parsed && parsed.usdRate);
+      if (Number.isFinite(r) && r > 0) return r;
+    }
+  } catch (e) {}
+  return 12850;
+}
+
+function toPublicProduct(raw) {
+  if (!raw || typeof raw !== "object") return null;
+
+  let price = Number(raw.sellPrice !== undefined ? raw.sellPrice : raw.price);
+  if (String(raw.priceCurrency || "").toUpperCase() === "USD") {
+    const sellUsd = Number(raw.sellPriceUsd !== undefined ? raw.sellPriceUsd : raw.sellPriceOrig);
+    if (Number.isFinite(sellUsd) && sellUsd > 0) {
+      price = Math.round(sellUsd * getCurrentUsdRate());
+    }
+  }
+  const stock = Number(raw.stock !== undefined ? raw.stock : 0);
+
+  return {
+    id: raw.id,
+    name: raw.name || "Mahsulot",
+    category: normalizeCategory(raw.category),
+    model: raw.model || String(raw.id || ""),
+    price: Number.isFinite(price) ? price : 0,
+    priceUnit: raw.unit || raw.priceUnit || "dona",
+    dimensions: raw.dimensions || raw.size || "-",
+    image: raw.image || "",
+    description: raw.description || "",
+    isFeatured: Boolean(raw.isFeatured),
+    badge: raw.badge || "",
+    stock: Number.isFinite(stock) ? stock : 0,
+    minStock: Number(raw.minStock) || 5,
+    websiteStatus: raw.websiteStatus,
+    isPublished: raw.isPublished
+  };
+}
+
+window.ProductService = {
+  getCategoryDisplayName(category) {
+    return normalizeCategory(category);
+  },
+
+  resolveImage(image) {
+    return resolveProductImage(image);
+  },
+
+  getPublicProducts(category = "all", searchQuery = "") {
+    let products = this._readRawProducts();
+
+    products = products.filter(
+      (p) => p.websiteStatus !== "hidden" && p.isPublished !== false
+    );
+
+    if (category && category !== "all") {
+      const wanted = normalizeCategory(category);
+      products = products.filter((p) => p.category === wanted);
+    }
+
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase().trim();
+      products = products.filter((p) => {
+        const haystack = [p.name, p.model, p.description, p.category, p.dimensions]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
+    return products;
+  },
+
+  _readRawProducts() {
+    const fallback = productsData.map(toPublicProduct).filter(Boolean);
+
+    try {
+      const raw = localStorage.getItem("bozor_products");
+      if (!raw) return fallback;
+
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || !parsed.length) return fallback;
+
+      const cleaned = parsed.map(toPublicProduct).filter(Boolean);
+      return cleaned.length ? cleaned : fallback;
+    } catch (err) {
+      console.warn("Katalog o'qishda xatolik, standart ro'yxat ishlatiladi:", err);
+      return fallback;
+    }
+  },
+
+  getFeaturedProducts(limit = 4) {
+    const products = this.getPublicProducts("all", "");
+    const featured = products.filter((p) => p.isFeatured);
+    if (featured.length > 0) return featured.slice(0, limit);
+    return products.slice(0, limit);
+  },
+
+  getProductById(id) {
+    return this._readRawProducts().find((p) => String(p.id) === String(id)) || null;
+  },
+
+  onCatalogChange(callback) {
+    window.addEventListener("storage", (e) => {
+      if (e.key === "bozor_products" || e.key === "bozor_settings") callback();
+    });
+    window.addEventListener("bazzar:rate-updated", () => callback());
+  }
 };

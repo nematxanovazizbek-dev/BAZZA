@@ -1,13 +1,8 @@
 /**
- * UNVERSAL XARID M - Main JavaScript Logic
- * - Integrated with Shared ProductService / Store
- * - Filtering & Live Search
- * - Product Rendering with Realtime Pricing & Stock
- * - Quick View Modal & Order Links
- * - Mobile Navigation
- * - Contact Form & Toast Notifications
- * - Smooth Scrolling & Scroll Spy
- * - Cross-Tab Realtime Sync
+ * UNIVERSAL XARID M - Main JavaScript Logic
+ * - ProductService katalogi
+ * - Filtrlash va qidiruv
+ * - Modal, WhatsApp ariza, mobil menyu
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -57,24 +52,35 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${price} <span class="price-unit">/ ${unit}</span>`;
   }
 
-  // Get category human readable name
   function getCategoryName(category) {
-    if (typeof ProductService !== 'undefined' && ProductService.getCategoryDisplayName) {
+    if (typeof ProductService !== "undefined" && ProductService.getCategoryDisplayName) {
       return ProductService.getCategoryDisplayName(category);
     }
-    switch (category) {
-      case "decorative":
-      case "Dekorativ panellar":
-        return "Dekorativ Panel";
-      case "pvc":
-      case "PVX panellar":
-        return "PVX Panel";
-      case "accessories":
-      case "Aksessuarlar va profillar":
-        return "Profil / Aksessuar";
-      default:
-        return category || "Devor Paneli";
+    return category || "Devor Paneli";
+  }
+
+  function getImageInfo(image) {
+    if (typeof ProductService !== "undefined" && ProductService.resolveImage) {
+      return ProductService.resolveImage(image);
     }
+    if (image && /^(https?:|data:|\.\/|\/)/.test(image)) {
+      return { type: "url", value: image };
+    }
+    return { type: "placeholder", value: "" };
+  }
+
+  function buildImageHTML(product) {
+    const info = getImageInfo(product.image);
+    if (info.type === "url" && info.value) {
+      const textureClass = info.texture ? ` texture-${info.texture}` : "";
+      return `<img src="${info.value}" alt="${product.name}" class="product-img${textureClass}" loading="lazy">`;
+    }
+    if (info.type === "texture" && info.value) {
+      return `<div class="product-img-texture texture-${info.value}" role="img" aria-label="${product.name}"></div>`;
+    }
+    return `<div class="product-img-placeholder" aria-hidden="true">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#a0aec0" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    </div>`;
   }
 
   // Helper to get active published products
@@ -141,21 +147,13 @@ document.addEventListener("DOMContentLoaded", () => {
       stockBadgeHTML = `<span class="product-stock-tag low-stock">Kam qolgan (${stockVal} ${unitVal})</span>`;
     }
 
-    const hasImage = product.image && (product.image.startsWith('http') || product.image.startsWith('./') || product.image.startsWith('data:'));
-
-    const imageHTML = hasImage
-      ? `<img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy">`
-      : `<div class="product-img-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#e8ecf1;">
-           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#a0aec0" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-         </div>`;
-
     return `
       <div class="product-card" data-id="${product.id}">
         <div class="product-image-wrap">
           ${badgeHTML}
           ${stockBadgeHTML}
           <span class="product-category-tag">${categoryName}</span>
-          ${imageHTML}
+          ${buildImageHTML(product)}
         </div>
         <div class="product-body">
           <span class="product-model-code">${product.model || product.id}</span>
@@ -264,14 +262,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const product = fetchProductById(productId);
     if (!product || !productModal) return;
 
-    const fallbackImg = 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80';
-    const imgSrc = product.image && (product.image.startsWith('http') || product.image.startsWith('./') || product.image.startsWith('data:'))
-      ? product.image
-      : fallbackImg;
+    const fallbackImg = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80";
+    const imageInfo = getImageInfo(product.image);
+    const imgSrc = imageInfo.type === "url" && imageInfo.value ? imageInfo.value : fallbackImg;
 
     const priceVal = product.sellPrice !== undefined ? product.sellPrice : product.price;
-    const unitVal = product.unit || product.priceUnit || 'dona';
-    const dimensionsVal = product.dimensions || product.size || '-';
+    const unitVal = product.unit || product.priceUnit || "dona";
+    const dimensionsVal = product.dimensions || product.size || "-";
     const stockVal = Number(product.stock !== undefined ? product.stock : 10);
     const isOutOfStock = stockVal <= 0;
 
@@ -546,17 +543,38 @@ UNVERSAL XARID M jamoasi`;
       const nameInput = document.getElementById("name");
       const phoneInput = document.getElementById("phone");
       const messageInput = document.getElementById("message");
+      const panelTypeInput = document.getElementById("panelType");
 
       const nameVal = nameInput ? nameInput.value.trim() : "";
       const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+      const messageVal = messageInput ? messageInput.value.trim() : "";
+      const panelVal = panelTypeInput ? panelTypeInput.value : "all";
+      const panelLabel = panelTypeInput && panelTypeInput.selectedOptions[0]
+        ? panelTypeInput.selectedOptions[0].textContent
+        : panelVal;
 
       if (!nameVal || !phoneVal) {
         showToast("Iltimos, ismingiz va telefon raqamingizni kiriting.");
         return;
       }
 
-      // Simulate sending inquiry
-      showToast("Rahmat! Xabaringiz qabul qilindi. Mutaxassisimiz tez orada siz bilan bog'lanadi.");
+      const digits = phoneVal.replace(/\D/g, "");
+      if (digits.length < 9) {
+        showToast("Telefon raqamini to'liq kiriting (masalan: +998 91 346 35 32).");
+        return;
+      }
+
+      const lines = [
+        "Assalomu alaykum! UNIVERSAL XARID M saytidan ariza.",
+        `Ism: ${nameVal}`,
+        `Telefon: ${phoneVal}`,
+        `Panel turi: ${panelLabel}`
+      ];
+      if (messageVal) lines.push(`Xabar: ${messageVal}`);
+
+      const whatsappUrl = `https://wa.me/998913463532?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      showToast("WhatsApp ochildi. Arizani yuborib qo'ying.");
       contactForm.reset();
     });
   }
@@ -572,6 +590,14 @@ UNVERSAL XARID M jamoasi`;
   // --- Initial Render ---
   renderFeaturedProducts();
   renderCatalogProducts();
+
+  // Telegram kanaldan dollar kursini avtomatik yangilab turish
+  if (window.Store && typeof Store.syncUsdRateFromChannel === "function") {
+    Store.syncUsdRateFromChannel({ silent: true });
+    setInterval(() => {
+      Store.syncUsdRateFromChannel({ silent: true });
+    }, 5 * 60 * 1000);
+  }
 });
 
 // PWA Service Worker ro'yxatdan o'tkazish va yangilanishni tekshirish

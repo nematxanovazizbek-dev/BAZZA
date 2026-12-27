@@ -25,12 +25,16 @@ function cleanNumber(raw) {
     return Number.isFinite(num) ? num : 0;
 }
 
-function parseCurrencyPost(rawHtml, postDateIso) {
-    const text = decodeHtmlEntities(
-        rawHtml
+function parseCurrencyPost(rawInput, postDateIso) {
+    let text = decodeHtmlEntities(
+        String(rawInput || '')
             .replace(/<br\s*\/?>/gi, '\n')
             .replace(/<[^>]+>/g, '')
     );
+    // Unwrap Markdown links [label](url) -> label and strip emphasis/code markers
+    text = text
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[*_~`]/g, '');
 
     const isCurrencyPost = /#валютакурси/i.test(text) ||
         /АҚШ\s*Доллари/i.test(text) ||
@@ -38,26 +42,30 @@ function parseCurrencyPost(rawHtml, postDateIso) {
 
     if (!isCurrencyPost) return null;
 
+    // Narrow to USD section if present so other currencies later in a post don't collide
+    const usdIdx = text.search(/АҚШ\s*Доллари/i);
+    const usdSection = usdIdx >= 0 ? text.slice(usdIdx) : text;
+
     // 1. Try extracting direct 1$ lines: e.g. "⤵️💰 12'090" and "⤴️💰 12'130"
     let buyRate = 0;
     let sellRate = 0;
 
-    const buyEmojiMatch = text.match(/⤵️[^\n\d]{0,12}(\d{2}[\s'’.,]?\d{3})/);
-    const sellEmojiMatch = text.match(/⤴️[^\n\d]{0,12}(\d{2}[\s'’.,]?\d{3})/);
+    const buyEmojiMatch = usdSection.match(/⤵️[^\n\d]{0,25}(\d{2}[\s'’.,]?\d{3})/);
+    const sellEmojiMatch = usdSection.match(/⤴️[^\n\d]{0,25}(\d{2}[\s'’.,]?\d{3})/);
 
     if (buyEmojiMatch) buyRate = cleanNumber(buyEmojiMatch[1]);
     if (sellEmojiMatch) sellRate = cleanNumber(sellEmojiMatch[1]);
 
     // 2. Fallback: "Олиниши 100$ = 1'209'000" / "Сотилиши 100$ = 1'213'000"
     if (!buyRate) {
-        const m = text.match(/Олиниши[^\n]*?100\s*\$\s*=\s*([\d\s'’.,]+)/i);
+        const m = usdSection.match(/Олиниши[^\n]*?100\s*\$\s*=\s*([\d\s'’.,]+)/i);
         if (m) {
             const per100 = cleanNumber(m[1]);
             if (per100 >= 500000) buyRate = Math.round(per100 / 100);
         }
     }
     if (!sellRate) {
-        const m = text.match(/Сотилиши[^\n]*?100\s*\$\s*=\s*([\d\s'’.,]+)/i);
+        const m = usdSection.match(/Сотилиши[^\n]*?100\s*\$\s*=\s*([\d\s'’.,]+)/i);
         if (m) {
             const per100 = cleanNumber(m[1]);
             if (per100 >= 500000) sellRate = Math.round(per100 / 100);
@@ -83,15 +91,31 @@ function parseCurrencyPost(rawHtml, postDateIso) {
     };
 }
 
-function extractLatestRateFromTelegramHtml(html) {
-    // Split by message blocks so we can pair message text + datetime
-    const blocks = html.split(/class="tgme_widget_message_wrap/i);
-    for (let i = blocks.length - 1; i >= 1; i--) {
-        const block = blocks[i];
-        const textMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
-        if (!textMatch) continue;
-        const dateMatch = block.match(/<time[^>]*datetime="([^"]+)"/i);
-        const parsed = parseCurrencyPost(textMatch[1], dateMatch ? dateMatch[1] : '');
+function extractLatestRateFromTelegramHtml(payload) {
+    const raw = String(payload || '');
+    if (!raw) return null;
+
+    // 1. Raw Telegram web preview HTML
+    if (raw.includes('class="tgme_widget_message_wrap')) {
+        const blocks = raw.split(/class="tgme_widget_message_wrap/i);
+        for (let i = blocks.length - 1; i >= 1; i--) {
+            const block = blocks[i];
+            const textMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+            if (!textMatch) continue;
+            const dateMatch = block.match(/<time[^>]*datetime="([^"]+)"/i);
+            const parsed = parseCurrencyPost(textMatch[1], dateMatch ? dateMatch[1] : '');
+            if (parsed) return parsed;
+        }
+        return null;
+    }
+
+    // 2. Markdown / plain text fallback (e.g. r.jina.ai)
+    let chunks = raw.split(/(?=\[#валютакурси|#валютакурси)/i);
+    if (chunks.length <= 1) {
+        chunks = raw.split(/(?=АҚШ\s*Доллари)/i);
+    }
+    for (let i = chunks.length - 1; i >= 0; i--) {
+        const parsed = parseCurrencyPost(chunks[i].slice(0, 1800), '');
         if (parsed) return parsed;
     }
     return null;
