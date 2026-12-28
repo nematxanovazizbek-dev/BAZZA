@@ -21,6 +21,8 @@
                 if (csm) csm.setAttribute('content', csVal);
                 var scs = document.getElementById('supportedColorSchemesMeta');
                 if (scs) scs.setAttribute('content', csVal);
+                var initHash = (window.location.hash || '').replace('#', '') || 'dashboard';
+                if (initHash === 'dashboard') { document.documentElement.classList.add('is-home-view'); }
                 if (window.ReactNativeWebView) {
                     document.documentElement.style.setProperty('--safe-bottom', '0px');
                 }
@@ -37,11 +39,11 @@
     <script src="js/chart.umd.min.js"></script>
 
     <!-- CSS Uslublar -->
-    <link rel="stylesheet" href="css/main.css?v=2.0.0">
-    <link rel="stylesheet" href="css/components.css?v=2.0.0">
-    <link rel="stylesheet" href="css/pos.css?v=2.0.0">
-    <link rel="stylesheet" href="css/print.css?v=2.0.0">
-    <link rel="manifest" href="./manifest.json?v=2.0.0">
+    <link rel="stylesheet" href="css/main.css?v=2.0.2">
+    <link rel="stylesheet" href="css/components.css?v=2.0.2">
+    <link rel="stylesheet" href="css/pos.css?v=2.0.2">
+    <link rel="stylesheet" href="css/print.css?v=2.0.2">
+    <link rel="manifest" href="./manifest.json?v=2.0.2">
     <meta name="theme-color" id="themeColorMeta" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -412,6 +414,7 @@
 
                 <!-- MODAL STICKY FOOTER WITH PROMINENT SAVE BUTTON -->
                 <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="prodFormArchiveBtn" style="display: none; margin-right: auto;" onclick="ProductsModule.toggleArchiveFromForm()">📦 Arxivlash</button>
                     <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('productFormModal')">
                         Bekor qilish
                     </button>
@@ -696,6 +699,143 @@
         </div>
     </div>
 
+
+    <!-- 9. Tovarlar Ombori — Yordam / Ma'lumot Modali -->
+    <div class="modal" id="productsHelpModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('productsHelpModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Tovarlar Ombori — Qo'llanma
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('productsHelpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="inv-help-list">
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-blue">🔍</div>
+                        <div>
+                            <div class="inv-help-title">Tezkor qidiruv va filtrlar</div>
+                            <div class="inv-help-desc">Mahsulotlarni nomi, modeli, ID kodi, artikuli, rangi yoki o'lchami bo'yicha qidiring. Pastdagi rangli kategoriya tugmalari, qoldiq va sayt holati filtrlari orqali kerakli guruhni bir bosishda ajratib oling.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-green">💰</div>
+                        <div>
+                            <div class="inv-help-title">Xarid, sotuv narxi va ustama hisobi</div>
+                            <div class="inv-help-desc">Yuqoridagi xulosa blokida butun faol omborning sotuv va xarid narxidagi jami qiymati hamda kutilayotgan <strong>Ustama (Sotuv − Xarid)</strong> avtomatik hisoblanadi. Har bir mahsulot narxi yonidagi qalamcha orqali narxni bir soniyada yangilash mumkin.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-cyan">💱</div>
+                        <div>
+                            <div class="inv-help-title">Ikki valyuta (so'm va $ USD kursi)</div>
+                            <div class="inv-help-desc">Narxlar so'm va dollar ekvivalentida ko'rsatiladi. <strong>$ USD narx</strong> belgisiga ega mahsulotlarning so'm narxi dollar kursi o'zgarganda avtomatik qayta hisoblanadi.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-amber">⚠️</div>
+                        <div>
+                            <div class="inv-help-title">Kam qoldiq (Min. qoldiq) ogohlantirishi</div>
+                            <div class="inv-help-desc">Qoldig'i belgilangan minimal chegaradan pastga tushgan tovarlar <strong>Tugayapti</strong> (sariq), 0 bo'lganlari <strong>Mavjud emas</strong> (qizil) ko'rinishda ajralib turadi. Qoldiq tugmasini bosib kirim yoki chiqim qilishingiz mumkin.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-indigo">🌐</div>
+                        <div>
+                            <div class="inv-help-title">Saytda faol / Yashirin holati</div>
+                            <div class="inv-help-desc"><strong>🌐 Globus</strong> — mahsulot mijozlar veb-saytida ko'rinadi. <strong>🔒 Qulf</strong> — mahsulot faqat ombor va kassada qoladi, veb-saytdan yashiriladi. Tugmani bosib holatni darhol almashtiring.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-slate">📦</div>
+                        <div>
+                            <div class="inv-help-title">Faollar va Arxiv</div>
+                            <div class="inv-help-desc">Vaqtincha sotilmayotgan tovarlarni butunlay o'chirmasdan <strong>Arxiv</strong>ga olib qo'yishingiz mumkin. Arxivlangan tovarlar umumiy ombor hisobiga kirmaydi va istalgan payt qayta faollashtiriladi.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="Utils.closeModal('productsHelpModal')">Tushunarli</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Kategoriyalar Boshqaruvi Modali -->
+    <div class="modal" id="categoriesModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('categoriesModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    Kategoriyalar Boshqaruvi
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('categoriesModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="categoriesModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('categoriesModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. Minimal Qoldiq Sozlamalari Modali -->
+    <div class="modal" id="minStockModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('minStockModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--warning);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Minimal Qoldiq Nazorati
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('minStockModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="minStockModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('minStockModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 12. Tez Narx Tahrirlash Modali -->
+    <div class="modal" id="quickPriceModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('quickPriceModal')"></div>
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Narxni Tez Tahrirlash</h3>
+                <button class="modal-close" onclick="Utils.closeModal('quickPriceModal')">&times;</button>
+            </div>
+            <form id="quickPriceForm" onsubmit="ProductsModule.saveQuickPrice(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="qpProductId">
+                    <div id="qpProductName" style="font-weight: 700; font-size: 14.5px; margin-bottom: 12px; color: var(--text-main);"></div>
+                    <div class="form-group">
+                        <label class="form-label">Narx valyutasi</label>
+                        <select class="form-select" id="qpCurrency" onchange="ProductsModule.updateQuickPricePreview()">
+                            <option value="UZS">So'm (UZS)</option>
+                            <option value="USD">Dollar ($ USD)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Xarid narxi (Tan narx)</label>
+                        <input type="number" class="form-control" id="qpBuyPrice" min="0" step="any" required oninput="ProductsModule.updateQuickPricePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sotuv narxi</label>
+                        <input type="number" class="form-control" id="qpSellPrice" min="0" step="any" required oninput="ProductsModule.updateQuickPricePreview()">
+                    </div>
+                    <div id="qpPreviewBox" class="inv-qp-preview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('quickPriceModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==========================================
          TOAST CONTAINER
          ========================================== -->
@@ -709,19 +849,19 @@
     <!-- ==========================================
          JAVASCRIPT MODULLARI
          ========================================== -->
-    <script src="js/utils.js?v=2.0.0"></script>
-    <script src="js/store.js?v=2.0.0"></script>
-    <script src="js/modules/dashboard.js?v=2.0.0"></script>
-    <script src="js/modules/products.js?v=2.0.0"></script>
-    <script src="js/modules/pos.js?v=2.0.0"></script>
-    <script src="js/modules/sales.js?v=2.0.0"></script>
-    <script src="js/modules/customers.js?v=2.0.0"></script>
-    <script src="js/modules/debts.js?v=2.0.0"></script>
-    <script src="js/modules/returns.js?v=2.0.0"></script>
-    <script src="js/modules/suppliers.js?v=2.0.0"></script>
-    <script src="js/modules/expenses.js?v=2.0.0"></script>
-    <script src="js/modules/reports.js?v=2.0.0"></script>
-    <script src="js/modules/settings.js?v=2.0.0"></script>
-    <script src="js/app.js?v=2.0.0"></script>
+    <script src="js/utils.js?v=2.0.2"></script>
+    <script src="js/store.js?v=2.0.2"></script>
+    <script src="js/modules/dashboard.js?v=2.0.2"></script>
+    <script src="js/modules/products.js?v=2.0.2"></script>
+    <script src="js/modules/pos.js?v=2.0.2"></script>
+    <script src="js/modules/sales.js?v=2.0.2"></script>
+    <script src="js/modules/customers.js?v=2.0.2"></script>
+    <script src="js/modules/debts.js?v=2.0.2"></script>
+    <script src="js/modules/returns.js?v=2.0.2"></script>
+    <script src="js/modules/suppliers.js?v=2.0.2"></script>
+    <script src="js/modules/expenses.js?v=2.0.2"></script>
+    <script src="js/modules/reports.js?v=2.0.2"></script>
+    <script src="js/modules/settings.js?v=2.0.2"></script>
+    <script src="js/app.js?v=2.0.2"></script>
 </body>
 </html>

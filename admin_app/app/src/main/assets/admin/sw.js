@@ -1,14 +1,14 @@
-const CACHE_NAME = 'bazzar-admin-v2.0.0';
+const CACHE_NAME = 'bazzar-admin-v2.0.2';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './manifest.json?v=2.0.0',
-  './css/main.css?v=2.0.0',
-  './css/components.css?v=2.0.0',
-  './css/pos.css?v=2.0.0',
-  './css/print.css?v=2.0.0',
+  './manifest.json?v=2.0.2',
+  './css/main.css?v=2.0.2',
+  './css/components.css?v=2.0.2',
+  './css/pos.css?v=2.0.2',
+  './css/print.css?v=2.0.2',
   './icons/icon-32.png',
   './icons/icon-32.png?v=1.0.6',
   './icons/icon-180.png',
@@ -20,20 +20,20 @@ const PRECACHE_URLS = [
   './icons/icon-512-maskable.png',
   './icons/icon-512-maskable.png?v=1.0.6',
   './js/chart.umd.min.js',
-  './js/utils.js?v=2.0.0',
-  './js/store.js?v=2.0.0',
-  './js/modules/dashboard.js?v=2.0.0',
-  './js/modules/products.js?v=2.0.0',
-  './js/modules/sales.js?v=2.0.0',
-  './js/modules/customers.js?v=2.0.0',
-  './js/modules/debts.js?v=2.0.0',
-  './js/modules/returns.js?v=2.0.0',
-  './js/modules/suppliers.js?v=2.0.0',
-  './js/modules/expenses.js?v=2.0.0',
-  './js/modules/reports.js?v=2.0.0',
-  './js/modules/settings.js?v=2.0.0',
-  './js/modules/pos.js?v=2.0.0',
-  './js/app.js?v=2.0.0'
+  './js/utils.js?v=2.0.2',
+  './js/store.js?v=2.0.2',
+  './js/modules/dashboard.js?v=2.0.2',
+  './js/modules/products.js?v=2.0.2',
+  './js/modules/sales.js?v=2.0.2',
+  './js/modules/customers.js?v=2.0.2',
+  './js/modules/debts.js?v=2.0.2',
+  './js/modules/returns.js?v=2.0.2',
+  './js/modules/suppliers.js?v=2.0.2',
+  './js/modules/expenses.js?v=2.0.2',
+  './js/modules/reports.js?v=2.0.2',
+  './js/modules/settings.js?v=2.0.2',
+  './js/modules/pos.js?v=2.0.2',
+  './js/app.js?v=2.0.2'
 ];
 
 self.addEventListener('install', (event) => {

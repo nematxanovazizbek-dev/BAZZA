@@ -108,7 +108,7 @@ const POSModule = {
                                         <div class="pos-product-card ${isOut ? 'out-of-stock' : ''}" onclick="${isOut ? '' : `POSModule.addToCart('${p.id}')`}">
                                             <div class="pos-card-texture ${hasUrlImg ? '' : (p.image || 'marble-gold')}" style="${hasUrlImg ? `background-image: url('${p.image}'); background-size: cover; background-position: center;` : ''}">
                                                 <span class="pos-stock-tag ${isOut ? 'badge-danger' : (isLow ? 'badge-warning' : '')}">
-                                                    ${isOut ? 'Tugagan' : `${p.stock} ${p.unit}`}
+                                                    ${isOut ? 'Tugagan' : Utils.formatStockDual(p)}
                                                 </span>
                                             </div>
                                             <div class="pos-product-name" title="${Utils.escapeHtml(p.name)}">${Utils.escapeHtml(p.name)}</div>
@@ -160,8 +160,13 @@ const POSModule = {
                                     </div>
                                 </div>
                             ` : this.cart.map((item, index) => {
-                                const isDecimalUnit = ['kg', 'm²', 'm', 'metr', 'litr'].includes((item.unit || '').toLowerCase());
+                                const pieceM2 = Utils.getProductPieceM2(item);
+                                const hasArea = pieceM2 > 0;
+                                const isM2Mode = hasArea && item.inputMode === 'm2';
                                 const lineUsd = Utils.toUsd(item.total, rate);
+                                const totalM2 = hasArea ? Utils.calcTotalM2(item.quantity, pieceM2) : 0;
+                                const priceUnitLabel = Utils.isM2Priced(item) ? 'm²' : 'dona';
+                                const sug = item.m2Suggestion;
                                 return `
                                 <div class="cart-item">
                                     <div class="cart-item-header">
@@ -169,24 +174,36 @@ const POSModule = {
                                         <button type="button" class="cart-item-remove" onclick="POSModule.removeFromCart(${index})" title="O'chirish">&times;</button>
                                     </div>
                                     <div class="cart-item-sub">
-                                        ${item.color ? `${Utils.escapeHtml(item.color)} | ` : ''}${Utils.formatDual(item.sellPrice, Utils.toUsd(item.sellPrice, rate), { settings })} / ${item.unit}
+                                        ${item.color ? `${Utils.escapeHtml(item.color)} | ` : ''}${Utils.formatDual(item.sellPrice, Utils.toUsd(item.sellPrice, rate), { settings })} / ${priceUnitLabel}
+                                        ${hasArea ? ` · <strong id="cartItemArea_${index}">${item.quantity} dona · ${Utils.formatAreaNumber(totalM2)} m²</strong>` : ''}
                                     </div>
                                     <div class="cart-item-footer">
-                                        <div class="pos-qty-container">
+                                        <div class="pos-qty-container" style="gap: 4px;">
                                             <input type="text"
-                                                   inputmode="${isDecimalUnit ? 'decimal' : 'numeric'}"
+                                                   inputmode="${isM2Mode ? 'decimal' : 'numeric'}"
                                                    class="pos-qty-input"
                                                    id="cartQtyInput_${index}"
                                                    data-index="${index}"
-                                                   value="${item.quantity}"
+                                                   value="${isM2Mode ? (item.m2Input !== '' ? item.m2Input : Utils.formatAreaNumber(totalM2)) : item.quantity}"
                                                    onfocus="this.select()"
                                                    oninput="POSModule.handleQtyInput(${index}, this)"
                                                    onblur="POSModule.handleQtyBlur(${index}, this)"
-                                                   placeholder="1">
-                                            <span class="pos-qty-unit">${item.unit || 'dona'}</span>
+                                                   placeholder="${isM2Mode ? 'm²' : '1'}">
+                                            ${hasArea ? `
+                                                <div class="pos-cur-toggle" style="flex-shrink:0;">
+                                                    <button type="button" class="pos-cur-btn ${!isM2Mode ? 'active' : ''}" onclick="POSModule.setItemInputMode(${index}, 'dona')">dona</button>
+                                                    <button type="button" class="pos-cur-btn ${isM2Mode ? 'active' : ''}" onclick="POSModule.setItemInputMode(${index}, 'm2')">m²</button>
+                                                </div>
+                                            ` : `<span class="pos-qty-unit">dona</span>`}
                                         </div>
                                         <div class="cart-item-total" id="cartItemTotal_${index}">${Utils.formatDual(item.total, lineUsd, { html: true, settings })}</div>
                                     </div>
+                                    ${sug ? `
+                                        <div id="cartItemSug_${index}" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                            <span>${Utils.formatAreaNumber(sug.targetM2)} m² = ${sug.exactDona} dona → <strong>${sug.suggestedDona} dona (${Utils.formatAreaNumber(sug.actualM2)} m²)</strong></span>
+                                            <button type="button" class="btn btn-sm btn-primary" style="padding:3px 9px;font-size:11.5px;" onclick="POSModule.acceptM2Suggestion(${index})">Qabul qilish</button>
+                                        </div>
+                                    ` : ''}
                                 </div>
                                 `;
                             }).join('')}
@@ -315,7 +332,7 @@ const POSModule = {
         }
         discountAmount = Math.min(subtotal, Math.max(0, Math.round(discountAmount)));
         const totalAmount = Math.max(0, subtotal - discountAmount);
-        const totalCost = this.cart.reduce((sum, item) => sum + (item.buyPrice * item.quantity), 0);
+        const totalCost = Math.round(this.cart.reduce((sum, item) => sum + Utils.calcLineAmount(item, item.quantity, item.buyPrice), 0));
         const profit = totalAmount - totalCost;
 
         return {
@@ -341,18 +358,21 @@ const POSModule = {
         }
 
         const prices = Store.getProductPrices(product);
+        const pieceM2 = Utils.getProductPieceM2(product);
         const existingIndex = this.cart.findIndex(item => item.productId === productId);
 
         if (existingIndex > -1) {
             const currentQty = this.cart[existingIndex].quantity;
             if (currentQty + 1 > product.stock) {
-                Utils.showToast(`Omborda faqat ${product.stock} ${product.unit} mavjud!`, "warning");
+                Utils.showToast(`Omborda faqat ${Utils.formatStockDual(product)} mavjud!`, "warning");
                 return;
             }
             this.cart[existingIndex].quantity += 1;
-            this.cart[existingIndex].total = Math.round(this.cart[existingIndex].quantity * this.cart[existingIndex].sellPrice);
+            this.cart[existingIndex].m2Suggestion = null;
+            this.cart[existingIndex].m2Input = '';
+            this.cart[existingIndex].total = Math.round(Utils.calcLineAmount(this.cart[existingIndex], this.cart[existingIndex].quantity, this.cart[existingIndex].sellPrice));
         } else {
-            this.cart.push({
+            const newItem = {
                 productId: product.id,
                 barcode: product.barcode || '',
                 productName: product.name,
@@ -360,14 +380,50 @@ const POSModule = {
                 model: product.model,
                 color: product.color,
                 size: product.size,
-                unit: product.unit,
+                lengthM: product.lengthM || null,
+                widthCm: product.widthCm || null,
+                thicknessCm: product.thicknessCm || null,
+                pieceM2,
+                unit: product.priceUnit || product.unit || 'dona',
+                priceUnit: product.priceUnit || product.unit || 'dona',
                 buyPrice: prices.buyUzs,
                 sellPrice: prices.sellUzs,
                 sellPriceUsd: prices.sellUsd,
                 quantity: 1,
-                total: prices.sellUzs
-            });
+                inputMode: 'dona',
+                m2Input: '',
+                m2Suggestion: null,
+                total: 0
+            };
+            newItem.total = Math.round(Utils.calcLineAmount(newItem, 1, newItem.sellPrice));
+            this.cart.push(newItem);
         }
+        this.render();
+    },
+
+    setItemInputMode(index, mode) {
+        const item = this.cart[index];
+        if (!item) return;
+        item.inputMode = mode === 'm2' ? 'm2' : 'dona';
+        item.m2Suggestion = null;
+        item.m2Input = '';
+        this.render();
+    },
+
+    acceptM2Suggestion(index) {
+        const item = this.cart[index];
+        if (!item || !item.m2Suggestion) return;
+        const product = Store.getProductById(item.productId);
+        const maxStock = product ? Math.max(0, Math.round(Number(product.stock) || 0)) : 999999;
+        let nextDona = item.m2Suggestion.suggestedDona;
+        if (nextDona > maxStock) {
+            Utils.showToast(`Omborda faqat ${maxStock} dona mavjud!`, "warning");
+            nextDona = maxStock;
+        }
+        item.quantity = Math.max(1, nextDona);
+        item.m2Suggestion = null;
+        item.m2Input = Utils.formatAreaNumber(Utils.calcTotalM2(item.quantity, Utils.getProductPieceM2(item)));
+        item.total = Math.round(Utils.calcLineAmount(item, item.quantity, item.sellPrice));
         this.render();
     },
 
@@ -375,9 +431,10 @@ const POSModule = {
         const item = this.cart[index];
         if (!item) return;
 
-        const isDecimalUnit = ['kg', 'm²', 'm', 'metr', 'litr'].includes((item.unit || '').toLowerCase());
-        let rawVal = inputEl.value.replace(',', '.');
-        if (isDecimalUnit) {
+        const pieceM2 = Utils.getProductPieceM2(item);
+        const isM2Mode = pieceM2 > 0 && item.inputMode === 'm2';
+        let rawVal = inputEl.value.replace(/,/g, '.');
+        if (isM2Mode) {
             rawVal = rawVal.replace(/[^0-9.]/g, '');
             const parts = rawVal.split('.');
             if (parts.length > 2) rawVal = parts[0] + '.' + parts.slice(1).join('');
@@ -387,19 +444,49 @@ const POSModule = {
         if (inputEl.value !== rawVal) inputEl.value = rawVal;
         if (rawVal === '' || rawVal === '.') return;
 
-        let val = parseFloat(rawVal);
-        if (isNaN(val) || val < 0) return;
+        const val = parseFloat(rawVal);
+        if (isNaN(val) || val <= 0) return;
 
         const product = Store.getProductById(item.productId);
-        const maxStock = product ? product.stock : 999999;
-        if (val > maxStock) {
-            Utils.showToast(`Omborda faqat ${maxStock} ${item.unit} mavjud!`, "warning");
-            val = maxStock;
-            inputEl.value = val;
+        const maxStock = product ? Math.max(0, Math.round(Number(product.stock) || 0)) : 999999;
+
+        if (isM2Mode) {
+            item.m2Input = rawVal;
+            const calc = Utils.calcDonaFromM2(val, pieceM2);
+            if (calc.suggestedDona > maxStock) {
+                Utils.showToast(`Omborda faqat ${maxStock} dona (${Utils.formatAreaNumber(Utils.calcTotalM2(maxStock, pieceM2))} m²) mavjud!`, "warning");
+                item.quantity = maxStock;
+                item.m2Suggestion = null;
+                item.m2Input = Utils.formatAreaNumber(Utils.calcTotalM2(maxStock, pieceM2));
+                inputEl.value = item.m2Input;
+            } else if (calc.isExact) {
+                item.quantity = calc.suggestedDona;
+                item.m2Suggestion = null;
+            } else {
+                item.quantity = calc.suggestedDona;
+                item.m2Suggestion = {
+                    targetM2: val,
+                    exactDona: calc.exactDona,
+                    suggestedDona: calc.suggestedDona,
+                    actualM2: calc.actualM2
+                };
+            }
+            item.total = Math.round(Utils.calcLineAmount(item, item.quantity, item.sellPrice));
+            this.updateLiveTotals(index);
+            if (item.m2Suggestion) this.render();
+            return;
         }
 
-        item.quantity = val;
-        item.total = Math.round(item.quantity * item.sellPrice);
+        let dona = Math.floor(val);
+        if (dona > maxStock) {
+            Utils.showToast(`Omborda faqat ${maxStock} dona mavjud!`, "warning");
+            dona = maxStock;
+            inputEl.value = dona;
+        }
+
+        item.quantity = dona;
+        item.m2Suggestion = null;
+        item.total = Math.round(Utils.calcLineAmount(item, item.quantity, item.sellPrice));
         this.updateLiveTotals(index);
     },
 
@@ -407,25 +494,28 @@ const POSModule = {
         const item = this.cart[index];
         if (!item) return;
 
-        let rawVal = inputEl.value.trim().replace(',', '.');
-        let val = parseFloat(rawVal);
-        if (isNaN(val) || val <= 0) {
-            val = 1;
-            inputEl.value = '1';
+        const pieceM2 = Utils.getProductPieceM2(item);
+        const isM2Mode = pieceM2 > 0 && item.inputMode === 'm2';
+        if (isM2Mode) {
+            const val = Utils.parseDecimal(inputEl.value);
+            if (val <= 0) {
+                item.quantity = 1;
+                item.m2Input = Utils.formatAreaNumber(pieceM2);
+                item.m2Suggestion = null;
+                item.total = Math.round(Utils.calcLineAmount(item, 1, item.sellPrice));
+                this.render();
+            }
+            return;
         }
+
+        let val = Math.floor(Utils.parseDecimal(inputEl.value));
+        if (val <= 0) val = 1;
         const product = Store.getProductById(item.productId);
-        const maxStock = product ? product.stock : 999999;
-        if (val > maxStock) {
-            val = maxStock;
-            inputEl.value = val;
-        }
-        const isDecimalUnit = ['kg', 'm²', 'm', 'metr', 'litr'].includes((item.unit || '').toLowerCase());
-        if (!isDecimalUnit) {
-            val = Math.floor(val);
-            inputEl.value = val;
-        }
+        const maxStock = product ? Math.max(0, Math.round(Number(product.stock) || 0)) : 999999;
+        if (val > maxStock) val = maxStock;
+        inputEl.value = val;
         item.quantity = val;
-        item.total = Math.round(item.quantity * item.sellPrice);
+        item.total = Math.round(Utils.calcLineAmount(item, item.quantity, item.sellPrice));
         this.updateLiveTotals(index);
     },
 
@@ -438,6 +528,11 @@ const POSModule = {
             const itemTotalEl = document.getElementById(`cartItemTotal_${itemIndex}`);
             if (itemTotalEl) {
                 itemTotalEl.innerHTML = Utils.formatDual(item.total, Utils.toUsd(item.total, rate), { html: true, settings });
+            }
+            const areaEl = document.getElementById(`cartItemArea_${itemIndex}`);
+            const pieceM2 = Utils.getProductPieceM2(item);
+            if (areaEl && pieceM2 > 0) {
+                areaEl.textContent = `${item.quantity} dona · ${Utils.formatAreaNumber(Utils.calcTotalM2(item.quantity, pieceM2))} m²`;
             }
         }
 

@@ -95,11 +95,11 @@ const ReportsModule = {
         const totalStockUnits = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
         const inventoryAgg = Utils.aggregateDual(products, p => {
             const prices = Store.getProductPrices(p, rate);
-            const st = Number(p.stock) || 0;
+            const st = Math.max(0, Math.round(Number(p.stock) || 0));
             return {
                 currency: prices.currency,
-                uzs: prices.sellUzs * st,
-                usd: Math.round(prices.sellUsd * st * 100) / 100
+                uzs: Math.round(Utils.calcLineAmount(p, st, prices.sellUzs)),
+                usd: Math.round(Utils.calcLineAmount(p, st, prices.sellUsd) * 100) / 100
             };
         }, rate);
 

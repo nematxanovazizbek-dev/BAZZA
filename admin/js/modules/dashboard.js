@@ -75,10 +75,17 @@ const DashboardModule = {
         const container = document.getElementById('dashboardView');
         if (!container) return;
 
+        const visibleItems = this.MENU_ITEMS.filter(item => {
+            if (window.Auth && Auth.isAuthenticated()) {
+                return Auth.canView(item.view);
+            }
+            return true;
+        });
+
         container.innerHTML = `
             <div class="home-menu-wrapper">
                 <div class="home-menu-grid">
-                    ${this.MENU_ITEMS.map(item => `
+                    ${visibleItems.map(item => `
                         <button type="button" class="home-menu-card tone-${item.tone}" onclick="App.navigateTo('${item.view}')">
                             <span class="home-menu-icon">
                                 ${item.icon}

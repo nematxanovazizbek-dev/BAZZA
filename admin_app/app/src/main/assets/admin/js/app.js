@@ -167,6 +167,11 @@ const App = {
         this.currentView = viewName;
         window.location.hash = viewName;
 
+        // Asosiy menyuda (Home) pastki navigatsiya panelini yashirish
+        const isHome = viewName === 'dashboard';
+        document.documentElement.classList.toggle('is-home-view', isHome);
+        document.body.classList.toggle('is-home-view', isHome);
+
         // Barcha ko'rinishlarni yashirish
         document.querySelectorAll('.app-view').forEach(view => {
             view.classList.remove('active');
@@ -190,7 +195,7 @@ const App = {
         });
 
         // Faol elementni pastki panel markaziga avtomatik keltirish (1-vazifa)
-        if (activeBottomItem) {
+        if (activeBottomItem && viewName !== 'dashboard') {
             try {
                 activeBottomItem.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             } catch (e) {

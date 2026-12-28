@@ -13,6 +13,7 @@ const STORAGE_KEYS = {
     DEBTS: 'bozor_debts',
     DEBT_PAYMENTS: 'bozor_debt_payments',
     RETURNS: 'bozor_returns',
+    CATEGORIES: 'bozor_categories',
     INITIALIZED: 'bozor_initialized_v1',
     RECEIPT_COUNTER: 'bozor_receipt_counter_v1',
     MIGRATION_VERSION: 'bozor_migration_v1',
@@ -20,6 +21,14 @@ const STORAGE_KEYS = {
 };
 
 // Namunaviy dastlabki ma'lumotlar (Seed Data)
+const DEFAULT_CATEGORIES = [
+    { name: 'PVC Panels', color: '#2563eb' },
+    { name: 'Dekorativ Plast 25 sm', color: '#8b5cf6' },
+    { name: 'Dekorativ Plast 30 sm', color: '#06b6d4' },
+    { name: 'Dekorativ Plast 40 sm', color: '#10b981' },
+    { name: 'Qovurg‘ali Dekorativ Plast', color: '#f59e0b' }
+];
+
 const SEED_DATA = {
     settings: {
         companyName: "UNVERSAL XARID M",
@@ -946,114 +955,301 @@ class StoreManager {
         }
         this._set(STORAGE_KEYS.SETTINGS, updated);
 
+        const rateChanged = Number(updated.usdRate) !== Number(current.usdRate);
+        const metaChanged = Number(updated.usdBuyRate) !== Number(current.usdBuyRate) ||
+            Number(updated.usdSellRate) !== Number(current.usdSellRate) ||
+            (updated.usdPostTime || '') !== (current.usdPostTime || '');
+
         // Dollar kursi o'zgarganda USD narxli mahsulotlarning so'm ekvivalentini yangilash
-        if (newSettings.usdRate !== undefined && Number(newSettings.usdRate) !== Number(current.usdRate)) {
-            const rate = updated.usdRate;
-            const products = this.getProducts();
-            let touched = false;
-            const syncedProducts = products.map(p => {
-                if (p.priceCurrency === 'USD') {
+        const rate = updated.usdRate;
+        const products = this.getProducts();
+        let touched = false;
+        const syncedProducts = products.map(p => {
+            if (p.priceCurrency === 'USD') {
+                const buyUsd = Number(p.buyPriceUsd ?? p.buyPriceOrig ?? 0) || 0;
+                const sellUsd = Number(p.sellPriceUsd ?? p.sellPriceOrig ?? 0) || 0;
+                const newBuy = Math.round(buyUsd * rate);
+                const newSell = Math.round(sellUsd * rate);
+                if (rateChanged || p.buyPrice !== newBuy || p.sellPrice !== newSell || p.price !== newSell) {
                     touched = true;
-                    const buyUsd = Number(p.buyPriceUsd ?? p.buyPriceOrig ?? 0) || 0;
-                    const sellUsd = Number(p.sellPriceUsd ?? p.sellPriceOrig ?? 0) || 0;
                     return {
                         ...p,
-                        buyPrice: Math.round(buyUsd * rate),
-                        sellPrice: Math.round(sellUsd * rate),
-                        price: Math.round(sellUsd * rate)
+                        buyPrice: newBuy,
+                        sellPrice: newSell,
+                        price: newSell
                     };
                 }
-                return p;
-            });
-            if (touched) {
-                this._set(STORAGE_KEYS.PRODUCTS, syncedProducts);
             }
+            return p;
+        });
+        if (touched) {
+            this._set(STORAGE_KEYS.PRODUCTS, syncedProducts);
+        }
+
+        if ((rateChanged || metaChanged || touched) && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            try {
+                window.dispatchEvent(new CustomEvent('bazzar:rate-updated', {
+                    detail: { usdRate: updated.usdRate, settings: updated }
+                }));
+            } catch (e) {}
         }
         return updated;
     }
 
-    async syncUsdRateFromChannel({ force = false, silent = true } = {}) {
-        try {
-            const settings = this.getSettings();
-            if (!force && settings.autoUsdSync === false) {
-                return null;
+    _decodeHtmlEntities(str) {
+        return String(str || '')
+            .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
+            .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&apos;/g, "'")
+            .replace(/&nbsp;/g, ' ');
+    }
+
+    _cleanRateNumber(raw) {
+        if (!raw) return 0;
+        const digits = String(raw).replace(/[^0-9]/g, '');
+        const num = parseInt(digits, 10);
+        return Number.isFinite(num) ? num : 0;
+    }
+
+    _parseTelegramCurrencyPost(rawInput, postDateIso = '') {
+        let text = this._decodeHtmlEntities(
+            String(rawInput || '')
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<[^>]+>/g, '')
+        );
+        text = text
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/[*_~`]/g, '');
+
+        const isCurrencyPost = /#валютакурси/i.test(text) ||
+            /АҚШ\s*Доллари/i.test(text) ||
+            (/Олиниши/i.test(text) && /Сотилиши/i.test(text));
+        if (!isCurrencyPost) return null;
+
+        const usdIdx = text.search(/АҚШ\s*Доллари/i);
+        const usdSection = usdIdx >= 0 ? text.slice(usdIdx) : text;
+
+        let buyRate = 0;
+        let sellRate = 0;
+
+        const buyEmojiMatch = usdSection.match(/⤵️[^\n\d]{0,25}(\d{2}[\s'’.,]?\d{3})/);
+        const sellEmojiMatch = usdSection.match(/⤴️[^\n\d]{0,25}(\d{2}[\s'’.,]?\d{3})/);
+
+        if (buyEmojiMatch) buyRate = this._cleanRateNumber(buyEmojiMatch[1]);
+        if (sellEmojiMatch) sellRate = this._cleanRateNumber(sellEmojiMatch[1]);
+
+        if (!buyRate) {
+            const m = usdSection.match(/Олиниши[^\n]*?100\s*\$\s*=\s*([\d\s'’.,]+)/i);
+            if (m) {
+                const per100 = this._cleanRateNumber(m[1]);
+                if (per100 >= 500000) buyRate = Math.round(per100 / 100);
             }
-            if (typeof fetch !== 'function') return null;
-
-            const endpoints = ['/api/usd-rate', 'https://bazzar-uz.vercel.app/api/usd-rate'];
-            let data = null;
-
-            for (const url of endpoints) {
-                try {
-                    const resp = await fetch(`${url}?_=${Date.now()}`, { cache: 'no-store' });
-                    if (resp && resp.ok) {
-                        const json = await resp.json();
-                        if (json && json.ok && (json.sellRate || json.buyRate)) {
-                            data = json;
-                            break;
-                        }
-                    }
-                } catch (e) {}
+        }
+        if (!sellRate) {
+            const m = usdSection.match(/Сотилиши[^\n]*?100\s*\$\s*=\s*([\d\s'’.,]+)/i);
+            if (m) {
+                const per100 = this._cleanRateNumber(m[1]);
+                if (per100 >= 500000) sellRate = Math.round(per100 / 100);
             }
+        }
 
-            if (!data) {
-                if (!silent && typeof Utils !== 'undefined') {
-                    Utils.showToast("Telegram kanaldan kursni olib bo'lmadi (internetni tekshiring)", "warning");
-                }
-                return null;
+        if (buyRate < 5000 || buyRate > 50000) buyRate = 0;
+        if (sellRate < 5000 || sellRate > 50000) sellRate = 0;
+
+        if (!buyRate && !sellRate) return null;
+        if (!sellRate) sellRate = buyRate;
+        if (!buyRate) buyRate = sellRate;
+
+        const timeMatch = text.match(/(\d{1,2}:\d{2}\s*,\s*\d{2}\/\d{2}\/\d{4})/);
+        return {
+            buyRate,
+            sellRate,
+            postTime: timeMatch ? timeMatch[1] : '',
+            postDateIso: postDateIso || ''
+        };
+    }
+
+    _extractRateFromTelegramText(payload) {
+        const raw = String(payload || '');
+        if (!raw) return null;
+
+        if (raw.includes('class="tgme_widget_message_wrap')) {
+            const blocks = raw.split(/class="tgme_widget_message_wrap/i);
+            for (let i = blocks.length - 1; i >= 1; i--) {
+                const block = blocks[i];
+                const textMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+                if (!textMatch) continue;
+                const dateMatch = block.match(/<time[^>]*datetime="([^"]+)"/i);
+                const parsed = this._parseTelegramCurrencyPost(textMatch[1], dateMatch ? dateMatch[1] : '');
+                if (parsed) return parsed;
             }
-
-            const rateType = (settings.usdRateType || 'sell') === 'buy' ? 'buy' : 'sell';
-            const chosenRate = rateType === 'buy'
-                ? (Number(data.buyRate) || Number(data.sellRate))
-                : (Number(data.sellRate) || Number(data.buyRate));
-
-            if (!chosenRate || chosenRate < 5000) return null;
-
-            const prevRate = Number(settings.usdRate) || 0;
-            const changed = prevRate !== chosenRate;
-
-            this.updateSettings({
-                usdRate: chosenRate,
-                usdBuyRate: Number(data.buyRate) || chosenRate,
-                usdSellRate: Number(data.sellRate) || chosenRate,
-                usdPostTime: data.postTime || '',
-                usdRateUpdatedAt: new Date().toISOString()
-            });
-
-            // Ochiq bo'limlarni avtomatik yangilash
-            if (changed && typeof window !== 'undefined') {
-                const view = window.App ? window.App.currentView : '';
-                if (view === 'products' && window.ProductsModule) ProductsModule.render();
-                else if (view === 'pos' && window.POSModule) POSModule.render();
-                else if (view === 'sales' && window.SalesModule) SalesModule.render();
-                else if (view === 'debts' && window.DebtsModule) DebtsModule.render();
-                else if (view === 'expenses' && window.ExpensesModule) ExpensesModule.render();
-                else if (view === 'reports' && window.ReportsModule) ReportsModule.render();
-                else if (view === 'customers' && window.CustomersModule) CustomersModule.render();
-                else if (view === 'settings' && window.SettingsModule) SettingsModule.render();
-
-                if (typeof Utils !== 'undefined') {
-                    Utils.showToast(`Dollar kursi yangilandi: 1 $ = ${Utils.formatMoney(chosenRate)}`, "info");
-                }
-            } else if (!silent && typeof Utils !== 'undefined') {
-                if (window.App && window.App.currentView === 'settings' && window.SettingsModule) {
-                    SettingsModule.render();
-                }
-                Utils.showToast(`Kurs tekshirildi: 1 $ = ${Utils.formatMoney(chosenRate)}`, "success");
-            }
-
-            return {
-                changed,
-                rate: chosenRate,
-                buyRate: data.buyRate,
-                sellRate: data.sellRate,
-                postTime: data.postTime
-            };
-        } catch (err) {
-            console.warn("syncUsdRateFromChannel error:", err);
             return null;
         }
+
+        let chunks = raw.split(/(?=\[#валютакурси|#валютакурси)/i);
+        if (chunks.length <= 1) {
+            chunks = raw.split(/(?=АҚШ\s*Доллари)/i);
+        }
+        for (let i = chunks.length - 1; i >= 0; i--) {
+            const parsed = this._parseTelegramCurrencyPost(chunks[i].slice(0, 1800), '');
+            if (parsed) return parsed;
+        }
+        return null;
+    }
+
+    async _fetchWithTimeout(url, timeoutMs = 5000) {
+        const hasAbort = typeof AbortController !== 'undefined';
+        const ac = hasAbort ? new AbortController() : null;
+        const timer = hasAbort ? setTimeout(() => { try { ac.abort(); } catch (e) {} }, timeoutMs) : null;
+        try {
+            const opts = { cache: 'no-store' };
+            if (ac) opts.signal = ac.signal;
+            return await fetch(url, opts);
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    async syncUsdRateFromChannel({ force = false, silent = true } = {}) {
+        if (this._usdSyncInFlight && !force) {
+            return this._usdSyncInFlight;
+        }
+
+        const run = async () => {
+            try {
+                const settings = this.getSettings();
+                if (!force && settings.autoUsdSync === false) {
+                    return null;
+                }
+                if (typeof fetch !== 'function') return null;
+
+                const encodedTgUrl = encodeURIComponent('https://t.me/s/Namangan_Dollar_rasmiy');
+                const ts = Date.now();
+                const sources = [];
+
+                if (typeof window === 'undefined' || window.location.protocol !== 'file:') {
+                    sources.push({ kind: 'json-api', url: `/api/usd-rate?_=${ts}`, timeout: 2500 });
+                }
+                // Jina Reader — no query string, no custom headers (avoids CORS preflight)
+                sources.push({ kind: 'raw-text', url: 'https://r.jina.ai/https://t.me/s/Namangan_Dollar_rasmiy', timeout: 6500 });
+                sources.push({ kind: 'json-api', url: `https://bazzar-uz.vercel.app/api/usd-rate?_=${ts}`, timeout: 3500 });
+                sources.push({ kind: 'json-api', url: `https://bazzar-admin-pwa.vercel.app/api/usd-rate?_=${ts}`, timeout: 3500 });
+                sources.push({ kind: 'raw-text', url: `https://api.allorigins.win/raw?url=${encodedTgUrl}&_=${ts}`, timeout: 7500 });
+                sources.push({ kind: 'allorigins-get', url: `https://api.allorigins.win/get?url=${encodedTgUrl}&_=${ts}`, timeout: 7500 });
+
+                let data = null;
+                for (const src of sources) {
+                    try {
+                        const resp = await this._fetchWithTimeout(src.url, src.timeout);
+                        if (!resp || !resp.ok) continue;
+
+                        if (src.kind === 'json-api') {
+                            const json = await resp.json();
+                            if (json && json.ok && (json.sellRate || json.buyRate)) {
+                                data = {
+                                    buyRate: Number(json.buyRate) || Number(json.sellRate),
+                                    sellRate: Number(json.sellRate) || Number(json.buyRate),
+                                    postTime: json.postTime || ''
+                                };
+                                break;
+                            }
+                        } else if (src.kind === 'raw-text') {
+                            const text = await resp.text();
+                            const parsed = this._extractRateFromTelegramText(text);
+                            if (parsed && (parsed.sellRate || parsed.buyRate)) {
+                                data = parsed;
+                                break;
+                            }
+                        } else if (src.kind === 'allorigins-get') {
+                            const json = await resp.json();
+                            const parsed = this._extractRateFromTelegramText(json && json.contents);
+                            if (parsed && (parsed.sellRate || parsed.buyRate)) {
+                                data = parsed;
+                                break;
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                if (!data) {
+                    if (!silent && typeof Utils !== 'undefined') {
+                        Utils.showToast("Telegram kanaldan kursni olib bo'lmadi (internetni tekshiring)", "warning");
+                    }
+                    return null;
+                }
+
+                const rateType = (settings.usdRateType || 'sell') === 'buy' ? 'buy' : 'sell';
+                const chosenRate = rateType === 'buy'
+                    ? (Number(data.buyRate) || Number(data.sellRate))
+                    : (Number(data.sellRate) || Number(data.buyRate));
+
+                if (!chosenRate || chosenRate < 5000) return null;
+
+                const prevRate = Number(settings.usdRate) || 0;
+                const changed = prevRate !== chosenRate;
+                const metaChanged = Number(settings.usdBuyRate) !== Number(data.buyRate) ||
+                    Number(settings.usdSellRate) !== Number(data.sellRate) ||
+                    (settings.usdPostTime || '') !== (data.postTime || '');
+
+                this.updateSettings({
+                    usdRate: chosenRate,
+                    usdBuyRate: Number(data.buyRate) || chosenRate,
+                    usdSellRate: Number(data.sellRate) || chosenRate,
+                    usdPostTime: data.postTime || '',
+                    usdRateUpdatedAt: new Date().toISOString()
+                });
+
+                // Ochiq bo'limlarni avtomatik yangilash
+                if (typeof window !== 'undefined') {
+                    const view = window.App ? window.App.currentView : '';
+                    if (view === 'settings' && window.SettingsModule) {
+                        if (typeof SettingsModule.refreshUsdDomFromStore === 'function') {
+                            SettingsModule.refreshUsdDomFromStore();
+                        } else if (changed || metaChanged) {
+                            SettingsModule.render();
+                        }
+                    } else if (changed) {
+                        if (view === 'products' && window.ProductsModule) ProductsModule.render();
+                        else if (view === 'pos' && window.POSModule) POSModule.render();
+                        else if (view === 'sales' && window.SalesModule) SalesModule.render();
+                        else if (view === 'debts' && window.DebtsModule) DebtsModule.render();
+                        else if (view === 'returns' && window.ReturnsModule) ReturnsModule.render();
+                        else if (view === 'expenses' && window.ExpensesModule) ExpensesModule.render();
+                        else if (view === 'reports' && window.ReportsModule) ReportsModule.render();
+                        else if (view === 'customers' && window.CustomersModule) CustomersModule.render();
+                    }
+
+                    if (changed && typeof Utils !== 'undefined') {
+                        Utils.showToast(`Dollar kursi yangilandi: 1 $ = ${Utils.formatMoney(chosenRate)}`, "info");
+                    } else if (!silent && typeof Utils !== 'undefined') {
+                        Utils.showToast(`Kurs yangilandi: 1 $ = ${Utils.formatMoney(chosenRate)}`, "success");
+                    }
+                }
+
+                return {
+                    changed,
+                    rate: chosenRate,
+                    buyRate: data.buyRate,
+                    sellRate: data.sellRate,
+                    postTime: data.postTime
+                };
+            } catch (err) {
+                console.warn("syncUsdRateFromChannel error:", err);
+                return null;
+            }
+        };
+
+        const promise = run().finally(() => {
+            if (this._usdSyncInFlight === promise) {
+                this._usdSyncInFlight = null;
+            }
+        });
+        this._usdSyncInFlight = promise;
+        return promise;
     }
 
     // ==========================================
@@ -1158,6 +1354,7 @@ class StoreManager {
             stock: Number(productData.stock) || 0,
             minStock: Number(productData.minStock) || 5,
             isPublished: productData.isPublished !== undefined ? productData.isPublished : true,
+            isArchived: !!productData.isArchived,
             isFeatured: !!productData.isFeatured,
             badge: productData.badge || '',
             supplierId: productData.supplierId || '',
@@ -1212,8 +1409,98 @@ class StoreManager {
 
     // Kam qolgan tovarlarni olish
     getLowStockProducts() {
-        return this.getProducts().filter(p => p.stock <= p.minStock);
+        return this.getProducts().filter(p => !p.isArchived && p.stock <= p.minStock);
     }
+
+    // ==========================================
+    // KATEGORIYALAR (CATEGORIES)
+    // ==========================================
+    getCategories() {
+        const stored = this._get(STORAGE_KEYS.CATEGORIES);
+        const palette = ['#2563eb', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#14b8a6', '#6366f1'];
+        const map = new Map();
+
+        const baseList = (Array.isArray(stored) && stored.length > 0) ? stored : DEFAULT_CATEGORIES;
+        baseList.forEach((c, idx) => {
+            const name = typeof c === 'string' ? c.trim() : String((c && c.name) || '').trim();
+            if (!name || map.has(name)) return;
+            const color = (typeof c === 'object' && c && c.color) ? c.color : palette[idx % palette.length];
+            map.set(name, { name, color });
+        });
+
+        const products = this.getProducts();
+        products.forEach((p) => {
+            const name = String(p.category || '').trim();
+            if (name && !map.has(name)) {
+                map.set(name, { name, color: palette[map.size % palette.length] });
+            }
+        });
+
+        return Array.from(map.values());
+    }
+
+    saveCategories(list) {
+        const clean = (Array.isArray(list) ? list : [])
+            .map(c => ({ name: String((c && c.name) || '').trim(), color: (c && c.color) || '#2563eb' }))
+            .filter(c => c.name);
+        this._set(STORAGE_KEYS.CATEGORIES, clean);
+        return clean;
+    }
+
+    addCategory(name, color = '#2563eb') {
+        const trimmed = String(name || '').trim();
+        if (!trimmed) return null;
+        const cats = this.getCategories();
+        const exists = cats.find(c => c.name.toLowerCase() === trimmed.toLowerCase());
+        if (exists) {
+            exists.color = color || exists.color;
+            this.saveCategories(cats);
+            return exists;
+        }
+        const entry = { name: trimmed, color: color || '#2563eb' };
+        cats.push(entry);
+        this.saveCategories(cats);
+        return entry;
+    }
+
+    renameCategory(oldName, newName, newColor = null) {
+        const cleanNew = String(newName || '').trim();
+        if (!oldName || !cleanNew) return false;
+        const cats = this.getCategories();
+        const target = cats.find(c => c.name === oldName);
+        if (target) {
+            target.name = cleanNew;
+            if (newColor) target.color = newColor;
+        } else {
+            cats.push({ name: cleanNew, color: newColor || '#2563eb' });
+        }
+        this.saveCategories(cats);
+
+        const products = this.getProducts();
+        let changed = false;
+        products.forEach(p => {
+            if (p.category === oldName) {
+                p.category = cleanNew;
+                changed = true;
+            }
+        });
+        if (changed) this._set(STORAGE_KEYS.PRODUCTS, products);
+        return true;
+    }
+
+    deleteCategory(name) {
+        if (!name) return false;
+        const cats = this.getCategories().filter(c => c.name !== name);
+        this.saveCategories(cats);
+        return true;
+    }
+
+    getCategoryColor(name) {
+        const cats = this.getCategories();
+        const found = cats.find(c => c.name === name);
+        return found ? found.color : '#64748b';
+    }
+
 
     // ==========================================
     // SAVDOLAR VA KASSA (SALES & POS)

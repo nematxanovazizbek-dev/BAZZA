@@ -21,6 +21,8 @@
                 if (csm) csm.setAttribute('content', csVal);
                 var scs = document.getElementById('supportedColorSchemesMeta');
                 if (scs) scs.setAttribute('content', csVal);
+                var initHash = (window.location.hash || '').replace('#', '') || 'dashboard';
+                if (initHash === 'dashboard') { document.documentElement.classList.add('is-home-view'); }
                 if (window.ReactNativeWebView) {
                     document.documentElement.style.setProperty('--safe-bottom', '0px');
                 }
@@ -37,11 +39,14 @@
     <script src="js/chart.umd.min.js"></script>
 
     <!-- CSS Uslublar -->
-    <link rel="stylesheet" href="css/main.css?v=2.0.1">
-    <link rel="stylesheet" href="css/components.css?v=2.0.1">
-    <link rel="stylesheet" href="css/pos.css?v=2.0.1">
-    <link rel="stylesheet" href="css/print.css?v=2.0.1">
-    <link rel="manifest" href="./manifest.json?v=2.0.1">
+    <link rel="stylesheet" href="css/main.css?v=2.2.0">
+    <link rel="stylesheet" href="css/components.css?v=2.2.0">
+    <link rel="stylesheet" href="css/pos.css?v=2.2.0">
+    <link rel="stylesheet" href="css/print.css?v=2.2.0">
+    <link rel="stylesheet" href="css/auth.css?v=2.2.0">
+    <link rel="stylesheet" href="css/notifications.css?v=2.2.0">
+    <link rel="stylesheet" href="css/redesign-v22.css?v=2.2.0">
+    <link rel="manifest" href="./manifest.json?v=2.2.0">
     <meta name="theme-color" id="themeColorMeta" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -96,7 +101,24 @@
                         <span>🌐 Veb-sayt</span>
                     </a>
 
-                    <!-- Kassa Tezkor Tugmasi -->
+                    <!-- Akkaunt / Do'kon tugmasi -->
+                    <button type="button" class="bazzar-account-pill" id="topbarAccountBtn" onclick="App.navigateTo('settings')" title="Akkaunt va Sozlamalar">
+                        <span style="width:8px;height:8px;border-radius:50%;background:#10b981;flex-shrink:0;"></span>
+                        <span id="topbarAccountLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">BAZZAR</span>
+                    </button>
+
+                    <!-- Bildirishnomalar qo'ng'iroqchasi -->
+                    <button type="button" class="notif-bell-btn" id="topbarNotifBtn" onclick="if(window.Notifications) Notifications.open()" aria-label="Bildirishnomalar" title="Bildirishnomalar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notif-bell-badge" id="topbarNotifBadge" style="display: none;">0</span>
+                    </button>
+
+                    <!-- Dumaloq Profil Avatari -->
+                    <button type="button" class="topbar-profile-btn" id="topbarProfileBtn" onclick="App.openProfile()" aria-label="Profil" title="Profil va Sozlamalar">
+                        <span id="topbarProfileInitials">BZ</span>
+                    </button>
+
+                    <!-- Kassa Tezkor Tugmasi (Desktop) -->
                     <button class="btn btn-success btn-sm topbar-pos-btn" onclick="App.navigateTo('pos')" title="Yangi Savdo (POS)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                         <span class="topbar-pos-btn-text">Yangi Savdo</span>
@@ -138,57 +160,64 @@
 
                 <!-- 11. Tizim Sozlamalari -->
                 <div class="app-view" id="settingsView"></div>
+
+                <!-- 12. Profil (Mobil oqim) -->
+                <div class="app-view" id="profileView"></div>
             </section>
         </main>
 
         <!-- ==========================================
              DOIMIY PASTKI NAVIGATSIYA PANELI (BOTTOM NAV)
+             Mobil: 5 nuqtali floating pill (Asosiy, Ombor, [Sotuv], Savdolar, Kassa)
+             Desktop: barcha bo'limlar
              ========================================== -->
         <div class="bottom-nav-wrapper">
         <nav class="bottom-nav" id="bottomNav">
-            <button class="bottom-nav-item active" data-view="dashboard" onclick="App.navigateTo('dashboard')" title="Asosiy">
+            <button class="bottom-nav-item mob-nav-slot active" data-view="dashboard" onclick="App.navigateTo('dashboard')" title="Asosiy">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 <span>Asosiy</span>
             </button>
-            <button class="bottom-nav-item" data-view="pos" onclick="App.navigateTo('pos')" title="Sotuv">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                <span>Sotuv</span>
-            </button>
-            <button class="bottom-nav-item" data-view="sales" onclick="App.navigateTo('sales')" title="Savdolar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                <span>Savdolar</span>
-            </button>
-            <button class="bottom-nav-item" data-view="products" onclick="App.navigateTo('products')" title="Ombor">
+            <button class="bottom-nav-item mob-nav-slot" data-view="products" onclick="App.navigateTo('products')" title="Ombor">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 <span>Ombor</span>
                 <span class="bottom-nav-badge" id="bottomNavLowStockBadge" style="display: none;">0</span>
             </button>
-            <button class="bottom-nav-item" data-view="expenses" onclick="App.navigateTo('expenses')" title="Kassa">
+            <button class="bottom-nav-item mob-nav-slot mob-nav-fab" data-view="pos" onclick="App.navigateTo('pos')" title="Sotuv">
+                <span class="mob-nav-fab-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </span>
+                <span>Sotuv</span>
+            </button>
+            <button class="bottom-nav-item mob-nav-slot" data-view="sales" onclick="App.navigateTo('sales')" title="Savdolar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>Savdolar</span>
+            </button>
+            <button class="bottom-nav-item mob-nav-slot" data-view="expenses" onclick="App.navigateTo('expenses')" title="Kassa">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                 <span>Kassa</span>
             </button>
-            <button class="bottom-nav-item" data-view="customers" onclick="App.navigateTo('customers')" title="Mijozlar">
+            <button class="bottom-nav-item desktop-nav-only" data-view="customers" onclick="App.navigateTo('customers')" title="Mijozlar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Mijozlar</span>
             </button>
-            <button class="bottom-nav-item" data-view="debts" onclick="App.navigateTo('debts')" title="Qarzlar">
+            <button class="bottom-nav-item desktop-nav-only" data-view="debts" onclick="App.navigateTo('debts')" title="Qarzlar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                 <span>Qarzlar</span>
                 <span class="bottom-nav-badge" id="bottomNavDebtBadge" style="display: none;">0</span>
             </button>
-            <button class="bottom-nav-item" data-view="returns" onclick="App.navigateTo('returns')" title="Qaytish">
+            <button class="bottom-nav-item desktop-nav-only" data-view="returns" onclick="App.navigateTo('returns')" title="Qaytish">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                 <span>Qaytish</span>
             </button>
-            <button class="bottom-nav-item" data-view="suppliers" onclick="App.navigateTo('suppliers')" title="Ta'minot">
+            <button class="bottom-nav-item desktop-nav-only" data-view="suppliers" onclick="App.navigateTo('suppliers')" title="Ta'minot">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                 <span>Ta'minot</span>
             </button>
-            <button class="bottom-nav-item" data-view="reports" onclick="App.navigateTo('reports')" title="Tahlil">
+            <button class="bottom-nav-item desktop-nav-only" data-view="reports" onclick="App.navigateTo('reports')" title="Tahlil">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 <span>Tahlil</span>
             </button>
-            <button class="bottom-nav-item" data-view="settings" onclick="App.navigateTo('settings')" title="Sozlamalar">
+            <button class="bottom-nav-item desktop-nav-only" data-view="settings" onclick="App.navigateTo('settings')" title="Sozlamalar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span>Sozlamalar</span>
             </button>
@@ -231,7 +260,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Kategoriya <span class="required">*</span></label>
-                                <select class="form-select" id="prodFormCategory" required>
+                                <select class="form-select" id="prodFormCategory" required onchange="ProductsModule.updateDimensionPreview()">
                                     <option value="PVC Panels">PVC Panels</option>
                                     <option value="Dekorativ Plast 25 sm">Dekorativ Plast 25 sm</option>
                                     <option value="Dekorativ Plast 30 sm">Dekorativ Plast 30 sm</option>
@@ -257,20 +286,30 @@
                             <input type="text" class="form-control" id="prodFormColor" placeholder="Masalan: Oq oltin marmar (Yaltiroq)">
                         </div>
 
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label class="form-label">O'lchami (sm / mm)</label>
-                                <input type="text" class="form-control" id="prodFormSize" placeholder="Masalan: 280 x 60 x 2.1 sm">
+                        <div class="form-row" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
+                            <div class="form-group" style="margin-bottom: 6px;">
+                                <label class="form-label">Uzunlik (m)</label>
+                                <input type="text" inputmode="decimal" class="form-control" id="prodFormLengthM" placeholder="Masalan: 3" oninput="ProductsModule.updateDimensionPreview()">
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">O'lchov Birligi</label>
-                                <select class="form-select" id="prodFormUnit">
-                                    <option value="dona">dona (list/reyka)</option>
-                                    <option value="m²">m² (kvadrat metr)</option>
-                                    <option value="list">list (PVX marmar)</option>
-                                    <option value="quti">quti (paket)</option>
-                                </select>
+                            <div class="form-group" style="margin-bottom: 6px;">
+                                <label class="form-label">Kenglik (sm)</label>
+                                <input type="text" inputmode="decimal" class="form-control" id="prodFormWidthCm" placeholder="Masalan: 25" oninput="ProductsModule.updateDimensionPreview()">
                             </div>
+                            <div class="form-group" style="margin-bottom: 6px;">
+                                <label class="form-label">Qalinlik (sm)</label>
+                                <input type="text" inputmode="decimal" class="form-control" id="prodFormThicknessCm" placeholder="Masalan: 0.9" oninput="ProductsModule.updateDimensionPreview()">
+                            </div>
+                        </div>
+                        <input type="hidden" id="prodFormSize" value="">
+                        <div id="prodFormAreaPreview" style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px;"></div>
+                        <div id="prodFormWidthWarning" style="display: none; font-size: 12.5px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px;"></div>
+
+                        <div class="form-group">
+                            <label class="form-label">Narx birligi (qoldiq har doim donada saqlanadi)</label>
+                            <select class="form-select" id="prodFormUnit" onchange="ProductsModule.calculateFormProfit()">
+                                <option value="dona">Narx: 1 dona uchun</option>
+                                <option value="m²">Narx: 1 m² uchun</option>
+                            </select>
                         </div>
                     </div>
 
@@ -412,6 +451,7 @@
 
                 <!-- MODAL STICKY FOOTER WITH PROMINENT SAVE BUTTON -->
                 <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="prodFormArchiveBtn" style="display: none; margin-right: auto;" onclick="ProductsModule.toggleArchiveFromForm()">📦 Arxivlash</button>
                     <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('productFormModal')">
                         Bekor qilish
                     </button>
@@ -696,6 +736,143 @@
         </div>
     </div>
 
+
+    <!-- 9. Tovarlar Ombori — Yordam / Ma'lumot Modali -->
+    <div class="modal" id="productsHelpModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('productsHelpModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Tovarlar Ombori — Qo'llanma
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('productsHelpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="inv-help-list">
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-blue">🔍</div>
+                        <div>
+                            <div class="inv-help-title">Tezkor qidiruv va filtrlar</div>
+                            <div class="inv-help-desc">Mahsulotlarni nomi, modeli, ID kodi, artikuli, rangi yoki o'lchami bo'yicha qidiring. Pastdagi rangli kategoriya tugmalari, qoldiq va sayt holati filtrlari orqali kerakli guruhni bir bosishda ajratib oling.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-green">💰</div>
+                        <div>
+                            <div class="inv-help-title">Xarid, sotuv narxi va ustama hisobi</div>
+                            <div class="inv-help-desc">Yuqoridagi xulosa blokida butun faol omborning sotuv va xarid narxidagi jami qiymati hamda kutilayotgan <strong>Ustama (Sotuv − Xarid)</strong> avtomatik hisoblanadi. Har bir mahsulot narxi yonidagi qalamcha orqali narxni bir soniyada yangilash mumkin.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-cyan">💱</div>
+                        <div>
+                            <div class="inv-help-title">Ikki valyuta (so'm va $ USD kursi)</div>
+                            <div class="inv-help-desc">Narxlar so'm va dollar ekvivalentida ko'rsatiladi. <strong>$ USD narx</strong> belgisiga ega mahsulotlarning so'm narxi dollar kursi o'zgarganda avtomatik qayta hisoblanadi.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-amber">⚠️</div>
+                        <div>
+                            <div class="inv-help-title">Kam qoldiq (Min. qoldiq) ogohlantirishi</div>
+                            <div class="inv-help-desc">Qoldig'i belgilangan minimal chegaradan pastga tushgan tovarlar <strong>Tugayapti</strong> (sariq), 0 bo'lganlari <strong>Mavjud emas</strong> (qizil) ko'rinishda ajralib turadi. Qoldiq tugmasini bosib kirim yoki chiqim qilishingiz mumkin.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-indigo">🌐</div>
+                        <div>
+                            <div class="inv-help-title">Saytda faol / Yashirin holati</div>
+                            <div class="inv-help-desc"><strong>🌐 Globus</strong> — mahsulot mijozlar veb-saytida ko'rinadi. <strong>🔒 Qulf</strong> — mahsulot faqat ombor va kassada qoladi, veb-saytdan yashiriladi. Tugmani bosib holatni darhol almashtiring.</div>
+                        </div>
+                    </div>
+                    <div class="inv-help-item">
+                        <div class="inv-help-ico inv-help-slate">📦</div>
+                        <div>
+                            <div class="inv-help-title">Faollar va Arxiv</div>
+                            <div class="inv-help-desc">Vaqtincha sotilmayotgan tovarlarni butunlay o'chirmasdan <strong>Arxiv</strong>ga olib qo'yishingiz mumkin. Arxivlangan tovarlar umumiy ombor hisobiga kirmaydi va istalgan payt qayta faollashtiriladi.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="Utils.closeModal('productsHelpModal')">Tushunarli</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Kategoriyalar Boshqaruvi Modali -->
+    <div class="modal" id="categoriesModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('categoriesModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    Kategoriyalar Boshqaruvi
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('categoriesModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="categoriesModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('categoriesModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. Minimal Qoldiq Sozlamalari Modali -->
+    <div class="modal" id="minStockModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('minStockModal')"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--warning);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Minimal Qoldiq Nazorati
+                </h3>
+                <button class="modal-close" onclick="Utils.closeModal('minStockModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="minStockModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('minStockModal')">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 12. Tez Narx Tahrirlash Modali -->
+    <div class="modal" id="quickPriceModal">
+        <div class="modal-backdrop" onclick="Utils.closeModal('quickPriceModal')"></div>
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Narxni Tez Tahrirlash</h3>
+                <button class="modal-close" onclick="Utils.closeModal('quickPriceModal')">&times;</button>
+            </div>
+            <form id="quickPriceForm" onsubmit="ProductsModule.saveQuickPrice(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="qpProductId">
+                    <div id="qpProductName" style="font-weight: 700; font-size: 14.5px; margin-bottom: 12px; color: var(--text-main);"></div>
+                    <div class="form-group">
+                        <label class="form-label">Narx valyutasi</label>
+                        <select class="form-select" id="qpCurrency" onchange="ProductsModule.updateQuickPricePreview()">
+                            <option value="UZS">So'm (UZS)</option>
+                            <option value="USD">Dollar ($ USD)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Xarid narxi (Tan narx)</label>
+                        <input type="number" class="form-control" id="qpBuyPrice" min="0" step="any" required oninput="ProductsModule.updateQuickPricePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sotuv narxi</label>
+                        <input type="number" class="form-control" id="qpSellPrice" min="0" step="any" required oninput="ProductsModule.updateQuickPricePreview()">
+                    </div>
+                    <div id="qpPreviewBox" class="inv-qp-preview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('quickPriceModal')">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==========================================
          TOAST CONTAINER
          ========================================== -->
@@ -709,19 +886,24 @@
     <!-- ==========================================
          JAVASCRIPT MODULLARI
          ========================================== -->
-    <script src="js/utils.js?v=2.0.1"></script>
-    <script src="js/store.js?v=2.0.1"></script>
-    <script src="js/modules/dashboard.js?v=2.0.1"></script>
-    <script src="js/modules/products.js?v=2.0.1"></script>
-    <script src="js/modules/pos.js?v=2.0.1"></script>
-    <script src="js/modules/sales.js?v=2.0.1"></script>
-    <script src="js/modules/customers.js?v=2.0.1"></script>
-    <script src="js/modules/debts.js?v=2.0.1"></script>
-    <script src="js/modules/returns.js?v=2.0.1"></script>
-    <script src="js/modules/suppliers.js?v=2.0.1"></script>
-    <script src="js/modules/expenses.js?v=2.0.1"></script>
-    <script src="js/modules/reports.js?v=2.0.1"></script>
-    <script src="js/modules/settings.js?v=2.0.1"></script>
-    <script src="js/app.js?v=2.0.1"></script>
+    <script src="js/supabase.min.js"></script>
+    <script src="js/i18n.js?v=2.2.0"></script>
+    <script src="js/supabase.js?v=2.2.0"></script>
+    <script src="js/utils.js?v=2.2.0"></script>
+    <script src="js/store.js?v=2.2.0"></script>
+    <script src="js/auth.js?v=2.2.0"></script>
+    <script src="js/notifications.js?v=2.2.0"></script>
+    <script src="js/modules/dashboard.js?v=2.2.0"></script>
+    <script src="js/modules/products.js?v=2.2.0"></script>
+    <script src="js/modules/pos.js?v=2.2.0"></script>
+    <script src="js/modules/sales.js?v=2.2.0"></script>
+    <script src="js/modules/customers.js?v=2.2.0"></script>
+    <script src="js/modules/debts.js?v=2.2.0"></script>
+    <script src="js/modules/returns.js?v=2.2.0"></script>
+    <script src="js/modules/suppliers.js?v=2.2.0"></script>
+    <script src="js/modules/expenses.js?v=2.2.0"></script>
+    <script src="js/modules/reports.js?v=2.2.0"></script>
+    <script src="js/modules/settings.js?v=2.2.0"></script>
+    <script src="js/app.js?v=2.2.0"></script>
 </body>
 </html>

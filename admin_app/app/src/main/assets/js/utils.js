@@ -605,6 +605,172 @@ const Utils = {
         return `<span class="badge badge-gray">${category}</span>`;
     },
 
+    // ==========================================
+    // YAGONA O'LCHAM (m²) VA SUMMA HISOB-KITOB TIZIMI
+    // ==========================================
+    parseDecimal(val) {
+        if (val === null || val === undefined) return 0;
+        const cleaned = String(val).trim().replace(/,/g, '.').replace(/\s+/g, '');
+        if (!cleaned) return 0;
+        const n = parseFloat(cleaned);
+        return Number.isFinite(n) ? n : 0;
+    },
+
+    formatAreaNumber(num) {
+        const n = Number(num);
+        if (!Number.isFinite(n) || n <= 0) return '0';
+        return String(Number(n.toFixed(4)));
+    },
+
+    // Formula: donaM2 = uzunlik (m) * kenglik (sm) / 100 (qalinlik hisobga kirmaydi)
+    calcPieceM2(lengthM, widthCm) {
+        const l = this.parseDecimal(lengthM);
+        const w = this.parseDecimal(widthCm);
+        if (l <= 0 || w <= 0) return 0;
+        return Math.round(((l * w) / 100) * 1e6) / 1e6;
+    },
+
+    getProductPieceM2(product) {
+        if (!product) return 0;
+        const l = this.parseDecimal(product.lengthM);
+        const w = this.parseDecimal(product.widthCm);
+        if (l > 0 && w > 0) return this.calcPieceM2(l, w);
+        const pm2 = Number(product.pieceM2);
+        return Number.isFinite(pm2) && pm2 > 0 ? pm2 : 0;
+    },
+
+    calcTotalM2(dona, pieceM2) {
+        const d = Math.max(0, Number(dona) || 0);
+        const pm2 = Number(pieceM2) || 0;
+        if (d <= 0 || pm2 <= 0) return 0;
+        return Math.round((d * pm2) * 1e4) / 1e4;
+    },
+
+    isM2Priced(product) {
+        if (!product) return false;
+        const pu = String(product.priceUnit || product.unit || 'dona').trim().toLowerCase();
+        return pu === 'm²' || pu === 'm2';
+    },
+
+    /**
+     * BARCHA BO'LIMLAR UCHUN YAGONA SUMMA HISOBLASH FUNKSIYASI
+     * - Narx dona uchun: dona * narx
+     * - Narx m² uchun: dona * donaM2 * narx
+     */
+    calcLineAmount(product, qtyDona, unitPrice) {
+        const dona = Math.max(0, Number(qtyDona) || 0);
+        const price = Number(unitPrice) || 0;
+        if (dona <= 0 || price <= 0) return 0;
+        if (this.isM2Priced(product)) {
+            const pieceM2 = this.getProductPieceM2(product);
+            if (pieceM2 > 0) {
+                return dona * pieceM2 * price;
+            }
+        }
+        return dona * price;
+    },
+
+    calcDonaFromM2(targetM2, pieceM2) {
+        const m2 = this.parseDecimal(targetM2);
+        const pm2 = Number(pieceM2) || 0;
+        if (m2 <= 0 || pm2 <= 0) {
+            return { exactDona: 0, suggestedDona: 0, isExact: true, actualM2: 0 };
+        }
+        const exactDona = m2 / pm2;
+        const nearest = Math.round(exactDona);
+        const isExact = Math.abs(exactDona - nearest) < 1e-6;
+        const suggestedDona = isExact ? Math.max(1, nearest) : Math.ceil(exactDona - 1e-9);
+        const actualM2 = this.calcTotalM2(suggestedDona, pm2);
+        return {
+            exactDona: Math.round(exactDona * 100) / 100,
+            suggestedDona,
+            isExact,
+            actualM2
+        };
+    },
+
+    formatStockDual(product, customDona = null) {
+        const dona = Math.max(0, Math.round(Number(customDona !== null ? customDona : (product && product.stock)) || 0));
+        const pieceM2 = this.getProductPieceM2(product);
+        if (pieceM2 > 0) {
+            const totalM2 = this.calcTotalM2(dona, pieceM2);
+            return `${this.formatNumber(dona)} dona · ${this.formatAreaNumber(totalM2)} m²`;
+        }
+        return `${this.formatNumber(dona)} dona`;
+    },
+
+    formatDimensionsLabel(lengthM, widthCm, thicknessCm) {
+        const l = this.parseDecimal(lengthM);
+        const w = this.parseDecimal(widthCm);
+        const t = this.parseDecimal(thicknessCm);
+        if (l <= 0 || w <= 0) return '';
+        const base = `${this.formatAreaNumber(l)}×${this.formatAreaNumber(w)}`;
+        return t > 0 ? `${base}, ${this.formatAreaNumber(t)}` : base;
+    },
+
+    extractCategoryWidthCm(categoryName) {
+        const m = String(categoryName || '').match(/\b(25|30|40)\s*sm\b/i);
+        return m ? Number(m[1]) : null;
+    },
+
+    /**
+     * Eski matndan uzunlik (m), kenglik (sm), qalinlik (sm) ni ajratish.
+     * Aniq bo'lmasa null qaytaradi (taxmin qilmaydi!).
+     */
+    parseLegacySizeText(rawText) {
+        const str = String(rawText || '').trim();
+        if (!str || str === '-') return null;
+        if (/\b(ml|l|litr|kg|g|gr|kartrij|paket|quti)\b/i.test(str)) return null;
+
+        const normalized = str.replace(/,/g, '.');
+        const nums = (normalized.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => Number.isFinite(n) && n > 0);
+        if (nums.length < 2 || nums.length > 3) return null;
+
+        // 1. Millimetr formati: "1220 x 2440 x 3 mm", "3000 x 250 x 8 mm"
+        if (/\bmm\b/i.test(normalized)) {
+            const a = nums[0];
+            const b = nums[1];
+            const c = nums[2] || 0;
+            const lenMm = Math.max(a, b);
+            const widMm = Math.min(a, b);
+            return {
+                lengthM: Math.round((lenMm / 1000) * 1e4) / 1e4,
+                widthCm: Math.round((widMm / 10) * 1e4) / 1e4,
+                thicknessCm: c > 0 ? Math.round((c / 10) * 1e4) / 1e4 : 0
+            };
+        }
+
+        // 2. Santimetr formati: "280 x 60 x 2.1 sm" (lekin "3 m x 25 sm" emas)
+        if (/\bsm\b/i.test(normalized) && !/\d\s*m\b/i.test(normalized)) {
+            const a = nums[0];
+            const b = nums[1];
+            const c = nums[2] || 0;
+            const lenCm = Math.max(a, b);
+            const widCm = Math.min(a, b);
+            if (lenCm >= 30) {
+                return {
+                    lengthM: Math.round((lenCm / 100) * 1e4) / 1e4,
+                    widthCm: Math.round(widCm * 1e4) / 1e4,
+                    thicknessCm: c > 0 ? Math.round(c * 1e4) / 1e4 : 0
+                };
+            }
+        }
+
+        // 3. Qisqa panel formati: "3×25 , 0.9", "4x25, 0.9", "3×40, 1", "3 m × 25 sm × 0.9 sm"
+        const n1 = nums[0];
+        const n2 = nums[1];
+        const n3 = nums[2] || 0;
+        if (n1 <= 15 && n2 >= 5 && n2 <= 300) {
+            return {
+                lengthM: Math.round(n1 * 1e4) / 1e4,
+                widthCm: Math.round(n2 * 1e4) / 1e4,
+                thicknessCm: n3 > 0 ? Math.round(n3 * 1e4) / 1e4 : 0
+            };
+        }
+
+        return null;
+    },
+
     // Ombordagi tovar qiymati kartasi (Ikki valyutali)
     renderInventoryValueCard(totalInventoryValue, totalProductTypes, totalStockUnits, currency = "so'm", totalInventoryUsd = null) {
         const dualHtml = this.formatDual(totalInventoryValue, totalInventoryUsd, { html: true });
@@ -632,12 +798,62 @@ window.Utils = Utils;
 // ==========================================
 const Theme = {
     init() {
+        let mode = 'system';
+        try {
+            const savedSetting = (window.Store && typeof Store.getSettings === 'function')
+                ? (Store.getSettings() || {})
+                : {};
+            if (['system', 'light', 'dark'].includes(savedSetting.themeMode)) {
+                mode = savedSetting.themeMode;
+            }
+            this.applyTextScale(savedSetting.textScale || 100);
+        } catch (e) {}
+
         let theme = localStorage.getItem('bazzar_theme');
         if (theme !== 'dark' && theme !== 'light') {
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             theme = prefersDark ? 'dark' : 'light';
         }
         this.apply(theme);
+    },
+
+    getMode() {
+        try {
+            const saved = localStorage.getItem('bazzar_theme');
+            if (saved === 'dark' || saved === 'light') return saved;
+        } catch (e) {}
+        return 'system';
+    },
+
+    setMode(mode) {
+        const nextMode = ['system', 'light', 'dark'].includes(mode) ? mode : 'system';
+        try {
+            if (window.Store && typeof Store.updateSettings === 'function') {
+                Store.updateSettings({ themeMode: nextMode });
+            }
+        } catch (e) {}
+
+        if (nextMode === 'system') {
+            try { localStorage.removeItem('bazzar_theme'); } catch (e) {}
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            this.apply(prefersDark ? 'dark' : 'light');
+        } else {
+            try { localStorage.setItem('bazzar_theme', nextMode); } catch (e) {}
+            this.apply(nextMode);
+        }
+
+        if (window.ReportsModule && (window.ReportsModule.trendChart || window.ReportsModule.paymentChart)) {
+            try { window.ReportsModule.render(); } catch(e) {}
+        }
+    },
+
+    applyTextScale(scale) {
+        const valid = [90, 100, 110];
+        const num = valid.includes(Number(scale)) ? Number(scale) : 100;
+        try {
+            document.documentElement.style.setProperty('--app-text-scale', String(num / 100));
+            document.documentElement.style.fontSize = `${num}%`;
+        } catch (e) {}
     },
 
     apply(theme) {
@@ -663,12 +879,7 @@ const Theme = {
     toggle() {
         const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next = current === 'dark' ? 'light' : 'dark';
-        localStorage.setItem('bazzar_theme', next);
-        this.apply(next);
-
-        if (window.ReportsModule && (window.ReportsModule.trendChart || window.ReportsModule.paymentChart)) {
-            try { window.ReportsModule.render(); } catch(e) {}
-        }
+        this.setMode(next);
     },
 
     isDark() {

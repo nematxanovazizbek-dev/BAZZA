@@ -704,3 +704,76 @@ body.keyboard-open .bottom-nav-wrapper {
         padding: 6px 14px 8px 14px;
     }
 }
+
+
+/* ==========================================
+   HOME VIEW: BOTTOM NAV HIDDEN + MOBILE NAVBAR FIX
+   ========================================== */
+html.is-home-view .bottom-nav-wrapper,
+body.is-home-view .bottom-nav-wrapper {
+    display: none !important;
+}
+
+html.is-home-view .content-body,
+body.is-home-view .content-body {
+    padding-bottom: calc(20px + var(--safe-bottom)) !important;
+}
+
+html.is-home-view .toast-container,
+body.is-home-view .toast-container {
+    bottom: calc(16px + var(--safe-bottom));
+}
+
+/* Mobil navbar chetlarida yozuvlar kesilib qolmasligi uchun */
+.bottom-nav-wrapper::before,
+.bottom-nav-wrapper::after {
+    display: none !important;
+}
+
+.bottom-nav {
+    padding: 0 8px var(--safe-bottom) 8px;
+    gap: 2px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 8px;
+    justify-content: flex-start;
+}
+
+.bottom-nav-item {
+    min-width: 66px;
+    padding: 6px 8px 8px 8px;
+    scroll-snap-align: start;
+}
+
+.bottom-nav-item span {
+    font-size: 12.5px;
+    line-height: 1.15;
+}
+
+@media (max-width: 480px) {
+    .page-subtitle {
+        display: block !important;
+        font-size: 11.5px;
+        line-height: 1.25;
+        margin-top: 1px;
+    }
+    .bottom-nav {
+        padding: 0 8px var(--safe-bottom) 8px;
+    }
+    .bottom-nav-item {
+        min-width: 64px;
+        padding: 5px 7px 7px 7px;
+    }
+    .bottom-nav-item span {
+        font-size: 11.5px;
+    }
+    body:not(.is-home-view) .content-body {
+        padding-bottom: calc(var(--bottom-nav-height) + 28px + var(--safe-bottom));
+    }
+}
+
+@media (min-width: 1024px) {
+    .bottom-nav {
+        justify-content: center;
+        padding: 0 12px var(--safe-bottom) 12px;
+    }
+}
