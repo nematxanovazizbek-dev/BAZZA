@@ -1,17 +1,17 @@
-const CACHE_NAME = 'bazzar-admin-v2.2.0';
+const CACHE_NAME = 'bazzar-admin-v2.2.1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './manifest.json?v=2.2.0',
+  './manifest.json?v=2.2.1',
   './css/main.css?v=2.2.0',
   './css/components.css?v=2.2.0',
   './css/pos.css?v=2.2.0',
   './css/print.css?v=2.2.0',
   './css/auth.css?v=2.2.0',
   './css/notifications.css?v=2.2.0',
-  './css/redesign-v22.css?v=2.2.0',
+  './css/redesign-v22.css?v=2.2.1',
   './icons/icon-32.png',
   './icons/icon-32.png?v=1.0.6',
   './icons/icon-180.png',
@@ -39,7 +39,7 @@ const PRECACHE_URLS = [
   './js/modules/suppliers.js?v=2.2.0',
   './js/modules/expenses.js?v=2.2.0',
   './js/modules/reports.js?v=2.2.0',
-  './js/modules/settings.js?v=2.2.0',
+  './js/modules/settings.js?v=2.2.1',
   './js/modules/pos.js?v=2.2.0',
   './js/app.js?v=2.2.0'
 ];
