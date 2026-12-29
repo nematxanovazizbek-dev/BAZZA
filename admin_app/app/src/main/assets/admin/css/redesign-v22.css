@@ -1903,3 +1903,981 @@
 .products-table tbody tr {
     cursor: pointer;
 }
+
+
+/* ==========================================================
+   6. DESKTOP (>= 1024px) TOPBAR & FLOATING DOCK REDESIGN (v2.3.3)
+   - Unified glass family (blur 16px, thin translucent border, soft shadow, 18px radius)
+   - Primary accent #3B82F6, uniform 20px icons (1.9px stroke), 180ms smooth transitions
+   - Topbar: 68px height, 42px controls, Brand | Title | Clock Capsule | Store + Action Group + Avatar Menu
+   - Bottom Dock: Centered floating dock (12px from bottom, max-width: calc(100% - 32px)), 3 groups, equal widths
+   - Mobile (< 768px) bottom navbar preserved 100% untouched
+   ========================================================== */
+
+.topbar-profile-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.store-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #10b981;
+    flex-shrink: 0;
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.bazzar-account-pill.is-offline .store-status-dot {
+    background-color: #ef4444;
+}
+
+.store-pill-info {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.store-pill-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dock-divider {
+    display: none;
+}
+
+.topbar-profile-menu {
+    display: none;
+}
+
+/* Mobile & Tablet (< 1024px): keep mobile/tablet layout clean & untouched */
+@media (max-width: 1023px) {
+    .topbar-brand-btn,
+    .topbar-left-sep,
+    .desk-theme-btn,
+    .topbar-refresh-btn,
+    .topbar-profile-menu,
+    .dock-divider,
+    .store-pill-state {
+        display: none !important;
+    }
+
+    .topbar-action-group {
+        display: contents;
+    }
+
+    .topbar-center {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .topbar-center {
+        display: flex !important;
+        align-items: center;
+    }
+    .topbar-center .system-clock {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding: 4px 12px;
+        min-height: 40px;
+        font-variant-numeric: tabular-nums;
+    }
+    .topbar-center .clock-time {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.15;
+    }
+    .topbar-center .clock-date {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-muted);
+        line-height: 1.15;
+    }
+    .topbar-web-btn.topbar-icon-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-card-subtle);
+        color: var(--text-main);
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+    .topbar-web-btn.topbar-icon-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ==========================================================
+   DESKTOP (>= 1024px) UNIFIED TOPBAR & FLOATING DOCK
+   ========================================================== */
+@media (min-width: 1024px) {
+    :root,
+    [data-theme="light"] {
+        --desk-accent: #3B82F6;
+        --desk-accent-dark: #2563EB;
+        --desk-panel-bg: rgba(255, 255, 255, 0.86);
+        --desk-panel-border: rgba(15, 23, 42, 0.09);
+        --desk-panel-shadow: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+        --desk-capsule-bg: rgba(241, 245, 249, 0.82);
+        --desk-capsule-border: rgba(15, 23, 42, 0.08);
+        --desk-hover-bg: rgba(59, 130, 246, 0.10);
+        --desk-divider: rgba(15, 23, 42, 0.11);
+        --desk-tooltip-bg: rgba(15, 23, 42, 0.94);
+        --desk-tooltip-text: #F8FAFC;
+        --desk-online-text: #047857;
+        --desk-offline-text: #DC2626;
+    }
+
+    [data-theme="dark"] {
+        --desk-accent: #3B82F6;
+        --desk-accent-dark: #2563EB;
+        --desk-panel-bg: rgba(23, 33, 51, 0.84);
+        --desk-panel-border: rgba(148, 163, 184, 0.16);
+        --desk-panel-shadow: 0 12px 32px rgba(2, 6, 23, 0.50), 0 2px 8px rgba(2, 6, 23, 0.28);
+        --desk-capsule-bg: rgba(15, 23, 42, 0.52);
+        --desk-capsule-border: rgba(148, 163, 184, 0.15);
+        --desk-hover-bg: rgba(59, 130, 246, 0.16);
+        --desk-divider: rgba(148, 163, 184, 0.17);
+        --desk-tooltip-bg: rgba(15, 23, 42, 0.96);
+        --desk-tooltip-text: #F1F5F9;
+        --desk-online-text: #34D399;
+        --desk-offline-text: #F87171;
+    }
+
+    /* 2. TEPA PANEL (68px height, 42px controls, same family) */
+    .topbar {
+        height: 68px !important;
+        min-height: 68px !important;
+        max-height: 68px !important;
+        margin: 10px 16px 0 16px !important;
+        padding: 0 16px !important;
+        border-radius: 18px !important;
+        background: var(--desk-panel-bg) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border: 1px solid var(--desk-panel-border) !important;
+        box-shadow: var(--desk-panel-shadow) !important;
+        display: grid !important;
+        grid-template-columns: minmax(190px, 1fr) auto auto !important;
+        align-items: center !important;
+        gap: 14px !important;
+        position: relative !important;
+        top: auto !important;
+        z-index: 950 !important;
+        overflow: visible !important;
+        flex-shrink: 0 !important;
+    }
+
+    @media (min-width: 1320px) {
+        .topbar {
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        }
+    }
+
+    .mob-theme-toggle {
+        display: none !important;
+    }
+
+    .topbar-left {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+    }
+
+    .topbar-brand-btn {
+        height: 42px;
+        min-height: 42px;
+        padding: 0 10px 0 7px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-main);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+        position: relative;
+        font-family: inherit;
+        transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .topbar-brand-btn:hover {
+        background-color: var(--desk-hover-bg);
+        border-color: rgba(59, 130, 246, 0.24);
+    }
+
+    .topbar-brand-btn:active {
+        transform: scale(0.97);
+    }
+
+    .topbar-brand-logo {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        display: block;
+        flex-shrink: 0;
+        filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.16));
+    }
+
+    .topbar-brand-word {
+        font-size: 15px;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        color: var(--text-main);
+        line-height: 1;
+    }
+
+    .topbar-left-sep {
+        display: block;
+        width: 1px;
+        height: 28px;
+        background-color: var(--desk-divider);
+        flex-shrink: 0;
+    }
+
+    .topbar .page-title-box {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1px;
+        overflow: hidden;
+    }
+
+    .topbar .page-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-main);
+        line-height: 1.22;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0;
+    }
+
+    .topbar .page-subtitle {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        line-height: 1.22;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* O'RTA: Soat va sana bitta ixcham kapsulada (42px, tabular-nums) */
+    .topbar-center {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        justify-self: center !important;
+        flex-shrink: 0 !important;
+    }
+
+    .topbar-center .system-clock {
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        padding: 0 14px !important;
+        border-radius: 13px !important;
+        background: var(--desk-capsule-bg) !important;
+        border: 1px solid var(--desk-capsule-border) !important;
+        display: inline-flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 1px !important;
+        font-variant-numeric: tabular-nums !important;
+        font-feature-settings: "tnum" 1 !important;
+        white-space: nowrap !important;
+    }
+
+    .topbar-center .clock-time {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.15;
+        letter-spacing: 0.25px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-center .clock-date {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-muted);
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* O'NG */
+    .topbar-right {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        justify-self: end !important;
+        gap: 8px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* a) Do'kon kapsulasi (42px) */
+    .topbar .bazzar-account-pill {
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        max-width: 196px !important;
+        padding: 0 13px !important;
+        border-radius: 13px !important;
+        background: var(--desk-capsule-bg) !important;
+        border: 1px solid var(--desk-capsule-border) !important;
+        color: var(--text-main) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 9px !important;
+        cursor: pointer !important;
+        position: relative !important;
+        overflow: visible !important;
+        font-family: inherit;
+        transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .topbar .bazzar-account-pill:hover {
+        background: var(--desk-hover-bg) !important;
+        border-color: rgba(59, 130, 246, 0.28) !important;
+    }
+
+    .topbar .bazzar-account-pill:active {
+        transform: scale(0.98);
+    }
+
+    .topbar .store-status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #10B981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .topbar .bazzar-account-pill.is-offline .store-status-dot {
+        background-color: #EF4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.20);
+    }
+
+    .topbar .store-pill-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        min-width: 0;
+        gap: 1px;
+        line-height: 1.15;
+    }
+
+    .topbar .store-pill-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-main);
+        max-width: 146px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.15;
+    }
+
+    .topbar .store-pill-state {
+        display: block !important;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--desk-online-text);
+        line-height: 1.1;
+    }
+
+    .topbar .bazzar-account-pill.is-offline .store-pill-state {
+        color: var(--desk-offline-text);
+    }
+
+    /* b) Bitta guruh ichidagi 4 ta ikonka tugma (42px balandlik, 20px ikonkalar) */
+    .topbar-action-group {
+        height: 42px;
+        min-height: 42px;
+        max-height: 42px;
+        border-radius: 13px;
+        background: var(--desk-capsule-bg);
+        border: 1px solid var(--desk-capsule-border);
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        overflow: visible;
+        box-sizing: border-box;
+    }
+
+    .topbar-action-group .topbar-icon-btn {
+        position: relative;
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        min-height: 42px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        color: var(--text-muted) !important;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .topbar-action-group .topbar-icon-btn:first-child {
+        border-radius: 12px 0 0 12px !important;
+    }
+
+    .topbar-action-group .topbar-icon-btn:last-child {
+        border-radius: 0 12px 12px 0 !important;
+    }
+
+    .topbar-action-group .topbar-icon-btn + .topbar-icon-btn {
+        border-left: 1px solid var(--desk-divider) !important;
+    }
+
+    .topbar-action-group .topbar-icon-btn svg {
+        width: 20px !important;
+        height: 20px !important;
+        stroke-width: 1.9 !important;
+        flex-shrink: 0;
+        transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .topbar-action-group .topbar-icon-btn:hover {
+        background-color: var(--desk-hover-bg) !important;
+        color: var(--desk-accent) !important;
+    }
+
+    .topbar-action-group .topbar-icon-btn:hover svg {
+        transform: translateY(-1px);
+    }
+
+    .topbar-action-group .topbar-icon-btn:active {
+        transform: scale(0.94);
+    }
+
+    .topbar-action-group .notif-bell-badge {
+        top: 4px !important;
+        right: 4px !important;
+        min-width: 17px !important;
+        height: 17px !important;
+        padding: 0 4px !important;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        line-height: 17px !important;
+        background-color: #EF4444 !important;
+        color: #FFFFFF !important;
+        border-radius: 999px !important;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.42) !important;
+        z-index: 2;
+    }
+
+    @keyframes deskRefreshSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .topbar-refresh-btn.is-spinning svg {
+        animation: deskRefreshSpin 0.62s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* c) "AZ" Avatari (42px) va Profil/Sozlamalar dropdown menyusi */
+    .topbar .topbar-profile-btn {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        min-height: 42px !important;
+        border-radius: 999px !important;
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.26) !important;
+        color: #FFFFFF !important;
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.3px !important;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.32) !important;
+        position: relative;
+        transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] .topbar .topbar-profile-btn {
+        border-color: rgba(59, 130, 246, 0.24) !important;
+    }
+
+    .topbar .topbar-profile-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.42) !important;
+    }
+
+    .topbar .topbar-profile-btn:active {
+        transform: scale(0.95);
+    }
+
+    .topbar-profile-menu {
+        display: block !important;
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: 260px;
+        padding: 8px;
+        border-radius: 16px;
+        background: var(--desk-panel-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--desk-panel-border);
+        box-shadow: var(--desk-panel-shadow);
+        z-index: 1250;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-6px) scale(0.98);
+        transform-origin: top right;
+        transition: opacity 170ms cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 170ms cubic-bezier(0.4, 0, 0.2, 1),
+                    visibility 170ms ease;
+    }
+
+    [data-theme="light"] .topbar-profile-menu {
+        background: rgba(255, 255, 255, 0.96);
+    }
+
+    [data-theme="dark"] .topbar-profile-menu {
+        background: rgba(23, 33, 51, 0.96);
+    }
+
+    .topbar-profile-wrap.menu-open .topbar-profile-menu {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+
+    .prof-menu-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 8px 10px 8px;
+    }
+
+    .prof-menu-avatar {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+        color: #FFFFFF;
+        font-size: 13.5px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3px 10px rgba(59, 130, 246, 0.28);
+    }
+
+    .prof-menu-meta {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .prof-menu-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text-main);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .prof-menu-sub {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .prof-menu-role {
+        display: inline-flex;
+        align-items: center;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        background: rgba(59, 130, 246, 0.16);
+        color: #3B82F6;
+        flex-shrink: 0;
+    }
+
+    [data-theme="light"] .prof-menu-role {
+        color: #2563EB;
+        background: rgba(59, 130, 246, 0.12);
+    }
+
+    .prof-menu-store {
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .prof-menu-sep {
+        height: 1px;
+        background: var(--desk-divider);
+        margin: 4px 4px;
+    }
+
+    .prof-menu-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .prof-menu-item {
+        width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-main);
+        font-size: 13px;
+        font-weight: 600;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .prof-menu-item svg {
+        width: 18px;
+        height: 18px;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        transition: color 160ms ease;
+    }
+
+    .prof-menu-item:hover {
+        background-color: var(--desk-hover-bg);
+        color: var(--desk-accent);
+    }
+
+    .prof-menu-item:hover svg {
+        color: var(--desk-accent);
+    }
+
+    .prof-menu-item.is-danger {
+        color: #EF4444;
+    }
+
+    .prof-menu-item.is-danger svg {
+        color: #EF4444;
+    }
+
+    .prof-menu-item.is-danger:hover {
+        background-color: rgba(239, 68, 68, 0.12);
+        color: #EF4444;
+    }
+
+    /* Tooltips for Topbar controls */
+    .topbar [data-tooltip]::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translate(-50%, -4px);
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: var(--desk-tooltip-bg);
+        color: var(--desk-tooltip-text);
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        box-shadow: 0 6px 16px rgba(2, 6, 23, 0.28);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        z-index: 1200;
+        transition: opacity 160ms cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 160ms cubic-bezier(0.4, 0, 0.2, 1),
+                    visibility 160ms ease;
+    }
+
+    .topbar .topbar-brand-btn[data-tooltip]::after {
+        left: 0;
+        transform: translate(0, -4px);
+    }
+
+    .topbar .topbar-profile-btn[data-tooltip]::after {
+        left: auto;
+        right: 0;
+        transform: translate(0, -4px);
+    }
+
+    .topbar [data-tooltip]:hover::after,
+    .topbar [data-tooltip]:focus-visible::after {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+    }
+
+    .topbar .topbar-brand-btn[data-tooltip]:hover::after,
+    .topbar .topbar-brand-btn[data-tooltip]:focus-visible::after {
+        transform: translate(0, 0);
+    }
+
+    .topbar .topbar-profile-btn[data-tooltip]:hover::after,
+    .topbar .topbar-profile-btn[data-tooltip]:focus-visible::after {
+        transform: translate(0, 0);
+    }
+
+    .topbar-profile-wrap.menu-open .topbar-profile-btn[data-tooltip]::after {
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    /* 1. PASTKI NAVBAR – SUZUVCHI "DOCK" (>= 1024px) */
+    .bottom-nav-wrapper {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 12px !important;
+        height: auto !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-end !important;
+        pointer-events: none !important;
+        z-index: 900 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .bottom-nav {
+        position: relative !important;
+        inset: auto !important;
+        width: fit-content !important;
+        max-width: calc(100% - 32px) !important;
+        height: auto !important;
+        padding: 6px 8px !important;
+        border-radius: 18px !important;
+        background: var(--desk-panel-bg) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border: 1px solid var(--desk-panel-border) !important;
+        box-shadow: var(--desk-panel-shadow) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+    }
+
+    /* 3 guruh: [Asosiy] | [Sotuv, Savdolar, Kassa, Qaytish, Mijozlar, Qarzlar] | [Ombor, Ta'minot, Tahlil, Sozlamalar] */
+    .bottom-nav .bottom-nav-item[data-view="dashboard"] { order: 1; }
+    .bottom-nav .dock-divider-1                         { order: 2; }
+    .bottom-nav .bottom-nav-item[data-view="pos"]       { order: 3; }
+    .bottom-nav .bottom-nav-item[data-view="sales"]     { order: 4; }
+    .bottom-nav .bottom-nav-item[data-view="expenses"]  { order: 5; }
+    .bottom-nav .bottom-nav-item[data-view="returns"]   { order: 6; }
+    .bottom-nav .bottom-nav-item[data-view="customers"] { order: 7; }
+    .bottom-nav .bottom-nav-item[data-view="debts"]     { order: 8; }
+    .bottom-nav .dock-divider-2                         { order: 9; }
+    .bottom-nav .bottom-nav-item[data-view="products"]  { order: 10; }
+    .bottom-nav .bottom-nav-item[data-view="suppliers"] { order: 11; }
+    .bottom-nav .bottom-nav-item[data-view="reports"]   { order: 12; }
+    .bottom-nav .bottom-nav-item[data-view="settings"]  { order: 13; }
+
+    .bottom-nav .dock-divider {
+        display: block !important;
+        width: 1px;
+        height: 30px;
+        background-color: var(--desk-divider);
+        margin: 0 3px;
+        flex-shrink: 0;
+        align-self: center;
+    }
+
+    .bottom-nav .dock-divider.is-hidden-group {
+        display: none !important;
+    }
+
+    /* Har tugma: ikonka tepada (20px), 12px yozuv pastda, kengligi teng */
+    .bottom-nav .bottom-nav-item {
+        --dock-item-w: clamp(75px, 6.2vw, 88px);
+        width: var(--dock-item-w) !important;
+        min-width: var(--dock-item-w) !important;
+        max-width: var(--dock-item-w) !important;
+        flex: 0 0 var(--dock-item-w) !important;
+        height: 54px !important;
+        padding: 6px 4px !important;
+        border-radius: 13px !important;
+        background: transparent !important;
+        border: none !important;
+        color: var(--text-muted) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        position: relative !important;
+        cursor: pointer;
+        transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 180ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .bottom-nav .bottom-nav-item::before,
+    .bottom-nav .bottom-nav-item.active::before {
+        display: none !important;
+        content: none !important;
+    }
+
+    .bottom-nav .bottom-nav-item svg {
+        width: 20px !important;
+        height: 20px !important;
+        stroke-width: 1.9 !important;
+        flex-shrink: 0;
+        transform: translateY(0);
+        transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1),
+                    stroke 180ms ease !important;
+    }
+
+    .bottom-nav .bottom-nav-item > span:not(.bottom-nav-badge):not(.mob-nav-fab-circle) {
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        line-height: 1.15 !important;
+        white-space: nowrap !important;
+        letter-spacing: -0.1px;
+    }
+
+    /* Hover: och fon va ikonka 2px ko'tarilsin */
+    .bottom-nav .bottom-nav-item:not(.active):hover {
+        background-color: var(--desk-hover-bg) !important;
+        color: var(--text-main) !important;
+    }
+
+    .bottom-nav .bottom-nav-item:hover svg {
+        transform: translateY(-2px) !important;
+    }
+
+    .bottom-nav .bottom-nav-item:active {
+        transform: scale(0.96) !important;
+    }
+
+    /* Aktiv bo'lim: ko'k gradientli yumaloq fon, oq ikonka va yozuv */
+    .bottom-nav .bottom-nav-item.active {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.34) !important;
+    }
+
+    .bottom-nav .bottom-nav-item.active svg {
+        stroke: #FFFFFF !important;
+        stroke-width: 1.9 !important;
+    }
+
+    .bottom-nav .bottom-nav-item.active > span:not(.bottom-nav-badge):not(.mob-nav-fab-circle) {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+    }
+
+    .bottom-nav .bottom-nav-badge {
+        top: 4px !important;
+        right: 8px !important;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        min-width: 16px !important;
+        height: 16px !important;
+        line-height: 16px !important;
+        padding: 0 4px !important;
+        background-color: #EF4444 !important;
+        color: #FFFFFF !important;
+        border-radius: 999px !important;
+    }
+
+    .bottom-nav .bottom-nav-item.active .bottom-nav-badge {
+        box-shadow: 0 0 0 2px #2563EB;
+    }
+
+    /* Kontent dock orqasida qolmasin */
+    body:not(.is-home-view) .content-body {
+        padding: 20px 24px 112px 24px !important;
+    }
+
+    body.is-home-view .content-body {
+        padding: 20px 24px 32px 24px !important;
+    }
+
+    .pos-layout {
+        height: calc(100vh - 194px) !important;
+        height: calc(100dvh - 194px) !important;
+        min-height: 500px !important;
+    }
+
+    .pos-products-scroll {
+        padding-bottom: 20px !important;
+    }
+
+    .pos-cart-items {
+        padding-bottom: 16px !important;
+    }
+
+    .set-desktop-sidebar {
+        top: 12px !important;
+    }
+
+    body:not(.is-home-view) .toast-container {
+        bottom: 96px !important;
+    }
+}
+
+@media print {
+    .bottom-nav-wrapper,
+    .topbar-profile-menu {
+        display: none !important;
+    }
+}

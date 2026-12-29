@@ -7,7 +7,7 @@
  */
 
 const SettingsModule = {
-    APP_VERSION: 'v2.3.2',
+    APP_VERSION: 'v2.3.3',
     activeDesktopSection: 'store',
 
     init() {

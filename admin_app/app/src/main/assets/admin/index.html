@@ -39,14 +39,14 @@
     <script src="js/chart.umd.min.js"></script>
 
     <!-- CSS Uslublar -->
-    <link rel="stylesheet" href="css/main.css?v=2.3.2">
-    <link rel="stylesheet" href="css/components.css?v=2.3.2">
-    <link rel="stylesheet" href="css/pos.css?v=2.3.2">
-    <link rel="stylesheet" href="css/print.css?v=2.3.2">
-    <link rel="stylesheet" href="css/auth.css?v=2.3.2">
-    <link rel="stylesheet" href="css/notifications.css?v=2.3.2">
-    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.2">
-    <link rel="manifest" href="./manifest.json?v=2.3.2">
+    <link rel="stylesheet" href="css/main.css?v=2.3.3">
+    <link rel="stylesheet" href="css/components.css?v=2.3.3">
+    <link rel="stylesheet" href="css/pos.css?v=2.3.3">
+    <link rel="stylesheet" href="css/print.css?v=2.3.3">
+    <link rel="stylesheet" href="css/auth.css?v=2.3.3">
+    <link rel="stylesheet" href="css/notifications.css?v=2.3.3">
+    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.3">
+    <link rel="manifest" href="./manifest.json?v=2.3.3">
     <meta name="theme-color" id="themeColorMeta" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,11 +61,11 @@
             } catch(e) {}
         })();
     </script>
-    <link rel="icon" href="./favicon.ico?v=2.3.2" sizes="any">
-    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.2">
-    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.2">
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.2">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.2">
+    <link rel="icon" href="./favicon.ico?v=2.3.3" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.3">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.3">
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.3">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.3">
 </head>
 <body>
 
@@ -77,55 +77,73 @@
             <!-- Yuqori Header (Topbar) -->
             <header class="topbar">
                 <div class="topbar-left">
-                    <!-- Kun / Tun rejimi tugmasi (oy/quyosh ikonkasi) -->
-                    <button class="theme-toggle-btn" id="themeToggleBtn" onclick="Theme.toggle()" aria-label="Kun/Tun rejimini almashtirish" title="Kun/Tun rejimini almashtirish">
-                        <svg id="themeToggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <!-- Desktop BAZZAR Logosi (bosilganda Asosiy Menyu) -->
+                    <button type="button" class="topbar-brand-btn" id="topbarBrandBtn" onclick="App.navigateTo('dashboard')" data-tooltip="Asosiy Menyu" aria-label="BAZZAR — Asosiy Menyu">
+                        <img src="./icons/logo-shaffof.png?v=2.3.3" alt="BAZZAR" class="topbar-brand-logo">
+                        <span class="topbar-brand-word">BAZZAR</span>
+                    </button>
+                    <span class="topbar-left-sep" aria-hidden="true"></span>
+
+                    <!-- Mobil / Planshet Kun-Tun tugmasi (< 1024px) -->
+                    <button type="button" class="theme-toggle-btn mob-theme-toggle" onclick="Theme.toggle()" aria-label="Kun/Tun rejimini almashtirish" title="Kun/Tun rejimini almashtirish">
+                        <svg class="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
                     </button>
+
                     <div class="page-title-box">
-                        <h1 class="page-title" id="pageMainTitle">Boshqaruv Paneli</h1>
-                        <span class="page-subtitle" id="pageSubTitle">Savdo va omborning umumiy holati</span>
+                        <h1 class="page-title" id="pageMainTitle">Asosiy Menyu</h1>
+                        <span class="page-subtitle" id="pageSubTitle">BAZZAR savdo va ombor boshqaruvi</span>
+                    </div>
+                </div>
+
+                <!-- O'RTA: Jonli Soat va Sana kapsulasi -->
+                <div class="topbar-center">
+                    <div class="system-clock" id="systemClockCapsule" aria-label="Joriy vaqt va sana">
+                        <span class="clock-time" id="systemClockTime">00:00:00</span>
+                        <span class="clock-date" id="systemClockDate">Chorshanba, 30 dekabr</span>
                     </div>
                 </div>
 
                 <div class="topbar-right">
-                    <!-- Jonli Soat -->
-                    <div class="system-clock">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span id="systemClockTime">00:00:00</span>
-                        <span class="clock-date" style="color: var(--border-color);">|</span>
-                        <span class="clock-date" id="systemClockDate">01.01.2026</span>
+                    <!-- a) Do'kon kapsulasi (onlayn / oflayn) -->
+                    <button type="button" class="bazzar-account-pill is-online" id="topbarAccountBtn" onclick="App.navigateTo('settings')" data-tooltip="Do'kon holati: Onlayn">
+                        <span class="store-status-dot" id="topbarNetDot" aria-hidden="true"></span>
+                        <span class="store-pill-info">
+                            <span class="store-pill-name" id="topbarAccountLabel">BAZZAR</span>
+                            <span class="store-pill-state" id="topbarNetLabel">onlayn</span>
+                        </span>
+                    </button>
+
+                    <!-- b) Bitta guruh ichidagi ikonka tugmalar: Veb-sayt, Bildirishnomalar, Mavzu, Yangilash -->
+                    <div class="topbar-action-group" role="group" aria-label="Tezkor amallar">
+                        <a href="#" onclick="App.openWebsite(event)" class="topbar-icon-btn topbar-web-btn" data-tooltip="Veb-sayt" aria-label="Veb-sayt">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </a>
+
+                        <button type="button" class="topbar-icon-btn notif-bell-btn" id="topbarNotifBtn" onclick="if(window.Notifications) Notifications.open()" data-tooltip="Bildirishnomalar" aria-label="Bildirishnomalar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span class="notif-bell-badge" id="topbarNotifBadge" style="display: none;">0</span>
+                        </button>
+
+                        <button type="button" class="topbar-icon-btn desk-theme-btn" id="themeToggleBtn" onclick="Theme.toggle()" data-tooltip="Mavzu (Kun / Tun)" aria-label="Mavzu (Kun / Tun)">
+                            <svg id="themeToggleIcon" class="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                        </button>
+
+                        <button type="button" class="topbar-icon-btn topbar-refresh-btn" id="topbarRefreshBtn" onclick="App.refreshApp(this)" data-tooltip="Yangilash" aria-label="Yangilash">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        </button>
                     </div>
 
-                    <!-- Veb-saytni ochish tugmasi -->
-                    <a href="#" onclick="App.openWebsite(event)" class="btn btn-outline btn-sm topbar-web-btn" title="Mijozlar uchun BAZZAR veb-saytini ochish" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                        <span>🌐 Veb-sayt</span>
-                    </a>
-
-                    <!-- Akkaunt / Do'kon tugmasi -->
-                    <button type="button" class="bazzar-account-pill" id="topbarAccountBtn" onclick="App.navigateTo('settings')" title="Akkaunt va Sozlamalar">
-                        <span style="width:8px;height:8px;border-radius:50%;background:#10b981;flex-shrink:0;"></span>
-                        <span id="topbarAccountLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">BAZZAR</span>
-                    </button>
-
-                    <!-- Bildirishnomalar qo'ng'iroqchasi -->
-                    <button type="button" class="notif-bell-btn" id="topbarNotifBtn" onclick="if(window.Notifications) Notifications.open()" aria-label="Bildirishnomalar" title="Bildirishnomalar">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                        <span class="notif-bell-badge" id="topbarNotifBadge" style="display: none;">0</span>
-                    </button>
-
-                    <!-- Dumaloq Profil Avatari -->
-                    <button type="button" class="topbar-profile-btn" id="topbarProfileBtn" onclick="App.openProfile()" aria-label="Profil" title="Profil va Sozlamalar">
-                        <span id="topbarProfileInitials">BZ</span>
-                    </button>
-
-                    <!-- Kassa Tezkor Tugmasi (Desktop) -->
-                    <button class="btn btn-success btn-sm topbar-pos-btn" onclick="App.navigateTo('pos')" title="Yangi Savdo (POS)">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                        <span class="topbar-pos-btn-text">Yangi Savdo</span>
-                    </button>
+                    <!-- c) Profil Avatari (bosilganda ism, rol, Sozlamalar menyusi) -->
+                    <div class="topbar-profile-wrap" id="topbarProfileWrap">
+                        <button type="button" class="topbar-profile-btn" id="topbarProfileBtn" onclick="App.openProfile(event)" data-tooltip="Profil va Sozlamalar" aria-label="Profil va Sozlamalar" aria-haspopup="menu" aria-expanded="false">
+                            <span id="topbarProfileInitials">BZ</span>
+                        </button>
+                        <div class="topbar-profile-menu" id="topbarProfileMenu" role="menu" aria-label="Profil menyusi"></div>
+                    </div>
                 </div>
             </header>
 
@@ -176,52 +194,56 @@
              ========================================== -->
         <div class="bottom-nav-wrapper">
         <nav class="bottom-nav" id="bottomNav">
-            <button class="bottom-nav-item mob-nav-slot active" data-view="dashboard" onclick="App.navigateTo('dashboard')" title="Asosiy">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <button class="bottom-nav-item mob-nav-slot active" data-view="dashboard" onclick="App.navigateTo('dashboard')" aria-label="Asosiy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                 <span>Asosiy</span>
             </button>
-            <button class="bottom-nav-item mob-nav-slot" data-view="products" onclick="App.navigateTo('products')" title="Ombor">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <button class="bottom-nav-item mob-nav-slot" data-view="products" onclick="App.navigateTo('products')" aria-label="Ombor">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 <span>Ombor</span>
                 <span class="bottom-nav-badge" id="bottomNavLowStockBadge" style="display: none;">0</span>
             </button>
-            <button class="bottom-nav-item mob-nav-slot mob-nav-fab" data-view="pos" onclick="App.navigateTo('pos')" title="Sotuv">
+            <button class="bottom-nav-item mob-nav-slot mob-nav-fab" data-view="pos" onclick="App.navigateTo('pos')" aria-label="Sotuv">
                 <span class="mob-nav-fab-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 </span>
                 <span>Sotuv</span>
             </button>
-            <button class="bottom-nav-item mob-nav-slot" data-view="sales" onclick="App.navigateTo('sales')" title="Savdolar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <button class="bottom-nav-item mob-nav-slot" data-view="sales" onclick="App.navigateTo('sales')" aria-label="Savdolar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
                 <span>Savdolar</span>
             </button>
-            <button class="bottom-nav-item mob-nav-slot" data-view="expenses" onclick="App.navigateTo('expenses')" title="Kassa">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <button class="bottom-nav-item mob-nav-slot" data-view="expenses" onclick="App.navigateTo('expenses')" aria-label="Kassa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                 <span>Kassa</span>
             </button>
-            <button class="bottom-nav-item desktop-nav-only" data-view="customers" onclick="App.navigateTo('customers')" title="Mijozlar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+
+            <span class="dock-divider dock-divider-1" id="dockDivider1" aria-hidden="true"></span>
+            <span class="dock-divider dock-divider-2" id="dockDivider2" aria-hidden="true"></span>
+
+            <button class="bottom-nav-item desktop-nav-only" data-view="returns" onclick="App.navigateTo('returns')" aria-label="Qaytish">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Qaytish</span>
+            </button>
+            <button class="bottom-nav-item desktop-nav-only" data-view="customers" onclick="App.navigateTo('customers')" aria-label="Mijozlar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Mijozlar</span>
             </button>
-            <button class="bottom-nav-item desktop-nav-only" data-view="debts" onclick="App.navigateTo('debts')" title="Qarzlar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <button class="bottom-nav-item desktop-nav-only" data-view="debts" onclick="App.navigateTo('debts')" aria-label="Qarzlar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                 <span>Qarzlar</span>
                 <span class="bottom-nav-badge" id="bottomNavDebtBadge" style="display: none;">0</span>
             </button>
-            <button class="bottom-nav-item desktop-nav-only" data-view="returns" onclick="App.navigateTo('returns')" title="Qaytish">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                <span>Qaytish</span>
-            </button>
-            <button class="bottom-nav-item desktop-nav-only" data-view="suppliers" onclick="App.navigateTo('suppliers')" title="Ta'minot">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <button class="bottom-nav-item desktop-nav-only" data-view="suppliers" onclick="App.navigateTo('suppliers')" aria-label="Ta'minot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                 <span>Ta'minot</span>
             </button>
-            <button class="bottom-nav-item desktop-nav-only" data-view="reports" onclick="App.navigateTo('reports')" title="Tahlil">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <button class="bottom-nav-item desktop-nav-only" data-view="reports" onclick="App.navigateTo('reports')" aria-label="Tahlil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 <span>Tahlil</span>
             </button>
-            <button class="bottom-nav-item desktop-nav-only" data-view="settings" onclick="App.navigateTo('settings')" title="Sozlamalar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <button class="bottom-nav-item desktop-nav-only" data-view="settings" onclick="App.navigateTo('settings')" aria-label="Sozlamalar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span>Sozlamalar</span>
             </button>
         </nav>
@@ -890,23 +912,23 @@
          JAVASCRIPT MODULLARI
          ========================================== -->
     <script src="js/supabase.min.js"></script>
-    <script src="js/i18n.js?v=2.3.2"></script>
-    <script src="js/supabase.js?v=2.3.2"></script>
-    <script src="js/utils.js?v=2.3.2"></script>
-    <script src="js/store.js?v=2.3.2"></script>
-    <script src="js/auth.js?v=2.3.2"></script>
-    <script src="js/notifications.js?v=2.3.2"></script>
-    <script src="js/modules/dashboard.js?v=2.3.2"></script>
-    <script src="js/modules/products.js?v=2.3.2"></script>
-    <script src="js/modules/pos.js?v=2.3.2"></script>
-    <script src="js/modules/sales.js?v=2.3.2"></script>
-    <script src="js/modules/customers.js?v=2.3.2"></script>
-    <script src="js/modules/debts.js?v=2.3.2"></script>
-    <script src="js/modules/returns.js?v=2.3.2"></script>
-    <script src="js/modules/suppliers.js?v=2.3.2"></script>
-    <script src="js/modules/expenses.js?v=2.3.2"></script>
-    <script src="js/modules/reports.js?v=2.3.2"></script>
-    <script src="js/modules/settings.js?v=2.3.2"></script>
-    <script src="js/app.js?v=2.3.2"></script>
+    <script src="js/i18n.js?v=2.3.3"></script>
+    <script src="js/supabase.js?v=2.3.3"></script>
+    <script src="js/utils.js?v=2.3.3"></script>
+    <script src="js/store.js?v=2.3.3"></script>
+    <script src="js/auth.js?v=2.3.3"></script>
+    <script src="js/notifications.js?v=2.3.3"></script>
+    <script src="js/modules/dashboard.js?v=2.3.3"></script>
+    <script src="js/modules/products.js?v=2.3.3"></script>
+    <script src="js/modules/pos.js?v=2.3.3"></script>
+    <script src="js/modules/sales.js?v=2.3.3"></script>
+    <script src="js/modules/customers.js?v=2.3.3"></script>
+    <script src="js/modules/debts.js?v=2.3.3"></script>
+    <script src="js/modules/returns.js?v=2.3.3"></script>
+    <script src="js/modules/suppliers.js?v=2.3.3"></script>
+    <script src="js/modules/expenses.js?v=2.3.3"></script>
+    <script src="js/modules/reports.js?v=2.3.3"></script>
+    <script src="js/modules/settings.js?v=2.3.3"></script>
+    <script src="js/app.js?v=2.3.3"></script>
 </body>
 </html>

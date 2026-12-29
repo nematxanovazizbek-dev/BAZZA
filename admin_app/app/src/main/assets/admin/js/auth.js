@@ -253,18 +253,32 @@
             const pill = document.getElementById('topbarAccountBtn');
             const label = document.getElementById('topbarAccountLabel');
             const profInit = document.getElementById('topbarProfileInitials');
+            let fallbackStore = 'BAZZAR';
+            let fallbackSeller = '';
+            try {
+                if (window.Store && typeof Store.getSettings === 'function') {
+                    const s = Store.getSettings() || {};
+                    fallbackStore = s.companyName || 'BAZZAR';
+                    fallbackSeller = s.sellerName || '';
+                }
+            } catch (e) {}
+
             if (profInit && window.Utils && typeof Utils.getInitials === 'function') {
-                const who = (this.profile && this.profile.full_name) || (this.store && this.store.name) || 'BZ';
+                const who = (this.profile && this.profile.full_name) || fallbackSeller || (this.store && this.store.name) || fallbackStore;
                 profInit.textContent = Utils.getInitials(who);
             }
-            if (!pill || !label) return;
-            if (this.isAuthenticated()) {
-                pill.style.display = 'inline-flex';
-                const name = (this.store && this.store.name) || (this.profile && this.profile.full_name) || this.user.email;
-                label.textContent = name;
-                pill.title = `${(this.profile && this.profile.full_name) || ''} (${this.isOwner() ? this.t('app.ownerBadge') : this.t('app.staffBadge')})`;
-            } else {
-                pill.style.display = 'none';
+            if (pill && label) {
+                pill.style.display = '';
+                if (this.isAuthenticated()) {
+                    const name = (this.store && this.store.name) || (this.profile && this.profile.full_name) || this.user.email;
+                    label.textContent = name;
+                } else {
+                    label.textContent = fallbackStore;
+                }
+            }
+            if (window.App) {
+                if (typeof App.updateNetworkStatus === 'function') App.updateNetworkStatus();
+                if (typeof App.renderProfileMenu === 'function' && App._profileMenuOpen) App.renderProfileMenu();
             }
         },
 
@@ -277,6 +291,9 @@
             const posBtn = document.querySelector('.topbar-pos-btn');
             if (posBtn) {
                 posBtn.style.display = this.can('sales') ? '' : 'none';
+            }
+            if (window.App && typeof App.updateDockDividers === 'function') {
+                App.updateDockDividers();
             }
         },
 
