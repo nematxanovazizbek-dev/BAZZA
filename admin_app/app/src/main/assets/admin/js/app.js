@@ -33,8 +33,18 @@ const App = {
         const hash = window.location.hash.replace('#', '') || 'dashboard';
         this.navigateTo(hash, false, true);
 
+        // Supabase Auth va Do'kon sessiyasini ishga tushirish
+        try {
+            if (window.Auth && typeof window.Auth.init === 'function') {
+                window.Auth.init();
+            }
+        } catch (e) {
+            console.warn("Auth init error:", e);
+        }
+
         // Telegram kanaldan dollar kursini avtomatik yangilash (ochilganda, har 5 daqiqada va oynaga qaytganda)
         this.initUsdAutoSync();
+        if (typeof window.__hideBazzarSplash === 'function') { setTimeout(window.__hideBazzarSplash, 180); }
     },
 
     initUsdAutoSync() {
@@ -109,6 +119,23 @@ const App = {
         } catch (e) {}
 
         window.addEventListener('popstate', (event) => {
+            // 0. Agar mahsulot kartochkasi yoki filtr bottom-sheet ochiq bo'lsa - avval uni yopamiz
+            const pdOverlay = document.getElementById('productDetailOverlay');
+            if (pdOverlay && pdOverlay.classList.contains('active') && window.ProductsModule) {
+                ProductsModule.closeProductDetail();
+                return;
+            }
+            const sheetOverlay = document.getElementById('invFilterSheetOverlay');
+            if (sheetOverlay && sheetOverlay.classList.contains('active') && window.ProductsModule) {
+                ProductsModule.closeMobileFilterSheet();
+                return;
+            }
+            const dynOverlay = document.getElementById('bzDynModalOverlay');
+            if (dynOverlay && dynOverlay.classList.contains('active')) {
+                dynOverlay.classList.remove('active');
+                return;
+            }
+
             // 1. Agar biron modal ochiq bo'lsa - faqat modalni yopamiz
             const activeModal = document.querySelector('.modal.active');
             if (activeModal) {
@@ -146,9 +173,25 @@ const App = {
     },
 
     // SPA Router / Sahifalar o'rtasida navigatsiya
+    openProfile() {
+        if (window.innerWidth < 1024) {
+            this.navigateTo('profile');
+        } else {
+            this.navigateTo('settings');
+        }
+    },
+
     navigateTo(viewName, isFromBack = false, isInitial = false) {
-        const validViews = ['dashboard', 'products', 'pos', 'sales', 'customers', 'debts', 'returns', 'suppliers', 'expenses', 'reports', 'settings'];
+        const validViews = ['dashboard', 'products', 'pos', 'sales', 'customers', 'debts', 'returns', 'suppliers', 'expenses', 'reports', 'settings', 'profile'];
         if (!validViews.includes(viewName)) {
+            viewName = 'dashboard';
+        }
+
+        // Rollar va huquqlar tekshiruvi (xodim ruxsati yo'q bo'limga kira olmaydi)
+        if (window.Auth && Auth.isAuthenticated() && !Auth.canView(viewName)) {
+            if (window.Utils) {
+                Utils.showToast(window.I18n ? I18n.t('app.accessDenied') : "Bu bo'limga ruxsat yo'q", "warning");
+            }
             viewName = 'dashboard';
         }
 
@@ -242,6 +285,11 @@ const App = {
                 case 'settings':
                     SettingsModule.init();
                     break;
+                case 'profile':
+                    if (window.SettingsModule && typeof SettingsModule.renderProfileView === 'function') {
+                        SettingsModule.renderProfileView();
+                    }
+                    break;
             }
         } catch (err) {
             console.error(`Error in module init for ${viewName}:`, err);
@@ -267,7 +315,8 @@ const App = {
             suppliers: { title: "Ta'minot", sub: "Zavodlar va mahsulot yetkazib beruvchilar" },
             expenses: { title: "Kassa", sub: "Kassa aylanmasi, kirim-chiqim va biznes xarajatlari" },
             reports: { title: "Tahlil va Hisobotlar", sub: "Tanlangan kun, oy, yil bo'yicha moliyaviy tahlil" },
-            settings: { title: "Sozlamalar", sub: "Valyuta rejimi, dollar kursi, rekvizitlar va zaxira" }
+            settings: { title: "Sozlamalar", sub: "Do'kon, kassa, valyuta, chop etish va ko'rinish" },
+            profile: { title: "Profil", sub: "Shaxsiy ma'lumotlar va do'kon boshqaruvi" }
         };
 
         const current = titles[viewName] || titles.dashboard;
@@ -308,6 +357,9 @@ const App = {
                 debtBadge.style.display = 'none';
             }
         }
+        if (window.Notifications && typeof Notifications.updateBadge === 'function') {
+            try { Notifications.updateBadge(); } catch (e) {}
+        }
     },
 
     // Eskirgan chaqiruvlarni qo'llab-quvvatlash
@@ -318,8 +370,16 @@ const App = {
     async applyCompanyInfo() {
         try {
             const settings = await Store.getSettings();
-            document.querySelectorAll('.app-company-name').forEach(el => el.textContent = settings.companyName || 'BAZZAR');
+            const storeName = (window.Auth && Auth.store && Auth.store.name) || settings.companyName || 'BAZZAR';
+            document.querySelectorAll('.app-company-name').forEach(el => el.textContent = storeName);
             document.querySelectorAll('.app-user-name').forEach(el => el.textContent = settings.sellerName || 'Boshqaruvchi');
+            const accLabel = document.getElementById('topbarAccountLabel');
+            if (accLabel) accLabel.textContent = storeName;
+            const profInit = document.getElementById('topbarProfileInitials');
+            if (profInit && window.Utils && typeof Utils.getInitials === 'function') {
+                const who = (window.Auth && Auth.profile && Auth.profile.full_name) || settings.sellerName || storeName;
+                profInit.textContent = Utils.getInitials(who);
+            }
         } catch (e) {
             console.warn("Could not load company info");
         }

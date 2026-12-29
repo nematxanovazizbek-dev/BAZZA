@@ -17,7 +17,9 @@ const STORAGE_KEYS = {
     INITIALIZED: 'bozor_initialized_v1',
     RECEIPT_COUNTER: 'bozor_receipt_counter_v1',
     MIGRATION_VERSION: 'bozor_migration_v1',
-    MIGRATION_V2: 'bozor_migration_v2'
+    MIGRATION_V2: 'bozor_migration_v2',
+    MIGRATION_M2: 'bozor_migration_m2_v1',
+    PRODUCTS_BACKUP_PRE_M2: 'bozor_products_backup_pre_m2'
 };
 
 // Namunaviy dastlabki ma'lumotlar (Seed Data)
@@ -31,7 +33,7 @@ const DEFAULT_CATEGORIES = [
 
 const SEED_DATA = {
     settings: {
-        companyName: "UNVERSAL XARID M",
+        companyName: "BAZZAR",
         companyTagline: "Dekorativ plast va PVC panellari",
         phone: "+998 (91) 346-35-32",
         phoneSecondary: "",
@@ -48,7 +50,16 @@ const SEED_DATA = {
         usdRateUpdatedAt: null,
         receiptFooter: "Xaridingiz uchun tashakkur!",
         taxRate: 0,
-        sellerName: "Boshqaruvchi (Kassir)"
+        sellerName: "Boshqaruvchi (Kassir)",
+        themeMode: "system",
+        textScale: 100,
+        posBarcodeEnabled: true,
+        showCartProfit: false,
+        allowNegativeStock: false,
+        showCostOnReceipt: false,
+        receiptWidth: "80",
+        showReceiptQr: false,
+        autoPrintReceipt: false
     },
 
     suppliers: [
@@ -678,6 +689,9 @@ class StoreManager {
 
         // 4. Ikki valyuta, qarzlar va vozvratlarni xavfsiz migratsiya qilish (mavjud ma'lumotni buzmasdan)
         this.migrateV2();
+
+        // 5. Eski mahsulotlarni zaxiralab, dona + m² o'lchamlariga xavfsiz o'tkazish
+        this.migrateProductsM2();
     }
 
     // Standart ma'lumotlarni qayta tiklash
@@ -1176,9 +1190,6 @@ class StoreManager {
                 }
 
                 if (!data) {
-                    if (!silent && typeof Utils !== 'undefined') {
-                        Utils.showToast("Telegram kanaldan kursni olib bo'lmadi (internetni tekshiring)", "warning");
-                    }
                     return null;
                 }
 
@@ -1341,6 +1352,16 @@ class StoreManager {
     addProduct(productData) {
         const products = this.getProducts();
         const normPrices = this._normalizeProductPrices(productData);
+        const lengthM = typeof Utils !== 'undefined' ? Utils.parseDecimal(productData.lengthM) : (Number(productData.lengthM) || 0);
+        const widthCm = typeof Utils !== 'undefined' ? Utils.parseDecimal(productData.widthCm) : (Number(productData.widthCm) || 0);
+        const thicknessCm = typeof Utils !== 'undefined' ? Utils.parseDecimal(productData.thicknessCm) : (Number(productData.thicknessCm) || 0);
+        const pieceM2 = (lengthM > 0 && widthCm > 0)
+            ? (typeof Utils !== 'undefined' ? Utils.calcPieceM2(lengthM, widthCm) : Math.round(((lengthM * widthCm) / 100) * 1e6) / 1e6)
+            : (Number(productData.pieceM2) || 0);
+        const formattedSize = (lengthM > 0 && widthCm > 0 && typeof Utils !== 'undefined')
+            ? Utils.formatDimensionsLabel(lengthM, widthCm, thicknessCm)
+            : (productData.size || '');
+        const priceUnit = (productData.priceUnit || productData.unit) === 'm²' ? 'm²' : 'dona';
         const newProduct = {
             id: productData.id || this._generateId('PNL'),
             name: productData.name || '',
@@ -1348,11 +1369,17 @@ class StoreManager {
             model: productData.model || '',
             barcode: productData.barcode || '',
             color: productData.color || '',
-            size: productData.size || '',
-            unit: productData.unit || 'dona',
+            lengthM: lengthM > 0 ? lengthM : null,
+            widthCm: widthCm > 0 ? widthCm : null,
+            thicknessCm: thicknessCm > 0 ? thicknessCm : null,
+            pieceM2,
+            size: formattedSize,
+            dimensions: formattedSize,
+            unit: priceUnit,
+            priceUnit,
             ...normPrices,
-            stock: Number(productData.stock) || 0,
-            minStock: Number(productData.minStock) || 5,
+            stock: Math.max(0, Math.round(Number(productData.stock) || 0)),
+            minStock: Math.max(0, Math.round(Number(productData.minStock) || 5)),
             isPublished: productData.isPublished !== undefined ? productData.isPublished : true,
             isArchived: !!productData.isArchived,
             isFeatured: !!productData.isFeatured,
@@ -1378,17 +1405,106 @@ class StoreManager {
             updates.sellPrice !== undefined || updates.buyPriceUsd !== undefined || updates.sellPriceUsd !== undefined;
         const normPrices = hasPriceUpdate ? this._normalizeProductPrices(updates, existing) : {};
 
+        const hasDimUpdate = updates.lengthM !== undefined || updates.widthCm !== undefined || updates.thicknessCm !== undefined;
+        let dimPatch = {};
+        if (hasDimUpdate) {
+            const lengthM = typeof Utils !== 'undefined' ? Utils.parseDecimal(updates.lengthM !== undefined ? updates.lengthM : existing.lengthM) : (Number(updates.lengthM ?? existing.lengthM) || 0);
+            const widthCm = typeof Utils !== 'undefined' ? Utils.parseDecimal(updates.widthCm !== undefined ? updates.widthCm : existing.widthCm) : (Number(updates.widthCm ?? existing.widthCm) || 0);
+            const thicknessCm = typeof Utils !== 'undefined' ? Utils.parseDecimal(updates.thicknessCm !== undefined ? updates.thicknessCm : existing.thicknessCm) : (Number(updates.thicknessCm ?? existing.thicknessCm) || 0);
+            const pieceM2 = (lengthM > 0 && widthCm > 0 && typeof Utils !== 'undefined') ? Utils.calcPieceM2(lengthM, widthCm) : 0;
+            const formattedSize = (lengthM > 0 && widthCm > 0 && typeof Utils !== 'undefined') ? Utils.formatDimensionsLabel(lengthM, widthCm, thicknessCm) : (updates.size || existing.size || '');
+            dimPatch = {
+                lengthM: lengthM > 0 ? lengthM : null,
+                widthCm: widthCm > 0 ? widthCm : null,
+                thicknessCm: thicknessCm > 0 ? thicknessCm : null,
+                pieceM2,
+                size: formattedSize,
+                dimensions: formattedSize
+            };
+        }
+
+        const nextPriceUnit = (updates.priceUnit || updates.unit)
+            ? ((updates.priceUnit || updates.unit) === 'm²' ? 'm²' : 'dona')
+            : (existing.priceUnit || existing.unit || 'dona');
+
         products[index] = {
             ...existing,
             ...updates,
             ...normPrices,
-            stock: updates.stock !== undefined ? Number(updates.stock) : existing.stock,
-            minStock: updates.minStock !== undefined ? Number(updates.minStock) : existing.minStock,
+            ...dimPatch,
+            unit: nextPriceUnit,
+            priceUnit: nextPriceUnit,
+            stock: updates.stock !== undefined ? Math.max(0, Math.round(Number(updates.stock) || 0)) : Math.max(0, Math.round(Number(existing.stock) || 0)),
+            minStock: updates.minStock !== undefined ? Math.max(0, Math.round(Number(updates.minStock) || 0)) : existing.minStock,
             updatedAt: new Date().toISOString()
         };
 
         this._set(STORAGE_KEYS.PRODUCTS, products);
         return products[index];
+    }
+
+    migrateProductsM2() {
+        try {
+            if (this._getRaw(STORAGE_KEYS.MIGRATION_M2) === '1') return null;
+            const products = this._get(STORAGE_KEYS.PRODUCTS);
+            if (!Array.isArray(products) || products.length === 0) return null;
+
+            // O'zgartirishdan oldin avtomatik zaxira nusxa saqlash
+            if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS_BACKUP_PRE_M2)) {
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS_BACKUP_PRE_M2, JSON.stringify({
+                    backedUpAt: new Date().toISOString(),
+                    products
+                }));
+            }
+
+            const unparsed = [];
+            const migrated = products.map(p => {
+                if (!p) return p;
+                // Eski miqdor HAR DOIM dona (butun son) — bo'linmaydi va ko'paytirilmaydi!
+                const safeStock = Math.max(0, Math.round(Number(p.stock) || 0));
+                const priceUnit = (p.priceUnit || p.unit) === 'm²' ? 'm²' : 'dona';
+
+                let lengthM = p.lengthM || null;
+                let widthCm = p.widthCm || null;
+                let thicknessCm = p.thicknessCm || null;
+                let pieceM2 = Number(p.pieceM2) || 0;
+
+                if (!(lengthM > 0 && widthCm > 0) && typeof Utils !== 'undefined' && typeof Utils.parseLegacySizeText === 'function') {
+                    const parsed = Utils.parseLegacySizeText(p.size || p.dimensions || '');
+                    if (parsed) {
+                        lengthM = parsed.lengthM;
+                        widthCm = parsed.widthCm;
+                        thicknessCm = parsed.thicknessCm > 0 ? parsed.thicknessCm : null;
+                        pieceM2 = Utils.calcPieceM2(lengthM, widthCm);
+                    } else {
+                        unparsed.push({ id: p.id, name: p.name, size: p.size || p.dimensions || '' });
+                    }
+                } else if (lengthM > 0 && widthCm > 0 && typeof Utils !== 'undefined') {
+                    pieceM2 = Utils.calcPieceM2(lengthM, widthCm);
+                }
+
+                return {
+                    ...p,
+                    stock: safeStock,
+                    unit: priceUnit,
+                    priceUnit,
+                    lengthM,
+                    widthCm,
+                    thicknessCm,
+                    pieceM2
+                };
+            });
+
+            this._set(STORAGE_KEYS.PRODUCTS, migrated);
+            this._setRaw(STORAGE_KEYS.MIGRATION_M2, '1');
+            if (typeof window !== 'undefined') {
+                window._unparsedLegacyProducts = unparsed;
+            }
+            return { total: migrated.length, unparsed };
+        } catch (e) {
+            console.warn('migrateProductsM2 error:', e);
+            return null;
+        }
     }
 
     deleteProduct(id) {
@@ -1403,8 +1519,21 @@ class StoreManager {
         const product = this.getProductById(id);
         if (!product) return null;
 
-        const newStock = Math.max(0, product.stock + Number(quantityDelta));
-        return this.updateProduct(id, { stock: newStock });
+        const delta = Number(quantityDelta) || 0;
+        const newStock = Math.max(0, Math.round(Number(product.stock) || 0) + delta);
+        const entry = {
+            id: this._generateId('STK'),
+            date: new Date().toISOString(),
+            type: delta >= 0 ? 'in' : 'out',
+            delta,
+            stockAfter: newStock,
+            reason: reason || (delta >= 0 ? 'Kirim' : 'Chiqim')
+        };
+        const prevHistory = Array.isArray(product.stockHistory) ? product.stockHistory : [];
+        return this.updateProduct(id, {
+            stock: newStock,
+            stockHistory: [entry, ...prevHistory].slice(0, 100)
+        });
     }
 
     // Kam qolgan tovarlarni olish
@@ -1711,11 +1840,17 @@ class StoreManager {
 
             const unitSell = Number(item.sellPrice) || (Number(item.quantity) > 0 ? (Number(item.total) || 0) / Number(item.quantity) : 0);
             const unitBuy = Number(item.buyPrice) || 0;
-            const lineTotal = Math.round(unitSell * qty);
+            const calcRef = product || item;
+            const lineTotal = typeof Utils !== 'undefined' && typeof Utils.calcLineAmount === 'function'
+                ? Math.round(Utils.calcLineAmount(calcRef, qty, unitSell))
+                : Math.round(unitSell * qty);
+            const lineCost = typeof Utils !== 'undefined' && typeof Utils.calcLineAmount === 'function'
+                ? Math.round(Utils.calcLineAmount(calcRef, qty, unitBuy))
+                : Math.round(unitBuy * qty);
             const lineTotalUsd = Math.round((lineTotal / rate) * 100) / 100;
 
             returnedGross += lineTotal;
-            returnedCost += Math.round(unitBuy * qty);
+            returnedCost += lineCost;
 
             returnedLineDetails.push({
                 productId: item.productId,

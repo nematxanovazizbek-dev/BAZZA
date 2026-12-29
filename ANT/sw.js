@@ -1,24 +1,34 @@
-const CACHE_NAME = 'bazzar-site-v2.2.1';
+const CACHE_NAME = 'bazzar-site-v2.3.0';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './manifest.json?v=2.3.0',
+  './favicon.ico',
+  './apple-touch-icon.png',
   './css/style.css',
-  './icons/icon-32.png',
-  './icons/icon-180.png',
+  './css/style.css?v=2.3.0',
+  './icons/favicon.ico',
+  './icons/favicon-16.png',
+  './icons/favicon-32.png',
+  './icons/favicon-48.png',
+  './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png',
-  './js/products.js',
-  './js/main.js',
-  '../admin/js/store.js'
+  './icons/maskable-192.png',
+  './icons/maskable-512.png',
+  './icons/icon-1024.png',
+  './icons/logo-shaffof.png',
+  './js/products.js?v=2.3.0',
+  './js/main.js?v=2.3.0',
+  '../admin/js/store.js?v=2.3.0'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(
+      Promise.allSettled(
         PRECACHE_URLS.map((url) =>
           cache.add(new Request(url, { cache: 'reload' }))
         )
@@ -74,4 +84,3 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
-

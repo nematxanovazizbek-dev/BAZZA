@@ -17,6 +17,17 @@ const ReportsModule = {
         this.render();
     },
 
+    printReport() {
+        document.body.classList.add('printing-report');
+        const cleanup = () => {
+            document.body.classList.remove('printing-report');
+            window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        window.print();
+        setTimeout(cleanup, 1500);
+    },
+
     getPeriodState() {
         return {
             dateMode: this.dateMode,
@@ -95,11 +106,11 @@ const ReportsModule = {
         const totalStockUnits = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
         const inventoryAgg = Utils.aggregateDual(products, p => {
             const prices = Store.getProductPrices(p, rate);
-            const st = Number(p.stock) || 0;
+            const st = Math.max(0, Math.round(Number(p.stock) || 0));
             return {
                 currency: prices.currency,
-                uzs: prices.sellUzs * st,
-                usd: Math.round(prices.sellUsd * st * 100) / 100
+                uzs: Math.round(Utils.calcLineAmount(p, st, prices.sellUzs)),
+                usd: Math.round(Utils.calcLineAmount(p, st, prices.sellUsd) * 100) / 100
             };
         }, rate);
 
@@ -112,11 +123,15 @@ const ReportsModule = {
             <!-- MAXSUS KUN / OY / YIL / ORALIQ SANA TANLAGICH -->
             <div class="journal-top-bar">
                 <div class="journal-search-row">
-                    <div>
-                        <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">${this.getActivePeriodTitle()}</div>
-                        <div style="font-size: 13px; color: var(--text-muted);">Barcha ko'rsatkichlar tanlangan sana bo'yicha avtomatik yangilanadi</div>
+                    <div class="report-brand-head">
+                        <img src="${settings.logo || './icons/logo-shaffof.png?v=2.3.0'}" alt="BAZZAR" class="report-brand-logo">
+                        <div>
+                            <div class="report-brand-title">BAZZAR — Moliyaviy Hisobot</div>
+                            <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">${this.getActivePeriodTitle()}</div>
+                            <div style="font-size: 12.5px; color: var(--text-muted);">Barcha ko'rsatkichlar tanlangan sana bo'yicha avtomatik yangilanadi</div>
+                        </div>
                     </div>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="window.print()" title="Hisobotni chop etish">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="ReportsModule.printReport()" title="Hisobotni chop etish">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         Chop Etish
                     </button>

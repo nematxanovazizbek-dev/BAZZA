@@ -33,7 +33,7 @@ const DEFAULT_CATEGORIES = [
 
 const SEED_DATA = {
     settings: {
-        companyName: "UNVERSAL XARID M",
+        companyName: "BAZZAR",
         companyTagline: "Dekorativ plast va PVC panellari",
         phone: "+998 (91) 346-35-32",
         phoneSecondary: "",

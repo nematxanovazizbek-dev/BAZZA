@@ -7,7 +7,7 @@
  */
 
 const SettingsModule = {
-    APP_VERSION: 'v2.2.1',
+    APP_VERSION: 'v2.3.0',
     activeDesktopSection: 'store',
 
     init() {
@@ -688,9 +688,9 @@ const SettingsModule = {
                             <div class="set-group-card">
                                 <div class="set-row">
                                     <div class="set-row-left">
-                                        <span class="set-ico tone-slate">${this._icons.info}</span>
+                                        <img src="./icons/logo-shaffof.png?v=2.3.0" alt="BAZZAR" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;">
                                         <div class="set-row-text">
-                                            <div class="set-row-title">BAZZAR POS</div>
+                                            <div class="set-row-title">BAZZAR</div>
                                             <div class="set-row-sub">Savdo, ombor, kassa va qarz daftari tizimi</div>
                                         </div>
                                     </div>
@@ -868,7 +868,7 @@ const SettingsModule = {
                         <label class="form-label">Logotip (ixtiyoriy)</label>
                         <div style="display:flex;align-items:center;gap:12px;">
                             <div id="settingsLogoPreview" style="width:84px;height:52px;border-radius:10px;border:1px dashed var(--border-color);background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;" onclick="document.getElementById('settingsLogoFileInput').click()">
-                                ${s.logo ? `<img src="${s.logo}" style="max-width:100%;max-height:100%;object-fit:contain;">` : '<span style="font-size:11px;color:var(--text-muted);">Logotip</span>'}
+                                <img src="${s.logo || './icons/logo-shaffof.png?v=2.3.0'}" alt="BAZZAR" style="max-width:100%;max-height:100%;object-fit:contain;">
                             </div>
                             <input type="file" id="settingsLogoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" onchange="SettingsModule.handleLogoUpload(event)">
                             <input type="hidden" id="setCompanyLogo" value="${s.logo || ''}">
@@ -1180,7 +1180,7 @@ const SettingsModule = {
         const fileInput = document.getElementById('settingsLogoFileInput');
         if (fileInput) fileInput.value = '';
         const preview = document.getElementById('settingsLogoPreview');
-        if (preview) preview.innerHTML = '<span style="font-size:11px;color:var(--text-muted);">Logotip</span>';
+        if (preview) preview.innerHTML = '<img src="./icons/logo-shaffof.png?v=2.3.0" alt="BAZZAR" style="max-width:100%;max-height:100%;object-fit:contain;">';
         const removeBtn = document.getElementById('settingsLogoRemoveBtn');
         if (removeBtn) removeBtn.style.display = 'none';
         Utils.showToast("Logotip o'chirildi", "info");

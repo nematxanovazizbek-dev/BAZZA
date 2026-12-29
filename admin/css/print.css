@@ -184,12 +184,14 @@
     }
 
     /* Brauzer interfeysi va boshqa hamma narsani butunlay yashirish */
-    .app-container,
+    .bazzar-splash-screen,
+    .bazzar-auth-overlay,
     .sidebar,
     .topbar,
     .sidebar-overlay,
     .modal,
     .modal-backdrop,
+    body:not(.printing-report) .app-container,
     .toast-container,
     button,
     nav,
@@ -232,5 +234,31 @@
 
     #printReceiptRoot .receipt-table td {
         border-bottom: 1px solid #000000 !important;
+    }
+}
+
+
+@media print {
+    body.printing-report {
+        font-family: 'Inter', system-ui, sans-serif !important;
+    }
+    body.printing-report #printReceiptRoot {
+        display: none !important;
+    }
+    body.printing-report .app-container,
+    body.printing-report .main-wrapper,
+    body.printing-report .content-body,
+    body.printing-report #reportsView {
+        display: block !important;
+        visibility: visible !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    body.printing-report .period-toolbar,
+    body.printing-report .bottom-nav-wrapper {
+        display: none !important;
     }
 }

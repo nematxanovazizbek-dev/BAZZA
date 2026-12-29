@@ -15,8 +15,16 @@ const ProductsModule = {
     currentSort: 'name_asc',       // 'name_asc' | 'stock_asc' | 'price_desc' | 'newest'
     searchQuery: '',
     viewMode: 'cards',             // 'cards' (2-ustun desktop / 1-ustun mobil) | 'grid' | 'table'
+    detailProductId: null,
+    detailMonth: null,
+    detailTab: 'chart',            // 'chart' | 'history' | 'audit' | 'returns'
+    detailMetric: 'qty',           // 'qty' | 'amount'
+    detailShowStockHistory: false,
 
     init() {
+        if (!this.detailMonth) {
+            this.detailMonth = Utils.getTodayDate().slice(0, 7);
+        }
         this.render();
     },
 
@@ -95,29 +103,34 @@ const ProductsModule = {
         let buyUsd = 0;
         let outCount = 0;
         let lowCount = 0;
-        const unitTotals = {};
+        let totalDona = 0;
+        let totalM2 = 0;
 
         baseProducts.forEach(p => {
-            const stock = Math.max(0, Number(p.stock) || 0);
+            const stock = Math.max(0, Math.round(Number(p.stock) || 0));
             const minStock = Math.max(0, Number(p.minStock) || 0);
             const prices = Store.getProductPrices(p, rate);
 
-            sellUzs += prices.sellUzs * stock;
-            sellUsd += prices.sellUsd * stock;
-            buyUzs += prices.buyUzs * stock;
-            buyUsd += prices.buyUsd * stock;
+            sellUzs += Utils.calcLineAmount(p, stock, prices.sellUzs);
+            sellUsd += Utils.calcLineAmount(p, stock, prices.sellUsd);
+            buyUzs += Utils.calcLineAmount(p, stock, prices.buyUzs);
+            buyUsd += Utils.calcLineAmount(p, stock, prices.buyUsd);
 
             if (stock <= 0) outCount++;
             else if (stock <= minStock) lowCount++;
 
-            const rawUnit = String(p.unit || 'dona').trim() || 'dona';
-            unitTotals[rawUnit] = (unitTotals[rawUnit] || 0) + stock;
+            totalDona += stock;
+            const pieceM2 = Utils.getProductPieceM2(p);
+            if (pieceM2 > 0) {
+                totalM2 += Utils.calcTotalM2(stock, pieceM2);
+            }
         });
 
         sellUzs = Math.round(sellUzs);
         buyUzs = Math.round(buyUzs);
         sellUsd = Math.round(sellUsd * 100) / 100;
         buyUsd = Math.round(buyUsd * 100) / 100;
+        totalM2 = Math.round(totalM2 * 100) / 100;
         const markupUzs = sellUzs - buyUzs;
         const markupUsd = Math.round((sellUsd - buyUsd) * 100) / 100;
 
@@ -131,7 +144,10 @@ const ProductsModule = {
             markupUsd,
             outCount,
             lowCount,
-            unitTotals
+            unitTotals: {
+                dona: totalDona,
+                'm²': totalM2
+            }
         };
     },
 
@@ -172,9 +188,101 @@ const ProductsModule = {
             const donaTotal = kpi.unitTotals['dona'] || 0;
             const m2Total = kpi.unitTotals['m²'] || kpi.unitTotals['m2'] || 0;
             const extraUnits = Object.entries(kpi.unitTotals).filter(([u, val]) => u !== 'dona' && u !== 'm²' && u !== 'm2' && val > 0);
+            const markupPct = kpi.buyUzs > 0 ? Math.round(((kpi.sellUzs - kpi.buyUzs) / kpi.buyUzs) * 100) : 0;
+            const mode = Utils.getCurrencyMode(settings);
+            const activeExtraFilters =
+                (this.archiveTab === 'archived' ? 1 : 0) +
+                (this.currentWebsiteFilter !== 'all' ? 1 : 0) +
+                (this.currentCurrencyFilter !== 'all' ? 1 : 0) +
+                (this.currentSort !== 'name_asc' ? 1 : 0);
 
             container.innerHTML = `
                 <div class="inv-page">
+                    <!-- MOBIL IXCHAM TOVARLAR OMBORI (< 768px) -->
+                    <div class="inv-mob-only">
+                        <div class="inv-mob-summary">
+                            <div class="inv-mob-summary-head">
+                                <span class="inv-mob-summary-title">${this.archiveTab === 'archived' ? 'Arxiv qiymati' : 'Ombor xulosasi'}</span>
+                                <span class="inv-mob-markup-pill">Ustama ${markupPct >= 0 ? '+' : ''}${markupPct}%</span>
+                            </div>
+                            <div class="inv-mob-summary-vals">
+                                <div class="inv-mob-val-box">
+                                    <div class="inv-mob-val-lbl">Tannarxda</div>
+                                    <div class="inv-mob-val-main">${mode === 'usd' ? Utils.formatUsd(kpi.buyUsd) : Utils.formatMoney(kpi.buyUzs)}</div>
+                                    ${mode === 'both' ? `<div class="inv-mob-val-usd">${Utils.formatUsd(kpi.buyUsd)}</div>` : ''}
+                                </div>
+                                <div class="inv-mob-val-box">
+                                    <div class="inv-mob-val-lbl">Sotuvda</div>
+                                    <div class="inv-mob-val-main is-primary">${mode === 'usd' ? Utils.formatUsd(kpi.sellUsd) : Utils.formatMoney(kpi.sellUzs)}</div>
+                                    ${mode === 'both' ? `<div class="inv-mob-val-usd">${Utils.formatUsd(kpi.sellUsd)}</div>` : ''}
+                                </div>
+                            </div>
+                            <div class="inv-mob-status-row">
+                                <button type="button" class="inv-mob-status-pill is-all ${this.currentStockFilter === 'all' ? 'active' : ''}" onclick="ProductsModule.setStockFilter('all')">
+                                    <strong>${baseProducts.length}</strong>
+                                    <span>Barchasi</span>
+                                </button>
+                                <button type="button" class="inv-mob-status-pill is-low ${this.currentStockFilter === 'low' ? 'active' : ''}" onclick="ProductsModule.setStockFilter('low')">
+                                    <strong>${lowCount}</strong>
+                                    <span>Kam</span>
+                                </button>
+                                <button type="button" class="inv-mob-status-pill is-out ${this.currentStockFilter === 'out' ? 'active' : ''}" onclick="ProductsModule.setStockFilter('out')">
+                                    <strong>${outCount}</strong>
+                                    <span>Mavjud emas</span>
+                                </button>
+                            </div>
+                            <div class="inv-mob-stock-foot">
+                                Qoldiq: ${Utils.formatNumber(donaTotal)} dona · ${Utils.formatAreaNumber(m2Total)} m²
+                            </div>
+                        </div>
+
+                        <div class="inv-mob-actions">
+                            <button type="button" class="inv-mob-act-btn is-primary" onclick="ProductsModule.openAddProductModal()">
+                                <span>+ Mahsulot</span>
+                            </button>
+                            <button type="button" class="inv-mob-act-btn" onclick="ProductsModule.openCategoriesModal()">
+                                <span>Kategoriyalar</span>
+                            </button>
+                            <button type="button" class="inv-mob-act-btn" onclick="ProductsModule.openMinStockModal()">
+                                <span>Min. qoldiq</span>
+                                ${lowAndOutActiveCount > 0 ? `<span class="inv-mob-act-badge">${lowAndOutActiveCount}</span>` : ''}
+                            </button>
+                        </div>
+
+                        <div class="inv-mob-search-row">
+                            <div class="inv-mob-search-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" class="inv-mob-search-input" id="productSearchInputMob" placeholder="Mahsulot, ID, artikul yoki kod..." value="${Utils.escapeHtml(this.searchQuery)}">
+                            </div>
+                            <button type="button" class="inv-mob-filter-btn ${activeExtraFilters > 0 ? 'has-filters' : ''}" onclick="ProductsModule.openMobileFilterSheet()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                                <span>Filtr${activeExtraFilters > 0 ? ` (${activeExtraFilters})` : ''}</span>
+                            </button>
+                            <button type="button" class="inv-mob-help-btn" onclick="ProductsModule.openHelpModal()" aria-label="Yordam">?</button>
+                        </div>
+
+                        <div class="inv-mob-cats">
+                            <button type="button" class="inv-pill ${this.currentCategory === 'all' ? 'active' : ''}" onclick="ProductsModule.setCategory('all')">
+                                <span>Barchasi</span>
+                                <span class="inv-pill-cnt">${baseProducts.length}</span>
+                            </button>
+                            ${categories.map(cat => `
+                                <button type="button" class="inv-pill ${this.currentCategory === cat.name ? 'active' : ''}" onclick="ProductsModule.setCategory('${Utils.escapeHtml(cat.name).replace(/'/g, "\\'")}')">
+                                    <span class="inv-cat-dot" style="background-color: ${cat.color};"></span>
+                                    <span>${Utils.escapeHtml(cat.name)}</span>
+                                    <span class="inv-pill-cnt">${catCounts[cat.name] || 0}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        ${filteredProducts.length === 0
+                            ? this.renderEmptyState()
+                            : this.renderMobileListView(filteredProducts, settings)
+                        }
+                    </div>
+
+                    <!-- DESKTOP OMBOR (>= 768px) -->
+                    <div class="inv-desktop-only">
                     <!-- 1. Yuqori harakat tugmalari -->
                     <div class="inv-action-bar">
                         <button type="button" class="inv-action-btn" onclick="ProductsModule.openCategoriesModal()" title="Kategoriyalarni boshqarish">
@@ -190,7 +298,7 @@ const ProductsModule = {
 
                         <button type="button" class="inv-action-btn is-primary" onclick="ProductsModule.openAddProductModal()">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>+ Mahsulot</span>
+                            <span>Mahsulot</span>
                         </button>
 
                         <button type="button" class="inv-action-btn is-help" onclick="ProductsModule.openHelpModal()" aria-label="Sahifa haqida yordam" title="Sahifa haqida ma'lumot">
@@ -358,10 +466,15 @@ const ProductsModule = {
                                     : this.renderCardsView(filteredProducts, settings)))
                         }
                     </div>
+                    </div>
                 </div>
             `;
 
             this.attachEventListeners();
+
+            if (this.detailProductId && document.getElementById('productDetailOverlay')?.classList.contains('active')) {
+                this.renderProductDetail();
+            }
 
             if (wasSearchFocused) {
                 const newInput = document.getElementById('productSearchInput');
@@ -465,18 +578,61 @@ const ProductsModule = {
 
         if (p.isArchived) {
             return `
-                <button type="button" class="inv-icon-btn is-pub" onclick="ProductsModule.toggleArchive('${p.id}')" title="Faol omborga qaytarish">${restoreSvg}</button>
-                <button type="button" class="inv-icon-btn" onclick="ProductsModule.openEditProductModal('${p.id}')" title="Tahrirlash">${editSvg}</button>
+                <button type="button" class="inv-icon-btn is-pub" onclick="event.stopPropagation(); ProductsModule.toggleArchive('${p.id}')" title="Faol omborga qaytarish">${restoreSvg}</button>
+                <button type="button" class="inv-icon-btn" onclick="event.stopPropagation(); ProductsModule.openEditProductModal('${p.id}')" title="Tahrirlash">${editSvg}</button>
             `;
         }
 
         return `
-            <button type="button" class="inv-icon-btn ${isPub ? 'is-pub' : 'is-hidden'}" onclick="ProductsModule.togglePublish('${p.id}')" title="${isPub ? 'Saytda faol (yashirish uchun bosing)' : 'Yashirin (saytda faollashtirish uchun bosing)'}">
+            <button type="button" class="inv-icon-btn ${isPub ? 'is-pub' : 'is-hidden'}" onclick="event.stopPropagation(); ProductsModule.togglePublish('${p.id}')" title="${isPub ? 'Saytda faol (yashirish uchun bosing)' : 'Yashirin (saytda faollashtirish uchun bosing)'}">
                 ${isPub ? globeSvg : lockSvg}
             </button>
-            <button type="button" class="inv-icon-btn" onclick="ProductsModule.openEditProductModal('${p.id}')" title="Tahrirlash">
+            <button type="button" class="inv-icon-btn" onclick="event.stopPropagation(); ProductsModule.openEditProductModal('${p.id}')" title="Tahrirlash">
                 ${editSvg}
             </button>
+        `;
+    },
+
+    renderMobileListView(products, settings) {
+        const mode = Utils.getCurrencyMode(settings);
+        return `
+            <div class="inv-mob-list">
+                ${products.map(p => {
+                    const isOut = p.stock <= 0;
+                    const isLow = !isOut && p.stock <= p.minStock;
+                    const isPub = p.isPublished !== false;
+                    const prices = Store.getProductPrices(p);
+                    const hasUrl = p.image && (p.image.startsWith('http') || p.image.startsWith('./') || p.image.startsWith('data:') || p.image.startsWith('/'));
+                    const thumbInner = hasUrl
+                        ? `<img src="${p.image}" alt="${Utils.escapeHtml(p.name)}">`
+                        : (p.image && p.image !== 'default-panel' && !p.image.includes('/') && !p.image.includes(':')
+                            ? `<div class="product-thumb ${Utils.escapeHtml(p.image)}" style="width:100%;height:100%;border:none;"></div>`
+                            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:20px;height:20px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`);
+                    const stockTxt = Utils.formatStockDual(p);
+                    const stockCls = isOut ? 'is-out' : (isLow ? 'is-low' : '');
+                    const stockIco = isOut ? '● ' : (isLow ? '⚠ ' : '');
+                    const primaryPrice = mode === 'usd' ? Utils.formatUsd(prices.sellUsd) : Utils.formatMoney(prices.sellUzs);
+                    const secondaryPrice = mode === 'both' ? Utils.formatUsd(prices.sellUsd) : '';
+                    const metaBit = Utils.escapeHtml(p.size || p.dimensions || p.id || '');
+                    return `
+                        <button type="button" class="inv-mob-row" onclick="ProductsModule.openProductDetail('${p.id}')">
+                            <div class="inv-mob-thumb">${thumbInner}</div>
+                            <div class="inv-mob-mid">
+                                <div class="inv-mob-name">${Utils.escapeHtml(p.name)}</div>
+                                <div class="inv-mob-sub">
+                                    <span class="inv-mob-stock-txt ${stockCls}">${stockIco}${stockTxt}</span>
+                                    ${metaBit ? `<span>· ${metaBit}</span>` : ''}
+                                    <span title="${isPub ? 'Saytda faol' : 'Yashirin'}">${isPub ? '🌐' : '🔒'}</span>
+                                </div>
+                            </div>
+                            <div class="inv-mob-right">
+                                <div class="inv-mob-price">${primaryPrice}</div>
+                                ${secondaryPrice ? `<div class="inv-mob-price-usd">${secondaryPrice}</div>` : ''}
+                            </div>
+                        </button>
+                    `;
+                }).join('')}
+            </div>
         `;
     },
 
@@ -508,7 +664,7 @@ const ProductsModule = {
                     const actionsHtml = this._renderActionButtons(p);
 
                     return `
-                        <div class="inv-prod-card ${p.isArchived ? 'is-archived' : ''}">
+                        <div class="inv-prod-card ${p.isArchived ? 'is-archived' : ''}" onclick="ProductsModule.openProductDetail('${p.id}')">
                             <div class="inv-card-top">
                                 ${this.getProductThumbHTML(p, true)}
                                 <div class="inv-card-info">
@@ -534,15 +690,15 @@ const ProductsModule = {
                                     <div class="inv-sell-row">
                                         <span class="inv-sell-uzs">${sellPrimary}</span>
                                         ${sellSecondary ? `<span class="inv-sell-usd">· ${sellSecondary}</span>` : ''}
-                                        <button type="button" class="inv-price-edit-btn" onclick="ProductsModule.openQuickPriceModal('${p.id}')" title="Narxni tez tahrirlash">
+                                        <button type="button" class="inv-price-edit-btn" onclick="event.stopPropagation(); ProductsModule.openQuickPriceModal('${p.id}')" title="Narxni tez tahrirlash">
                                             ${editMiniSvg}
                                         </button>
                                     </div>
                                     <div class="inv-buy-row">${buyLine}</div>
                                 </div>
 
-                                <button type="button" class="inv-stock-pill ${stockClass}" onclick="ProductsModule.openStockAdjustModal('${p.id}')" title="Qoldiqni o'zgartirish (Kirim / Chiqim)">
-                                    ${Utils.formatNumber(p.stock)} ${Utils.escapeHtml(p.unit || 'dona')}
+                                <button type="button" class="inv-stock-pill ${stockClass}" onclick="event.stopPropagation(); ProductsModule.openStockAdjustModal('${p.id}')" title="Qoldiqni o'zgartirish (Kirim / Chiqim)">
+                                    ${Utils.formatStockDual(p)}
                                 </button>
 
                                 <div class="inv-desktop-actions-slot">
@@ -580,7 +736,7 @@ const ProductsModule = {
                             const prices = Store.getProductPrices(p);
                             const catColor = Store.getCategoryColor(p.category);
                             return `
-                                <tr>
+                                <tr onclick="ProductsModule.openProductDetail('${p.id}')">
                                     <td class="col-product">
                                         <div class="product-cell">
                                             ${this.getProductThumbHTML(p)}
@@ -598,7 +754,7 @@ const ProductsModule = {
                                     </td>
                                     <td class="col-status desktop-col">
                                         <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-                                            <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="cursor: pointer;" onclick="ProductsModule.togglePublish('${p.id}')" title="Bosib o'zgartirish">
+                                            <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="cursor: pointer;" onclick="event.stopPropagation(); ProductsModule.togglePublish('${p.id}')" title="Bosib o'zgartirish">
                                                 ${isPub ? '🟢 Saytda faol' : '🔒 Yashirin'}
                                             </span>
                                             ${prices.currency === 'USD' ? '<span class="badge badge-info" style="font-size: 10px;">$ USD narx</span>' : ''}
@@ -613,14 +769,14 @@ const ProductsModule = {
                                         <strong style="color: var(--primary); font-size: 14.5px; white-space: nowrap;">${Utils.formatDual(prices.sellUzs, prices.sellUsd, { html: true, settings })}</strong>
                                     </td>
                                     <td class="col-stock" style="white-space: nowrap;">
-                                        <button type="button" class="inv-stock-pill ${isOut ? 'is-out' : (isLow ? 'is-low' : 'is-ok')}" onclick="ProductsModule.openStockAdjustModal('${p.id}')">
-                                            ${p.stock} ${p.unit}
+                                        <button type="button" class="inv-stock-pill ${isOut ? 'is-out' : (isLow ? 'is-low' : 'is-ok')}" onclick="event.stopPropagation(); ProductsModule.openStockAdjustModal('${p.id}')">
+                                            ${Utils.formatStockDual(p)}
                                         </button>
                                     </td>
                                     <td class="col-actions" style="text-align: right; white-space: nowrap;">
                                         <div class="table-actions" style="justify-content: flex-end;">
                                             ${this._renderActionButtons(p)}
-                                            <button type="button" class="inv-icon-btn is-danger" onclick="ProductsModule.deleteProduct('${p.id}')" title="O'chirish">
+                                            <button type="button" class="inv-icon-btn is-danger" onclick="event.stopPropagation(); ProductsModule.deleteProduct('${p.id}')" title="O'chirish">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                             </button>
                                         </div>
@@ -646,14 +802,14 @@ const ProductsModule = {
                     const hasUrlImg = p.image && (p.image.startsWith('http') || p.image.startsWith('./') || p.image.startsWith('data:'));
 
                     return `
-                        <div class="pos-product-card" style="cursor: default;">
+                        <div class="pos-product-card" style="cursor: pointer;" onclick="ProductsModule.openProductDetail('${p.id}')">
                             <div class="pos-card-texture ${hasUrlImg ? '' : (p.image || 'marble-gold')}" style="${hasUrlImg ? `background-image: url('${p.image}'); background-size: cover; background-position: center;` : ''}">
                                 <div style="display: flex; gap: 4px;">
                                     <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="font-size: 10px; padding: 2px 6px;">
                                         ${isPub ? '🌐 Saytda' : '🔒 Yashirin'}
                                     </span>
                                     <span class="pos-stock-tag ${isOut ? 'badge-danger' : (isLow ? 'badge-warning' : '')}">
-                                        ${p.stock} ${p.unit}
+                                        ${Utils.formatStockDual(p)}
                                     </span>
                                 </div>
                             </div>
@@ -706,6 +862,22 @@ const ProductsModule = {
                 this.searchQuery = e.target.value;
                 this.render();
             }, 200));
+        }
+
+        const searchInputMob = document.getElementById('productSearchInputMob');
+        if (searchInputMob) {
+            searchInputMob.addEventListener('input', Utils.debounce((e) => {
+                this.searchQuery = e.target.value;
+                this.render();
+                const nextMob = document.getElementById('productSearchInputMob');
+                if (nextMob) {
+                    nextMob.focus();
+                    try {
+                        const len = nextMob.value.length;
+                        nextMob.setSelectionRange(len, len);
+                    } catch (err) {}
+                }
+            }, 220));
         }
 
         const sortFilter = document.getElementById('productSortFilter');
@@ -986,6 +1158,11 @@ const ProductsModule = {
 
         document.getElementById('prodFormBuyPrice').value = '';
         document.getElementById('prodFormSellPrice').value = '';
+        if (document.getElementById('prodFormLengthM')) document.getElementById('prodFormLengthM').value = '';
+        if (document.getElementById('prodFormWidthCm')) document.getElementById('prodFormWidthCm').value = '';
+        if (document.getElementById('prodFormThicknessCm')) document.getElementById('prodFormThicknessCm').value = '';
+        if (document.getElementById('prodFormUnit')) document.getElementById('prodFormUnit').value = 'dona';
+        this.updateDimensionPreview();
         this.calculateFormProfit();
 
         document.getElementById('prodFormStock').value = '50';
@@ -1034,7 +1211,11 @@ const ProductsModule = {
         if (document.getElementById('prodFormModel')) document.getElementById('prodFormModel').value = product.model || '';
         document.getElementById('prodFormColor').value = product.color || '';
         document.getElementById('prodFormSize').value = product.size || product.dimensions || '';
-        document.getElementById('prodFormUnit').value = product.unit || 'dona';
+        if (document.getElementById('prodFormLengthM')) document.getElementById('prodFormLengthM').value = product.lengthM ? Utils.formatAreaNumber(product.lengthM) : '';
+        if (document.getElementById('prodFormWidthCm')) document.getElementById('prodFormWidthCm').value = product.widthCm ? Utils.formatAreaNumber(product.widthCm) : '';
+        if (document.getElementById('prodFormThicknessCm')) document.getElementById('prodFormThicknessCm').value = product.thicknessCm ? Utils.formatAreaNumber(product.thicknessCm) : '';
+        document.getElementById('prodFormUnit').value = (product.priceUnit || product.unit) === 'm²' ? 'm²' : 'dona';
+        this.updateDimensionPreview();
 
         const pCur = (product.priceCurrency || 'UZS').toUpperCase() === 'USD' ? 'USD' : 'UZS';
         const curSel = document.getElementById('prodFormPriceCurrency');
@@ -1144,6 +1325,42 @@ const ProductsModule = {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 32px; height: 32px; color: var(--text-light); margin-bottom: 4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
             `;
+        }
+    },
+
+    updateDimensionPreview() {
+        const lRaw = document.getElementById('prodFormLengthM')?.value || '';
+        const wRaw = document.getElementById('prodFormWidthCm')?.value || '';
+        const tRaw = document.getElementById('prodFormThicknessCm')?.value || '';
+        const cat = document.getElementById('prodFormCategory')?.value || '';
+
+        const lengthM = Utils.parseDecimal(lRaw);
+        const widthCm = Utils.parseDecimal(wRaw);
+        const thicknessCm = Utils.parseDecimal(tRaw);
+        const pieceM2 = Utils.calcPieceM2(lengthM, widthCm);
+
+        const sizeHidden = document.getElementById('prodFormSize');
+        if (sizeHidden && lengthM > 0 && widthCm > 0) {
+            sizeHidden.value = Utils.formatDimensionsLabel(lengthM, widthCm, thicknessCm);
+        }
+
+        const previewEl = document.getElementById('prodFormAreaPreview');
+        if (previewEl) {
+            previewEl.textContent = pieceM2 > 0
+                ? `1 dona = ${Utils.formatAreaNumber(pieceM2)} m²`
+                : '';
+        }
+
+        const warnEl = document.getElementById('prodFormWidthWarning');
+        if (warnEl) {
+            const catWidth = Utils.extractCategoryWidthCm(cat);
+            if (catWidth && widthCm > 0 && Math.abs(widthCm - catWidth) > 0.01) {
+                warnEl.style.display = 'block';
+                warnEl.textContent = `⚠️ Ogohlantirish: "${cat}" kategoriyasi kengligi (${catWidth} sm) kiritilgan kenglikka (${Utils.formatAreaNumber(widthCm)} sm) mos kelmaydi.`;
+            } else {
+                warnEl.style.display = 'none';
+                warnEl.textContent = '';
+            }
         }
     },
 
@@ -1259,8 +1476,14 @@ const ProductsModule = {
             const badge = badgeEl ? badgeEl.value.trim() : (this._editingProduct ? (this._editingProduct.badge || '') : '');
 
             const color = (document.getElementById('prodFormColor')?.value || '').trim();
-            const size = (document.getElementById('prodFormSize')?.value || '').trim();
-            const unit = document.getElementById('prodFormUnit')?.value || 'dona';
+            const lengthM = Utils.parseDecimal(document.getElementById('prodFormLengthM')?.value);
+            const widthCm = Utils.parseDecimal(document.getElementById('prodFormWidthCm')?.value);
+            const thicknessCm = Utils.parseDecimal(document.getElementById('prodFormThicknessCm')?.value);
+            const pieceM2 = Utils.calcPieceM2(lengthM, widthCm);
+            const size = (lengthM > 0 && widthCm > 0)
+                ? Utils.formatDimensionsLabel(lengthM, widthCm, thicknessCm)
+                : ((document.getElementById('prodFormSize')?.value || '').trim());
+            const unit = (document.getElementById('prodFormUnit')?.value || 'dona') === 'm²' ? 'm²' : 'dona';
 
             const buyPriceInput = document.getElementById('prodFormBuyPrice')?.value;
             const sellPriceInput = document.getElementById('prodFormSellPrice')?.value;
@@ -1327,6 +1550,10 @@ const ProductsModule = {
                 category,
                 model,
                 color,
+                lengthM: lengthM > 0 ? lengthM : null,
+                widthCm: widthCm > 0 ? widthCm : null,
+                thicknessCm: thicknessCm > 0 ? thicknessCm : null,
+                pieceM2,
                 size,
                 dimensions: size,
                 unit,
@@ -1439,8 +1666,628 @@ const ProductsModule = {
             Utils.showToast(`Ombor qoldig'i yangilandi: ${updated.stock} ${updated.unit}`, "success");
             Utils.closeModal('stockAdjustModal');
             this.render();
+            if (this.detailProductId === id) this.renderProductDetail();
             App.updateSidebarCounters();
         }
+    },
+
+    // ==========================================
+    // MOBIL FILTR BOTTOM-SHEET
+    // ==========================================
+    openMobileFilterSheet() {
+        let overlay = document.getElementById('invFilterSheetOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'invFilterSheetOverlay';
+            overlay.className = 'inv-sheet-overlay';
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) this.closeMobileFilterSheet();
+            });
+            document.body.appendChild(overlay);
+        }
+        this._renderMobileFilterSheet();
+        overlay.classList.add('active');
+    },
+
+    closeMobileFilterSheet() {
+        const overlay = document.getElementById('invFilterSheetOverlay');
+        if (overlay) overlay.classList.remove('active');
+    },
+
+    _renderMobileFilterSheet() {
+        const overlay = document.getElementById('invFilterSheetOverlay');
+        if (!overlay) return;
+        overlay.innerHTML = `
+            <div class="inv-sheet">
+                <div class="inv-sheet-head">
+                    <div class="inv-sheet-title">Filtrlar va saralash</div>
+                    <button type="button" class="notif-close-btn" onclick="ProductsModule.closeMobileFilterSheet()">&times;</button>
+                </div>
+
+                <div>
+                    <div class="inv-sheet-section-lbl">Ro'yxat turi</div>
+                    <div class="inv-sheet-pills">
+                        <button type="button" class="inv-pill ${this.archiveTab === 'active' ? 'active' : ''}" onclick="ProductsModule.archiveTab='active'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Faollar</button>
+                        <button type="button" class="inv-pill ${this.archiveTab === 'archived' ? 'active' : ''}" onclick="ProductsModule.archiveTab='archived'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Arxiv</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="inv-sheet-section-lbl">Saralash</div>
+                    <div class="inv-sheet-pills">
+                        <button type="button" class="inv-pill ${this.currentSort === 'name_asc' ? 'active' : ''}" onclick="ProductsModule.currentSort='name_asc'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Nomi bo'yicha</button>
+                        <button type="button" class="inv-pill ${this.currentSort === 'stock_asc' ? 'active' : ''}" onclick="ProductsModule.currentSort='stock_asc'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Qoldiq bo'yicha</button>
+                        <button type="button" class="inv-pill ${this.currentSort === 'price_desc' ? 'active' : ''}" onclick="ProductsModule.currentSort='price_desc'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Narx bo'yicha</button>
+                        <button type="button" class="inv-pill ${this.currentSort === 'newest' ? 'active' : ''}" onclick="ProductsModule.currentSort='newest'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Yangi qo'shilgan</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="inv-sheet-section-lbl">Veb-sayt holati va valyuta</div>
+                    <div class="inv-sheet-pills">
+                        <button type="button" class="inv-pill ${this.currentWebsiteFilter === 'all' ? 'active' : ''}" onclick="ProductsModule.currentWebsiteFilter='all'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">Hammasi</button>
+                        <button type="button" class="inv-pill is-success ${this.currentWebsiteFilter === 'published' ? 'active' : ''}" onclick="ProductsModule.currentWebsiteFilter='published'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">🌐 Saytda faol</button>
+                        <button type="button" class="inv-pill ${this.currentWebsiteFilter === 'hidden' ? 'active' : ''}" onclick="ProductsModule.currentWebsiteFilter='hidden'; ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">🔒 Yashirin</button>
+                        <button type="button" class="inv-pill ${this.currentCurrencyFilter === 'usd' ? 'active' : ''}" onclick="ProductsModule.currentCurrencyFilter=(ProductsModule.currentCurrencyFilter==='usd'?'all':'usd'); ProductsModule._renderMobileFilterSheet(); ProductsModule.render();">$ USD narx</button>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:4px;">
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="ProductsModule.resetMobileFilters()">Tozalash</button>
+                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="ProductsModule.closeMobileFilterSheet()">Tayyor</button>
+                </div>
+            </div>
+        `;
+    },
+
+    resetMobileFilters() {
+        this.archiveTab = 'active';
+        this.currentCategory = 'all';
+        this.currentStockFilter = 'all';
+        this.currentWebsiteFilter = 'all';
+        this.currentCurrencyFilter = 'all';
+        this.currentSort = 'name_asc';
+        this._renderMobileFilterSheet();
+        this.render();
+    },
+
+    // ==========================================
+    // MAHSULOT KARTOCHKASI (PRODUCT DETAIL VIEW)
+    // ==========================================
+    openProductDetail(productId) {
+        const product = Store.getProductById(productId);
+        if (!product) return;
+        this.detailProductId = productId;
+        this.detailMonth = this.detailMonth || Utils.getTodayDate().slice(0, 7);
+        this.detailTab = 'chart';
+        this.detailMetric = 'qty';
+        this.detailShowStockHistory = false;
+
+        let overlay = document.getElementById('productDetailOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'productDetailOverlay';
+            overlay.className = 'pd-overlay';
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) this.closeProductDetail();
+            });
+            overlay.innerHTML = `<div class="pd-drawer" id="productDetailDrawer"></div>`;
+            document.body.appendChild(overlay);
+        }
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        this.renderProductDetail();
+    },
+
+    closeProductDetail() {
+        this.detailProductId = null;
+        this.detailShowStockHistory = false;
+        const overlay = document.getElementById('productDetailOverlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    },
+
+    stepDetailMonth(delta) {
+        const base = this.detailMonth || Utils.getTodayDate().slice(0, 7);
+        const [y, m] = base.split('-').map(Number);
+        const d = new Date(y, (m - 1) + delta, 1);
+        this.detailMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        this.renderProductDetail();
+    },
+
+    setDetailTab(tab) {
+        this.detailTab = tab;
+        this.renderProductDetail();
+    },
+
+    setDetailMetric(metric) {
+        this.detailMetric = metric;
+        this.renderProductDetail();
+    },
+
+    toggleDetailStockHistory(show) {
+        this.detailShowStockHistory = Boolean(show);
+        this.renderProductDetail();
+    },
+
+    openWholesalePriceModal(productId) {
+        const p = Store.getProductById(productId);
+        if (!p) return;
+        const rate = Utils.getUsdRate();
+        const currentVal = Number(p.wholesalePrice) || 0;
+        let overlay = document.getElementById('bzDynModalOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'bzDynModalOverlay';
+            overlay.className = 'bz-dyn-modal-overlay';
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+            document.body.appendChild(overlay);
+        }
+        overlay.innerHTML = `
+            <div class="bz-dyn-modal">
+                <div class="bz-dyn-modal-head">
+                    <div class="bz-dyn-modal-title">Ulgurji narx</div>
+                    <button type="button" class="notif-close-btn" onclick="document.getElementById('bzDynModalOverlay').classList.remove('active')">&times;</button>
+                </div>
+                <form onsubmit="ProductsModule.saveWholesalePrice(event, '${p.id}')">
+                    <div class="bz-dyn-modal-body">
+                        <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${Utils.escapeHtml(p.name)}</div>
+                        <div class="form-group">
+                            <label class="form-label">Ulgurji narx (so'm)</label>
+                            <input type="number" min="0" step="any" class="form-control" id="pdWholesaleInput" value="${currentVal || ''}" placeholder="Masalan: 95000">
+                            <div class="input-hint">Joriy kurs: 1 $ = ${Utils.formatMoney(rate)}. Bo'sh qoldirsangiz "—" bo'lib turadi.</div>
+                        </div>
+                    </div>
+                    <div class="bz-dyn-modal-foot">
+                        <button type="button" class="btn btn-outline" onclick="document.getElementById('bzDynModalOverlay').classList.remove('active')">Bekor qilish</button>
+                        <button type="submit" class="btn btn-primary">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        overlay.classList.add('active');
+    },
+
+    saveWholesalePrice(event, productId) {
+        if (event) event.preventDefault();
+        const raw = Number(document.getElementById('pdWholesaleInput')?.value) || 0;
+        const rate = Utils.getUsdRate();
+        Store.updateProduct(productId, {
+            wholesalePrice: raw > 0 ? Math.round(raw) : null,
+            wholesalePriceUsd: raw > 0 ? Utils.toUsd(raw, rate) : null
+        });
+        document.getElementById('bzDynModalOverlay')?.classList.remove('active');
+        Utils.showToast("Ulgurji narx saqlandi", "success");
+        this.renderProductDetail();
+    },
+
+    _buildProductStockMovements(product) {
+        const movements = [];
+        const manual = Array.isArray(product.stockHistory) ? product.stockHistory : [];
+        manual.forEach(m => {
+            movements.push({
+                date: m.date,
+                type: m.type === 'in' ? 'in' : 'out',
+                label: m.type === 'in' ? 'Kirim' : 'Chiqim / Tuzatish',
+                reason: m.reason || '',
+                delta: Number(m.delta) || 0,
+                stockAfter: m.stockAfter
+            });
+        });
+
+        const sales = Store.getSales() || [];
+        sales.forEach(s => {
+            (s.items || []).forEach(it => {
+                if (it.productId === product.id) {
+                    const qty = Number(it.quantity) || 0;
+                    movements.push({
+                        date: s.date,
+                        type: 'sale',
+                        label: `Sotuv · ${s.receiptNumber || s.id}`,
+                        reason: s.customerName || 'Oddiy mijoz',
+                        delta: -qty,
+                        stockAfter: null
+                    });
+                }
+            });
+        });
+
+        const returns = (typeof Store.getReturns === 'function' ? Store.getReturns() : []) || [];
+        returns.forEach(r => {
+            (r.items || []).forEach(it => {
+                if (it.productId === product.id) {
+                    const qty = Number(it.quantity) || 0;
+                    movements.push({
+                        date: r.date,
+                        type: 'return',
+                        label: `Qaytarish · ${r.receiptNumber || r.id}`,
+                        reason: r.reason || r.customerName || '',
+                        delta: qty,
+                        stockAfter: null
+                    });
+                }
+            });
+        });
+
+        return movements.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+    },
+
+    _computeProductMonthAnalytics(product, ym) {
+        const rate = Utils.getUsdRate();
+        const [yearStr, monthStr] = ym.split('-');
+        const daysInMonth = new Date(Number(yearStr), Number(monthStr), 0).getDate();
+        const dayQty = new Array(daysInMonth).fill(0);
+        const dayAmt = new Array(daysInMonth).fill(0);
+
+        let soldQty = 0;
+        let revenueUzs = 0;
+        let profitUzs = 0;
+        let returnedQty = 0;
+        let returnedUzs = 0;
+        const saleEntries = [];
+        const returnEntries = [];
+
+        const prices = Store.getProductPrices(product, rate);
+        (Store.getSales() || []).forEach(s => {
+            const dk = Utils.formatLocalDateKey(s.date);
+            if (!dk || !dk.startsWith(ym)) return;
+            const dayIdx = Math.max(0, Math.min(daysInMonth - 1, parseInt(dk.slice(8, 10), 10) - 1));
+            (s.items || []).forEach(it => {
+                if (it.productId !== product.id) return;
+                const qty = Number(it.quantity) || 0;
+                const lineTot = Number(it.total) || Utils.calcLineAmount(product, qty, Number(it.sellPrice) || prices.sellUzs);
+                const buyUnit = Number(it.buyPrice) || prices.buyUzs;
+                const lineCost = Utils.calcLineAmount(product, qty, buyUnit);
+                const lineProfit = lineTot - lineCost;
+
+                soldQty += qty;
+                revenueUzs += lineTot;
+                profitUzs += lineProfit;
+                dayQty[dayIdx] += qty;
+                dayAmt[dayIdx] += lineTot;
+                saleEntries.push({
+                    date: s.date,
+                    receipt: s.receiptNumber || s.id,
+                    customer: s.customerName || 'Oddiy mijoz',
+                    qty,
+                    totalUzs: lineTot,
+                    profitUzs: lineProfit
+                });
+            });
+        });
+
+        ((typeof Store.getReturns === 'function' ? Store.getReturns() : []) || []).forEach(r => {
+            const dk = Utils.formatLocalDateKey(r.date);
+            if (!dk || !dk.startsWith(ym)) return;
+            (r.items || []).forEach(it => {
+                if (it.productId !== product.id) return;
+                const qty = Number(it.quantity) || 0;
+                const amt = Number(it.total) || Utils.calcLineAmount(product, qty, prices.sellUzs);
+                returnedQty += qty;
+                returnedUzs += amt;
+                returnEntries.push({
+                    date: r.date,
+                    receipt: r.receiptNumber || r.id,
+                    customer: r.customerName || 'Mijoz',
+                    reason: r.reason || '',
+                    qty,
+                    totalUzs: amt
+                });
+            });
+        });
+
+        return {
+            daysInMonth,
+            dayQty,
+            dayAmt,
+            soldQty,
+            revenueUzs: Math.round(revenueUzs),
+            revenueUsd: Utils.toUsd(revenueUzs, rate),
+            profitUzs: Math.round(profitUzs),
+            profitUsd: Utils.toUsd(profitUzs, rate),
+            returnedQty,
+            returnedUzs: Math.round(returnedUzs),
+            saleEntries: saleEntries.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)),
+            returnEntries: returnEntries.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+        };
+    },
+
+    renderProductDetail() {
+        const drawer = document.getElementById('productDetailDrawer');
+        if (!drawer || !this.detailProductId) return;
+        const p = Store.getProductById(this.detailProductId);
+        if (!p) {
+            this.closeProductDetail();
+            return;
+        }
+
+        const settings = Store.getSettings();
+        const rate = Utils.getUsdRate(settings);
+        const prices = Store.getProductPrices(p, rate);
+        const isPub = p.isPublished !== false;
+        const marginUzs = prices.sellUzs - prices.buyUzs;
+        const marginPct = prices.buyUzs > 0 ? Math.round((marginUzs / prices.buyUzs) * 100) : 0;
+        const wholesaleUzs = Number(p.wholesalePrice) || 0;
+        const movements = this._buildProductStockMovements(p);
+
+        if (this.detailShowStockHistory) {
+            drawer.innerHTML = `
+                <div class="pd-topbar">
+                    <div class="pd-topbar-left">
+                        <button type="button" class="pd-back-btn" onclick="ProductsModule.toggleDetailStockHistory(false)">←</button>
+                        <div class="pd-topbar-title">Qoldiq tarixi</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="ProductsModule.openStockAdjustModal('${p.id}')">± Tuzatish</button>
+                </div>
+                <div class="pd-body">
+                    <div class="pd-card">
+                        <div style="font-size:14px;font-weight:800;margin-bottom:4px;">${Utils.escapeHtml(p.name)}</div>
+                        <div style="font-size:13px;color:var(--text-muted);">Joriy qoldiq: <strong style="color:var(--text-main);">${Utils.formatStockDual(p)}</strong></div>
+                    </div>
+                    <div class="pd-card">
+                        <div class="pd-sec-title">Harakatlar (${movements.length})</div>
+                        ${movements.length === 0 ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">Harakatlar tarixi hozircha bo'sh</div>` : movements.map(m => {
+                            const isPos = m.delta >= 0;
+                            const color = m.type === 'sale' ? 'var(--primary)' : (isPos ? '#10b981' : '#ef4444');
+                            return `
+                                <div class="pd-hist-item">
+                                    <div>
+                                        <div class="pd-hist-title">${Utils.escapeHtml(m.label)}</div>
+                                        <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(m.date))}${m.reason ? ` · ${Utils.escapeHtml(m.reason)}` : ''}</div>
+                                    </div>
+                                    <div style="text-align:right;flex-shrink:0;">
+                                        <div style="font-size:14px;font-weight:800;color:${color};">${isPos ? '+' : ''}${m.delta} dona</div>
+                                        ${m.stockAfter !== null && m.stockAfter !== undefined ? `<div class="pd-hist-sub">qoldi: ${m.stockAfter}</div>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const ym = this.detailMonth || Utils.getTodayDate().slice(0, 7);
+        const [yNum, mNum] = ym.split('-').map(Number);
+        const monthLabel = `${Utils.getMonthNamesUz()[Math.max(0, mNum - 1)] || mNum} ${yNum}`;
+        const analytics = this._computeProductMonthAnalytics(p, ym);
+        const series = this.detailMetric === 'amount' ? analytics.dayAmt : analytics.dayQty;
+        const maxVal = Math.max(1, ...series);
+
+        const inMovements = movements.filter(m => m.type === 'in');
+        const lastInDate = inMovements.length > 0 ? Utils.formatDate(inMovements[0].date) : (p.updatedAt ? Utils.formatDate(p.updatedAt) : '—');
+        const hasUrl = p.image && (p.image.startsWith('http') || p.image.startsWith('./') || p.image.startsWith('data:') || p.image.startsWith('/'));
+        const heroImg = hasUrl
+            ? `<img src="${p.image}" alt="${Utils.escapeHtml(p.name)}">`
+            : (p.image && p.image !== 'default-panel' && !p.image.includes('/') && !p.image.includes(':')
+                ? `<div class="product-thumb ${Utils.escapeHtml(p.image)}" style="width:100%;height:100%;border:none;"></div>`
+                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:28px;height:28px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`);
+
+        let tabBodyHtml = '';
+        if (this.detailTab === 'chart') {
+            tabBodyHtml = `
+                <div class="pd-metric-switch">
+                    <button type="button" class="${this.detailMetric === 'qty' ? 'active' : ''}" onclick="ProductsModule.setDetailMetric('qty')">Miqdor</button>
+                    <button type="button" class="${this.detailMetric === 'amount' ? 'active' : ''}" onclick="ProductsModule.setDetailMetric('amount')">Summa</button>
+                </div>
+                <div class="pd-bar-chart">
+                    ${series.map((v, i) => {
+                        const pct = v > 0 ? Math.max(8, Math.round((v / maxVal) * 100)) : 3;
+                        const dayNum = i + 1;
+                        const showLbl = dayNum === 1 || dayNum % 5 === 0 || dayNum === series.length;
+                        return `
+                            <div class="pd-bar-col" title="${dayNum}-${Utils.getMonthNamesUz()[mNum - 1]}: ${this.detailMetric === 'amount' ? Utils.formatMoney(v) : v + ' dona'}">
+                                <div class="pd-bar-fill ${v <= 0 ? 'is-zero' : ''}" style="height:${pct}%;"></div>
+                                ${showLbl ? `<span class="pd-bar-lbl">${dayNum}</span>` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        } else if (this.detailTab === 'history') {
+            tabBodyHtml = analytics.saleEntries.length === 0
+                ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda sotuvlar yo'q</div>`
+                : analytics.saleEntries.map(e => `
+                    <div class="pd-hist-item">
+                        <div>
+                            <div class="pd-hist-title">${Utils.escapeHtml(e.receipt)} · ${Utils.escapeHtml(e.customer)}</div>
+                            <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(e.date))} · ${e.qty} dona</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:13.5px;font-weight:800;color:var(--text-main);">${Utils.formatMoney(e.totalUzs)}</div>
+                            <div class="pd-hist-sub" style="color:#10b981;">+${Utils.formatMoney(e.profitUzs)}</div>
+                        </div>
+                    </div>
+                `).join('');
+        } else if (this.detailTab === 'audit') {
+            const monthMoves = movements.filter(m => (Utils.formatLocalDateKey(m.date) || '').startsWith(ym));
+            tabBodyHtml = monthMoves.length === 0
+                ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda audit yozuvlari yo'q</div>`
+                : monthMoves.map(m => `
+                    <div class="pd-hist-item">
+                        <div>
+                            <div class="pd-hist-title">${Utils.escapeHtml(m.label)}</div>
+                            <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(m.date))}${m.reason ? ` · ${Utils.escapeHtml(m.reason)}` : ''}</div>
+                        </div>
+                        <div style="font-size:13.5px;font-weight:800;color:${m.delta >= 0 ? '#10b981' : '#ef4444'};">${m.delta >= 0 ? '+' : ''}${m.delta}</div>
+                    </div>
+                `).join('');
+        } else {
+            tabBodyHtml = analytics.returnEntries.length === 0
+                ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda qaytarishlar yo'q</div>`
+                : analytics.returnEntries.map(r => `
+                    <div class="pd-hist-item">
+                        <div>
+                            <div class="pd-hist-title">${Utils.escapeHtml(r.receipt)} · ${Utils.escapeHtml(r.customer)}</div>
+                            <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(r.date))}${r.reason ? ` · ${Utils.escapeHtml(r.reason)}` : ''}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:13.5px;font-weight:800;color:#ef4444;">-${r.qty} dona</div>
+                            <div class="pd-hist-sub">${Utils.formatMoney(r.totalUzs)}</div>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        drawer.innerHTML = `
+            <div class="pd-topbar">
+                <div class="pd-topbar-left">
+                    <button type="button" class="pd-back-btn" onclick="ProductsModule.closeProductDetail()">←</button>
+                    <div class="pd-topbar-title">Mahsulot kartochkasi</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="ProductsModule.openEditProductModal('${p.id}')">O'zgartirish</button>
+            </div>
+
+            <div class="pd-body">
+                <!-- Asosiy ma'lumotlar -->
+                <div class="pd-card">
+                    <div class="pd-hero">
+                        <div class="pd-hero-img">${heroImg}</div>
+                        <div class="pd-hero-info">
+                            <div class="pd-hero-name">${Utils.escapeHtml(p.name)}</div>
+                            <div class="pd-hero-meta">
+                                <span>${Utils.escapeHtml(p.category || '-')}</span>
+                                <span>· ID: ${Utils.escapeHtml(p.id)}</span>
+                                ${(p.color || p.size) ? `<span>· ${Utils.escapeHtml([p.color, p.size].filter(Boolean).join(' · '))}</span>` : ''}
+                            </div>
+                            <div style="margin-top:6px;">
+                                <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="cursor:pointer;" onclick="ProductsModule.togglePublish('${p.id}')">
+                                    ${isPub ? '🌐 Saytda faol' : '🔒 Yashirin'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pd-metrics-2">
+                        <div class="pd-metric-box">
+                            <div class="pd-metric-lbl">
+                                <span>Sotuv narxi</span>
+                                <button type="button" class="inv-price-edit-btn" onclick="ProductsModule.openQuickPriceModal('${p.id}')" title="Narxni tahrirlash">✎</button>
+                            </div>
+                            <div class="pd-metric-val is-primary">${Utils.formatMoney(prices.sellUzs)}</div>
+                            <div class="pd-metric-sub">${Utils.formatUsd(prices.sellUsd)}</div>
+                        </div>
+                        <div class="pd-metric-box" style="cursor:pointer;" onclick="ProductsModule.openStockAdjustModal('${p.id}')">
+                            <div class="pd-metric-lbl">
+                                <span>Qoldiq</span>
+                                <span style="font-size:11px;color:var(--primary);">±</span>
+                            </div>
+                            <div class="pd-metric-val" style="color:${p.stock <= 0 ? '#ef4444' : (p.stock <= p.minStock ? '#f59e0b' : 'var(--text-main)')};">${Utils.formatNumber(p.stock)} dona</div>
+                            <div class="pd-metric-sub">${Utils.getProductPieceM2(p) > 0 ? `${Utils.formatAreaNumber(Utils.calcTotalM2(p.stock, Utils.getProductPieceM2(p)))} m²` : `Min: ${p.minStock}`}</div>
+                        </div>
+                    </div>
+
+                    <div class="pd-strip-3">
+                        <div class="pd-strip-item">
+                            <div class="pd-strip-lbl">Xarid</div>
+                            <div class="pd-strip-val">${Utils.formatMoney(prices.buyUzs)}</div>
+                            <div class="pd-strip-sub">${Utils.formatUsd(prices.buyUsd)}</div>
+                        </div>
+                        <div class="pd-strip-item">
+                            <div class="pd-strip-lbl">Marja</div>
+                            <div class="pd-strip-val is-green">${marginUzs >= 0 ? '+' : ''}${Utils.formatMoney(marginUzs)}</div>
+                            <div class="pd-strip-sub" style="color:#10b981;">${marginPct >= 0 ? '+' : ''}${marginPct}%</div>
+                        </div>
+                        <button type="button" class="pd-strip-item is-clickable" onclick="ProductsModule.openWholesalePriceModal('${p.id}')">
+                            <div class="pd-strip-lbl">Ulgurji ✎</div>
+                            <div class="pd-strip-val">${wholesaleUzs > 0 ? Utils.formatMoney(wholesaleUzs) : '—'}</div>
+                            <div class="pd-strip-sub">${wholesaleUzs > 0 ? Utils.formatUsd(Utils.toUsd(wholesaleUzs, rate)) : 'Belgilash'}</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Qoldiq tarixi -->
+                <button type="button" class="pd-nav-row" onclick="ProductsModule.toggleDetailStockHistory(true)">
+                    <span>Qoldiq tarixi (${movements.length})</span>
+                    <span class="set-chevron">›</span>
+                </button>
+
+                <!-- Ta'minotchi -->
+                <div class="pd-card">
+                    <div class="pd-sec-title">TA'MINOTCHI</div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Yetkazib beruvchi</span>
+                        <span class="pd-kv-v">${Utils.escapeHtml(p.supplierName || '—')}</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Oxirgi kirim sanasi</span>
+                        <span class="pd-kv-v">${Utils.escapeHtml(lastInDate)}</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Jami kirimlar soni</span>
+                        <span class="pd-kv-v">${inMovements.length} ta</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Oxirgi xarid narxi</span>
+                        <span class="pd-kv-v">${Utils.formatMoney(prices.buyUzs)} (${Utils.formatUsd(prices.buyUsd)})</span>
+                    </div>
+                </div>
+
+                <!-- Qo'shimcha -->
+                <div class="pd-card">
+                    <div class="pd-sec-title">QO'SHIMCHA</div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Shtrix-kod</span>
+                        <span class="pd-kv-v">${Utils.escapeHtml(p.barcode || '—')}</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">ID / Artikul</span>
+                        <span class="pd-kv-v">${Utils.escapeHtml(p.id)}${p.model ? ` · ${Utils.escapeHtml(p.model)}` : ''}</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">O'lchov birligi</span>
+                        <span class="pd-kv-v">${Utils.escapeHtml(p.priceUnit || p.unit || 'dona')}</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Rang va o'lcham</span>
+                        <span class="pd-kv-v">${Utils.escapeHtml([p.color, p.size || p.dimensions].filter(Boolean).join(' · ') || '—')}</span>
+                    </div>
+                    <div class="pd-kv-row">
+                        <span class="pd-kv-k">Saytdagi holati</span>
+                        <span class="pd-kv-v">${isPub ? 'Saytda faol' : 'Yashirin'}</span>
+                    </div>
+                </div>
+
+                <!-- Analitika -->
+                <div class="pd-card">
+                    <div class="pd-sec-title">ANALITIKA</div>
+                    <div class="pd-month-bar">
+                        <button type="button" class="pd-month-btn" onclick="ProductsModule.stepDetailMonth(-1)">‹</button>
+                        <div class="pd-month-label">${monthLabel}</div>
+                        <button type="button" class="pd-month-btn" onclick="ProductsModule.stepDetailMonth(1)">›</button>
+                    </div>
+                    <div class="pd-seg-tabs">
+                        <button type="button" class="pd-seg-tab ${this.detailTab === 'chart' ? 'active' : ''}" onclick="ProductsModule.setDetailTab('chart')">Grafik</button>
+                        <button type="button" class="pd-seg-tab ${this.detailTab === 'history' ? 'active' : ''}" onclick="ProductsModule.setDetailTab('history')">Tarix</button>
+                        <button type="button" class="pd-seg-tab ${this.detailTab === 'audit' ? 'active' : ''}" onclick="ProductsModule.setDetailTab('audit')">Audit</button>
+                        <button type="button" class="pd-seg-tab ${this.detailTab === 'returns' ? 'active' : ''}" onclick="ProductsModule.setDetailTab('returns')">Qaytarishlar</button>
+                    </div>
+                    <div class="pd-kpi-4">
+                        <div class="pd-kpi-tile">
+                            <div class="pd-kpi-tile-lbl">Sotildi</div>
+                            <div class="pd-kpi-tile-val">${Utils.formatNumber(analytics.soldQty)} dona</div>
+                        </div>
+                        <div class="pd-kpi-tile">
+                            <div class="pd-kpi-tile-lbl">Tushum</div>
+                            <div class="pd-kpi-tile-val is-green">${Utils.formatMoney(analytics.revenueUzs)}</div>
+                            <div class="pd-strip-sub">${Utils.formatUsd(analytics.revenueUsd)}</div>
+                        </div>
+                        <div class="pd-kpi-tile">
+                            <div class="pd-kpi-tile-lbl">Foyda</div>
+                            <div class="pd-kpi-tile-val is-amber">${Utils.formatMoney(analytics.profitUzs)}</div>
+                            <div class="pd-strip-sub">${Utils.formatUsd(analytics.profitUsd)}</div>
+                        </div>
+                        <div class="pd-kpi-tile">
+                            <div class="pd-kpi-tile-lbl">Qaytarishlar</div>
+                            <div class="pd-kpi-tile-val is-danger">${Utils.formatNumber(analytics.returnedQty)}</div>
+                            <div class="pd-strip-sub">${Utils.formatMoney(analytics.returnedUzs)}</div>
+                        </div>
+                    </div>
+                    ${tabBodyHtml}
+                </div>
+            </div>
+        `;
     }
 };
 

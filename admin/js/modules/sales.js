@@ -541,8 +541,9 @@ const SalesModule = {
         return `
             <div class="receipt-container" id="printableReceipt">
                 <div class="receipt-header">
-                    ${settings.logo ? `<img src="${settings.logo}" alt="${settings.companyName}" class="receipt-logo-img">` : ''}
-                    <div class="receipt-logo">${settings.companyName || 'BAZZAR'}</div>
+                    <img src="${settings.logo || './icons/logo-shaffof.png?v=2.3.0'}" alt="BAZZAR" class="receipt-logo-img">
+                    <div class="receipt-logo">BAZZAR</div>
+                    ${(settings.companyName && !/^bazzar$|^unversal\s+xarid|^universal\s+xarid/i.test(settings.companyName.trim())) ? `<div class="receipt-sub" style="font-weight:700;">${Utils.escapeHtml(settings.companyName)}</div>` : ''}
                     ${settings.companyTagline ? `<div class="receipt-sub">${settings.companyTagline}</div>` : ''}
                     <div class="receipt-sub" style="margin-top: 3px;">
                         <strong>Tel:</strong> ${settings.phone || ''} ${settings.phoneSecondary ? ` | ${settings.phoneSecondary}` : ''}

@@ -44,6 +44,7 @@ const App = {
 
         // Telegram kanaldan dollar kursini avtomatik yangilash (ochilganda, har 5 daqiqada va oynaga qaytganda)
         this.initUsdAutoSync();
+        if (typeof window.__hideBazzarSplash === 'function') { setTimeout(window.__hideBazzarSplash, 180); }
     },
 
     initUsdAutoSync() {

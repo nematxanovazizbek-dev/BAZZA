@@ -480,7 +480,7 @@
                 <div class="bazzar-auth-shell">
                     <div class="bazzar-auth-topbar">
                         <div class="bazzar-brand-row">
-                            <div class="bazzar-brand-mark">B</div>
+                            <img src="./icons/logo-shaffof.png?v=2.3.0" alt="BAZZAR" class="bazzar-brand-logo">
                             <div class="bazzar-brand-text">
                                 <span class="bazzar-brand-name">${this.t('app.brand')}</span>
                                 <span class="bazzar-brand-sub">${this.t('app.subtitle')}</span>
