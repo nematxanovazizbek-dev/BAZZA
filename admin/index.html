@@ -39,14 +39,14 @@
     <script src="js/chart.umd.min.js"></script>
 
     <!-- CSS Uslublar -->
-    <link rel="stylesheet" href="css/main.css?v=2.3.0">
-    <link rel="stylesheet" href="css/components.css?v=2.3.0">
-    <link rel="stylesheet" href="css/pos.css?v=2.3.0">
-    <link rel="stylesheet" href="css/print.css?v=2.3.0">
-    <link rel="stylesheet" href="css/auth.css?v=2.3.0">
-    <link rel="stylesheet" href="css/notifications.css?v=2.3.0">
-    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.0">
-    <link rel="manifest" href="./manifest.json?v=2.3.0">
+    <link rel="stylesheet" href="css/main.css?v=2.3.1">
+    <link rel="stylesheet" href="css/components.css?v=2.3.1">
+    <link rel="stylesheet" href="css/pos.css?v=2.3.1">
+    <link rel="stylesheet" href="css/print.css?v=2.3.1">
+    <link rel="stylesheet" href="css/auth.css?v=2.3.1">
+    <link rel="stylesheet" href="css/notifications.css?v=2.3.1">
+    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.1">
+    <link rel="manifest" href="./manifest.json?v=2.3.1">
     <meta name="theme-color" id="themeColorMeta" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,34 +61,13 @@
             } catch(e) {}
         })();
     </script>
-    <link rel="icon" href="./favicon.ico?v=2.3.0" sizes="any">
-    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.0">
-    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.0">
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.0">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.0">
+    <link rel="icon" href="./favicon.ico?v=2.3.1" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.1">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.1">
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.1">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.1">
 </head>
 <body>
-    <!-- BAZZAR Splash Ekran -->
-    <div id="bazzarSplashScreen" class="bazzar-splash-screen" aria-hidden="true">
-        <div class="bazzar-splash-inner">
-            <img src="./icons/logo-shaffof.png?v=2.3.0" alt="BAZZAR" class="bazzar-splash-logo">
-            <div class="bazzar-splash-title">BAZZAR</div>
-            <div class="bazzar-splash-sub">Savdo, ombor va moliya boshqaruvi</div>
-        </div>
-    </div>
-    <script>
-        (function() {
-            function hideSplash() {
-                var sp = document.getElementById('bazzarSplashScreen');
-                if (!sp || sp.classList.contains('is-hidden')) return;
-                sp.classList.add('is-hidden');
-                setTimeout(function() { if (sp && sp.parentNode) sp.style.display = 'none'; }, 320);
-            }
-            window.__hideBazzarSplash = hideSplash;
-            window.addEventListener('load', function() { setTimeout(hideSplash, 260); });
-            setTimeout(hideSplash, 1100);
-        })();
-    </script>
 
     <div class="app-container">
         <!-- ==========================================
@@ -98,9 +77,6 @@
             <!-- Yuqori Header (Topbar) -->
             <header class="topbar">
                 <div class="topbar-left">
-                    <a href="#dashboard" onclick="if(window.App){App.navigateTo('dashboard');} return false;" class="topbar-brand-link" aria-label="BAZZAR" title="BAZZAR">
-                        <img src="./icons/logo-shaffof.png?v=2.3.0" alt="BAZZAR" class="topbar-brand-logo">
-                    </a>
                     <!-- Kun / Tun rejimi tugmasi (oy/quyosh ikonkasi) -->
                     <button class="theme-toggle-btn" id="themeToggleBtn" onclick="Theme.toggle()" aria-label="Kun/Tun rejimini almashtirish" title="Kun/Tun rejimini almashtirish">
                         <svg id="themeToggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -914,23 +890,23 @@
          JAVASCRIPT MODULLARI
          ========================================== -->
     <script src="js/supabase.min.js"></script>
-    <script src="js/i18n.js?v=2.3.0"></script>
-    <script src="js/supabase.js?v=2.3.0"></script>
-    <script src="js/utils.js?v=2.3.0"></script>
-    <script src="js/store.js?v=2.3.0"></script>
-    <script src="js/auth.js?v=2.3.0"></script>
-    <script src="js/notifications.js?v=2.3.0"></script>
-    <script src="js/modules/dashboard.js?v=2.3.0"></script>
-    <script src="js/modules/products.js?v=2.3.0"></script>
-    <script src="js/modules/pos.js?v=2.3.0"></script>
-    <script src="js/modules/sales.js?v=2.3.0"></script>
-    <script src="js/modules/customers.js?v=2.3.0"></script>
-    <script src="js/modules/debts.js?v=2.3.0"></script>
-    <script src="js/modules/returns.js?v=2.3.0"></script>
-    <script src="js/modules/suppliers.js?v=2.3.0"></script>
-    <script src="js/modules/expenses.js?v=2.3.0"></script>
-    <script src="js/modules/reports.js?v=2.3.0"></script>
-    <script src="js/modules/settings.js?v=2.3.0"></script>
-    <script src="js/app.js?v=2.3.0"></script>
+    <script src="js/i18n.js?v=2.3.1"></script>
+    <script src="js/supabase.js?v=2.3.1"></script>
+    <script src="js/utils.js?v=2.3.1"></script>
+    <script src="js/store.js?v=2.3.1"></script>
+    <script src="js/auth.js?v=2.3.1"></script>
+    <script src="js/notifications.js?v=2.3.1"></script>
+    <script src="js/modules/dashboard.js?v=2.3.1"></script>
+    <script src="js/modules/products.js?v=2.3.1"></script>
+    <script src="js/modules/pos.js?v=2.3.1"></script>
+    <script src="js/modules/sales.js?v=2.3.1"></script>
+    <script src="js/modules/customers.js?v=2.3.1"></script>
+    <script src="js/modules/debts.js?v=2.3.1"></script>
+    <script src="js/modules/returns.js?v=2.3.1"></script>
+    <script src="js/modules/suppliers.js?v=2.3.1"></script>
+    <script src="js/modules/expenses.js?v=2.3.1"></script>
+    <script src="js/modules/reports.js?v=2.3.1"></script>
+    <script src="js/modules/settings.js?v=2.3.1"></script>
+    <script src="js/app.js?v=2.3.1"></script>
 </body>
 </html>

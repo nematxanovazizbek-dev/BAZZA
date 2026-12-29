@@ -44,7 +44,6 @@ const App = {
 
         // Telegram kanaldan dollar kursini avtomatik yangilash (ochilganda, har 5 daqiqada va oynaga qaytganda)
         this.initUsdAutoSync();
-        if (typeof window.__hideBazzarSplash === 'function') { setTimeout(window.__hideBazzarSplash, 180); }
     },
 
     initUsdAutoSync() {
@@ -297,8 +296,12 @@ const App = {
 
         this.updateCounters();
         try {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const cb = document.querySelector('.content-body');
+            if (cb) cb.scrollTo({ top: 0, behavior: 'instant' });
+            window.scrollTo(0, 0);
         } catch (e) {
+            const cb = document.querySelector('.content-body');
+            if (cb) cb.scrollTop = 0;
             window.scrollTo(0, 0);
         }
     },

@@ -824,85 +824,27 @@ body.is-home-view .toast-container {
 
 
 /* ==========================================
-   BAZZAR SPLASH SCREEN, TOPBAR & REPORT LOGO
+   BAZZAR REPORT LOGO & INTERNAL SCROLL SHELL
    ========================================== */
-.bazzar-splash-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 10050;
-    background: linear-gradient(145deg, #273041 0%, #151b2b 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
+html, body {
+    height: 100%;
+    overflow: hidden;
 }
-.bazzar-splash-screen.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+.app-container,
+.main-wrapper {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow: hidden;
 }
-.bazzar-splash-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 24px;
-}
-.bazzar-splash-logo {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    margin-bottom: 14px;
-    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
-}
-.bazzar-splash-title {
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 1.4px;
-    color: #ffffff;
-    line-height: 1.15;
-}
-.bazzar-splash-sub {
-    margin-top: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #94a3b8;
-}
-
-.topbar-brand-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
-    border-radius: 11px;
-    text-decoration: none;
-    flex-shrink: 0;
-    transition: transform 0.15s ease;
-}
-.topbar-brand-link:hover {
-    transform: scale(1.05);
-}
-.topbar-brand-logo {
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    display: block;
-    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.18));
-}
-@media (max-width: 767px) {
-    .topbar-brand-link {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-        min-height: 36px;
-    }
-    .topbar-brand-logo {
-        width: 34px;
-        height: 34px;
-    }
+.content-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
 }
 
 .report-brand-head {
