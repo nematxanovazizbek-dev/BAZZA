@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2.3.2">
+  <link rel="stylesheet" href="css/style.css?v=2.3.4">
   
     <style>
     /* Chiroyli Navbar Stillari */
@@ -92,17 +92,17 @@
       }
     }
   </style>
-  <link rel="manifest" href="./manifest.json?v=2.3.2">
+  <link rel="manifest" href="./manifest.json?v=2.3.4">
   <meta name="theme-color" content="#0b1220">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BAZZAR">
-  <link rel="icon" href="./favicon.ico?v=2.3.2" sizes="any">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.2">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.2">
-  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.2">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.2">
+  <link rel="icon" href="./favicon.ico?v=2.3.4" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.4">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.4">
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.4">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.4">
 </head>
 <body>
 
@@ -142,7 +142,7 @@
     <div class="container header-container">
       <!-- Logo -->
       <a href="#home" class="logo" aria-label="BAZZAR Bosh sahifasiga o'tish">
-        <img src="./icons/logo-shaffof.png?v=2.3.2" alt="BAZZAR" class="logo-img">
+        <img src="./icons/logo-shaffof.png?v=2.3.4" alt="BAZZAR" class="logo-img">
         <div class="logo-text-group">
           <span class="logo-title">BAZZAR</span>
           <span class="logo-subtitle">Dekorativ Devor & PVX Panellari</span>
@@ -273,14 +273,9 @@
         <!-- Filters & Live Search Toolbar -->
         <div class="filter-wrapper">
           <div class="filter-top-bar">
-            <!-- Category Tabs -->
-            <div class="filter-tabs" role="tablist" aria-label="Mahsulot toifalari">
+            <!-- Category Tabs (foydalanuvchi kategoriyalaridan dinamik to'ldiriladi) -->
+            <div class="filter-tabs" id="catalogCategoryTabs" role="tablist" aria-label="Mahsulot toifalari">
               <button class="filter-btn active" data-category="all" role="tab">Barchasi</button>
-              <button class="filter-btn" data-category="PVC Panels" role="tab">PVC Panels</button>
-              <button class="filter-btn" data-category="Dekorativ Plast 25 sm" role="tab">Dekorativ Plast 25 sm</button>
-              <button class="filter-btn" data-category="Dekorativ Plast 30 sm" role="tab">Dekorativ Plast 30 sm</button>
-              <button class="filter-btn" data-category="Dekorativ Plast 40 sm" role="tab">Dekorativ Plast 40 sm</button>
-              <button class="filter-btn" data-category="Qovurg‘ali Dekorativ Plast" role="tab">Qovurg‘ali Dekorativ Plast</button>
             </div>
 
             <!-- Search Input -->
@@ -501,14 +496,9 @@
               </div>
 
                 <div class="form-group">
-                  <label for="panelType" class="form-label">Qiziqtirgan panel turi</label>
+                  <label for="panelType" class="form-label">Qiziqtirgan mahsulot turi</label>
                   <select id="panelType" class="form-input">
                     <option value="all">Barchasi</option>
-                    <option value="PVC Panels">PVC Panels</option>
-                    <option value="Dekorativ Plast 25 sm">Dekorativ Plast 25 sm</option>
-                    <option value="Dekorativ Plast 30 sm">Dekorativ Plast 30 sm</option>
-                    <option value="Dekorativ Plast 40 sm">Dekorativ Plast 40 sm</option>
-                    <option value="Qovurg‘ali Dekorativ Plast">Qovurg‘ali Dekorativ Plast</option>
                     <option value="other">Boshqa maxsus buyurtma</option>
                   </select>
                 </div>
@@ -540,7 +530,7 @@
         <!-- Brand Info -->
         <div>
           <a href="#home" class="logo" aria-label="BAZZAR Bosh sahifasiga o'tish">
-        <img src="./icons/logo-shaffof.png?v=2.3.2" alt="BAZZAR" class="logo-img">
+        <img src="./icons/logo-shaffof.png?v=2.3.4" alt="BAZZAR" class="logo-img">
         <div class="logo-text-group">
           <span class="logo-title">BAZZAR</span>
           <span class="logo-subtitle">Dekorativ Devor & PVX Panellari</span>
@@ -582,11 +572,8 @@
         <!-- Product Categories -->
         <div>
           <h4 class="footer-column-title">Kategoriyalar</h4>
-          <ul class="footer-links-list">
-            <li><a href="#products" class="footer-link">Akustik Reyka Panellari</a></li>
-            <li><a href="#products" class="footer-link">3D Gips Devor Panellari</a></li>
-            <li><a href="#products" class="footer-link">Marmar PVX Listlar</a></li>
-            <li><a href="#products" class="footer-link">Loft Beton Panellari</a></li>
+          <ul class="footer-links-list" id="footerCategoriesList">
+            <li><a href="#products" class="footer-link">Barcha mahsulotlar</a></li>
           </ul>
         </div>
 
@@ -719,9 +706,9 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="../admin/js/store.js?v=2.3.2"></script>
-  <script src="js/products.js?v=2.3.2"></script>
-  <script src="js/main.js?v=2.3.2"></script>
+  <script src="../admin/js/store.js?v=2.3.4"></script>
+  <script src="js/products.js?v=2.3.4"></script>
+  <script src="js/main.js?v=2.3.4"></script>
 </body>
 </html>
 

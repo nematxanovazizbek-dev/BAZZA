@@ -589,20 +589,16 @@ const Utils = {
         }
     },
 
-    // Kategoriya uchun badge
+    // Kategoriya uchun dinamik badge (foydalanuvchi kategoriyasi asosida)
     getCategoryBadge(category) {
-        if (category === 'PVC Panels') {
-            return '<span class="badge badge-blue">PVC Panels</span>';
-        } else if (category === 'Dekorativ Plast 25 sm') {
-            return '<span class="badge badge-purple">Dekorativ Plast 25 sm</span>';
-        } else if (category === 'Dekorativ Plast 30 sm') {
-            return '<span class="badge badge-purple">Dekorativ Plast 30 sm</span>';
-        } else if (category === 'Dekorativ Plast 40 sm') {
-            return '<span class="badge badge-purple">Dekorativ Plast 40 sm</span>';
-        } else if (category === 'Qovurg‘ali Dekorativ Plast') {
-            return '<span class="badge badge-amber">Qovurg‘ali Dekorativ Plast</span>';
+        const clean = String(category || '').trim();
+        if (!clean) {
+            return '<span class="badge badge-gray">Kategoriyasiz</span>';
         }
-        return `<span class="badge badge-gray">${category}</span>`;
+        const color = (typeof window !== 'undefined' && window.Store && typeof Store.getCategoryColor === 'function')
+            ? Store.getCategoryColor(clean)
+            : '#64748b';
+        return `<span class="badge badge-gray" style="display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background-color:${this.escapeHtml(color)};display:inline-block;"></span>${this.escapeHtml(clean)}</span>`;
     },
 
     // ==========================================
@@ -708,9 +704,8 @@ const Utils = {
         return t > 0 ? `${base}, ${this.formatAreaNumber(t)}` : base;
     },
 
-    extractCategoryWidthCm(categoryName) {
-        const m = String(categoryName || '').match(/\b(25|30|40)\s*sm\b/i);
-        return m ? Number(m[1]) : null;
+    extractCategoryWidthCm() {
+        return null;
     },
 
     /**

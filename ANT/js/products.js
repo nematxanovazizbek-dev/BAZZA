@@ -22,18 +22,11 @@ const PRODUCT_IMAGE_PRESETS = {
 const productsData = [];
 
 function normalizeCategory(category) {
-  const value = String(category || "").trim();
-  if (!value) return "PVX Panellar";
-  if (["decorative", "Dekorativ panellar", "Dekorativ Plast 25 sm"].includes(value)) {
-    return "Dekorativ Plast 25 sm";
-  }
-  if (["pvc", "PVX panellar", "PVC Panels", "PVX Panellar"].includes(value)) {
-    return "PVX Panellar";
-  }
-  if (["accessories", "Aksessuarlar va profillar", "Aksessuarlar"].includes(value)) {
-    return "Aksessuarlar";
-  }
-  return value;
+  return String(category || "").trim().replace(/\s+/g, " ");
+}
+
+function normalizeCategoryKey(category) {
+  return normalizeCategory(category).replace(/[‘’ʼ`´]/g, "'").toLowerCase();
 }
 
 function resolveProductImage(image) {
@@ -99,13 +92,43 @@ function toPublicProduct(raw) {
     stock: Number.isFinite(stock) ? stock : 0,
     minStock: Number(raw.minStock) || 5,
     websiteStatus: raw.websiteStatus,
-    isPublished: raw.isPublished
+    isPublished: raw.isPublished,
+    isArchived: Boolean(raw.isArchived)
   };
 }
 
 window.ProductService = {
   getCategoryDisplayName(category) {
-    return normalizeCategory(category);
+    return normalizeCategory(category) || "Kategoriyasiz";
+  },
+
+  getPublicCategories() {
+    const map = new Map();
+    if (window.Store && typeof window.Store.getCategories === "function") {
+      window.Store.getCategories().forEach((c) => {
+        const name = normalizeCategory(c && c.name);
+        const key = normalizeCategoryKey(name);
+        if (name && key && !map.has(key)) map.set(key, name);
+      });
+    } else {
+      try {
+        const raw = localStorage.getItem("bozor_categories");
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          parsed.forEach((c) => {
+            const name = normalizeCategory(typeof c === "string" ? c : (c && c.name));
+            const key = normalizeCategoryKey(name);
+            if (name && key && !map.has(key)) map.set(key, name);
+          });
+        }
+      } catch (e) {}
+    }
+    this.getPublicProducts("all", "").forEach((p) => {
+      const name = normalizeCategory(p && p.category);
+      const key = normalizeCategoryKey(name);
+      if (name && key && !map.has(key)) map.set(key, name);
+    });
+    return Array.from(map.values());
   },
 
   resolveImage(image) {
@@ -116,12 +139,12 @@ window.ProductService = {
     let products = this._readRawProducts();
 
     products = products.filter(
-      (p) => p.websiteStatus !== "hidden" && p.isPublished !== false
+      (p) => !p.isArchived && p.websiteStatus !== "hidden" && p.isPublished !== false
     );
 
     if (category && category !== "all") {
-      const wanted = normalizeCategory(category);
-      products = products.filter((p) => p.category === wanted);
+      const wantedKey = normalizeCategoryKey(category);
+      products = products.filter((p) => normalizeCategoryKey(p.category) === wantedKey);
     }
 
     if (searchQuery) {
@@ -168,8 +191,12 @@ window.ProductService = {
 
   onCatalogChange(callback) {
     window.addEventListener("storage", (e) => {
-      if (e.key === "bozor_products" || e.key === "bozor_settings") callback();
+      if (e.key === "bozor_products" || e.key === "bozor_settings" || e.key === "bozor_categories") callback();
     });
     window.addEventListener("bazzar:rate-updated", () => callback());
+    window.addEventListener("bazzar:categories-updated", () => callback());
+    if (window.Store && typeof window.Store.subscribe === "function") {
+      window.Store.subscribe(() => callback());
+    }
   }
 };

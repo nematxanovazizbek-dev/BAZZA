@@ -20,6 +20,8 @@ const ProductsModule = {
     detailTab: 'chart',            // 'chart' | 'history' | 'audit' | 'returns'
     detailMetric: 'qty',           // 'qty' | 'amount'
     detailShowStockHistory: false,
+    _editingCategoryName: null,
+    _deletingCategoryName: null,
 
     init() {
         if (!this.detailMonth) {
@@ -49,8 +51,10 @@ const ProductsModule = {
             );
         }
 
-        if (this.currentCategory !== 'all') {
-            list = list.filter(p => p.category === this.currentCategory);
+        if (this.currentCategory === '__uncategorized__') {
+            list = list.filter(p => !String(p.category || '').trim());
+        } else if (this.currentCategory !== 'all') {
+            list = list.filter(p => Store.isSameCategory(p.category, this.currentCategory));
         }
 
         if (this.currentWebsiteFilter === 'published') {
@@ -178,10 +182,25 @@ const ProductsModule = {
             const usdCount = baseProducts.filter(p => (p.priceCurrency || 'UZS').toUpperCase() === 'USD').length;
 
             const catCounts = {};
+            let uncatCount = 0;
             baseProducts.forEach(p => {
-                const c = p.category || '';
-                catCounts[c] = (catCounts[c] || 0) + 1;
+                const c = String(p.category || '').trim();
+                if (!c) {
+                    uncatCount++;
+                } else {
+                    const key = Store.normalizeCategoryKey(c);
+                    catCounts[key] = (catCounts[key] || 0) + 1;
+                }
             });
+
+            if (this.currentCategory !== 'all') {
+                const validFilter = this.currentCategory === '__uncategorized__'
+                    ? uncatCount > 0
+                    : categories.some(cat => Store.isSameCategory(cat.name, this.currentCategory));
+                if (!validFilter) {
+                    this.currentCategory = 'all';
+                }
+            }
 
             const kpi = this._computeKpi(baseProducts, settings);
 
@@ -267,12 +286,18 @@ const ProductsModule = {
                                 <span class="inv-pill-cnt">${baseProducts.length}</span>
                             </button>
                             ${categories.map(cat => `
-                                <button type="button" class="inv-pill ${this.currentCategory === cat.name ? 'active' : ''}" onclick="ProductsModule.setCategory('${Utils.escapeHtml(cat.name).replace(/'/g, "\\'")}')">
-                                    <span class="inv-cat-dot" style="background-color: ${cat.color};"></span>
+                                <button type="button" class="inv-pill ${Store.isSameCategory(this.currentCategory, cat.name) ? 'active' : ''}" data-cat="${Utils.escapeHtml(cat.name)}" onclick="ProductsModule.setCategory(this.dataset.cat)">
+                                    <span class="inv-cat-dot" style="background-color: ${Utils.escapeHtml(cat.color)};"></span>
                                     <span>${Utils.escapeHtml(cat.name)}</span>
-                                    <span class="inv-pill-cnt">${catCounts[cat.name] || 0}</span>
+                                    <span class="inv-pill-cnt">${catCounts[Store.normalizeCategoryKey(cat.name)] || 0}</span>
                                 </button>
                             `).join('')}
+                            ${uncatCount > 0 ? `
+                                <button type="button" class="inv-pill ${this.currentCategory === '__uncategorized__' ? 'active' : ''}" onclick="ProductsModule.setCategory('__uncategorized__')">
+                                    <span>Kategoriyasiz</span>
+                                    <span class="inv-pill-cnt">${uncatCount}</span>
+                                </button>
+                            ` : ''}
                         </div>
 
                         ${filteredProducts.length === 0
@@ -352,12 +377,18 @@ const ProductsModule = {
                                 <span class="inv-pill-cnt">${baseProducts.length}</span>
                             </button>
                             ${categories.map(cat => `
-                                <button type="button" class="inv-pill ${this.currentCategory === cat.name ? 'active' : ''}" onclick="ProductsModule.setCategory('${Utils.escapeHtml(cat.name).replace(/'/g, "\\'")}')">
-                                    <span class="inv-cat-dot" style="background-color: ${cat.color};"></span>
+                                <button type="button" class="inv-pill ${Store.isSameCategory(this.currentCategory, cat.name) ? 'active' : ''}" data-cat="${Utils.escapeHtml(cat.name)}" onclick="ProductsModule.setCategory(this.dataset.cat)">
+                                    <span class="inv-cat-dot" style="background-color: ${Utils.escapeHtml(cat.color)};"></span>
                                     <span>${Utils.escapeHtml(cat.name)}</span>
-                                    <span class="inv-pill-cnt">${catCounts[cat.name] || 0}</span>
+                                    <span class="inv-pill-cnt">${catCounts[Store.normalizeCategoryKey(cat.name)] || 0}</span>
                                 </button>
                             `).join('')}
+                            ${uncatCount > 0 ? `
+                                <button type="button" class="inv-pill ${this.currentCategory === '__uncategorized__' ? 'active' : ''}" onclick="ProductsModule.setCategory('__uncategorized__')">
+                                    <span>Kategoriyasiz</span>
+                                    <span class="inv-pill-cnt">${uncatCount}</span>
+                                </button>
+                            ` : ''}
                         </div>
 
                         <div class="inv-pills-row is-bordered">
@@ -672,7 +703,7 @@ const ProductsModule = {
                                     <div class="inv-card-meta">
                                         <span class="inv-meta-cat">
                                             <span class="inv-cat-dot" style="background-color: ${catColor};"></span>
-                                            <span>${Utils.escapeHtml(p.category || '-')}</span>
+                                            <span>${Utils.escapeHtml(p.category || 'Kategoriyasiz')}</span>
                                         </span>
                                         <span class="inv-meta-sep">·</span>
                                         <span>ID: ${Utils.escapeHtml(p.id)}</span>
@@ -749,7 +780,7 @@ const ProductsModule = {
                                     <td class="col-category desktop-col">
                                         <span class="inv-meta-cat">
                                             <span class="inv-cat-dot" style="background-color: ${catColor};"></span>
-                                            <span>${Utils.escapeHtml(p.category || '-')}</span>
+                                            <span>${Utils.escapeHtml(p.category || 'Kategoriyasiz')}</span>
                                         </span>
                                     </td>
                                     <td class="col-status desktop-col">
@@ -816,7 +847,7 @@ const ProductsModule = {
                             <div class="inv-card-meta" style="margin-bottom: 4px;">
                                 <span class="inv-meta-cat">
                                     <span class="inv-cat-dot" style="background-color: ${catColor};"></span>
-                                    <span>${Utils.escapeHtml(p.category || '-')}</span>
+                                    <span>${Utils.escapeHtml(p.category || 'Kategoriyasiz')}</span>
                                 </span>
                                 ${prices.currency === 'USD' ? '<span class="inv-meta-usd-tag">$ USD</span>' : ''}
                             </div>
@@ -900,16 +931,148 @@ const ProductsModule = {
         const select = document.getElementById('prodFormCategory');
         if (!select) return;
         const cats = Store.getCategories();
-        const names = cats.map(c => c.name);
-        if (selectedCategory && !names.includes(selectedCategory)) {
-            names.push(selectedCategory);
+        const isEditingUncat = Boolean(this._editingProduct && !String(this._editingProduct.category || '').trim());
+
+        if (cats.length === 0) {
+            select.innerHTML = `<option value="">Birinchi kategoriyangizni yarating</option>`;
+            select.value = '';
+            return;
         }
-        select.innerHTML = names.map(name =>
-            `<option value="${Utils.escapeHtml(name)}" ${name === selectedCategory ? 'selected' : ''}>${Utils.escapeHtml(name)}</option>`
+
+        const optionsList = cats.map(c => c.name);
+        let targetVal = '';
+
+        if (selectedCategory) {
+            const found = Store.findCategoryByName(selectedCategory);
+            if (found) {
+                targetVal = found.name;
+            } else {
+                const cleanSel = Store.normalizeCategoryName(selectedCategory);
+                if (cleanSel) {
+                    optionsList.push(cleanSel);
+                    targetVal = cleanSel;
+                }
+            }
+        } else if (!isEditingUncat) {
+            targetVal = optionsList[0] || '';
+        }
+
+        let html = '';
+        if (isEditingUncat && !targetVal) {
+            html += `<option value="" selected>Kategoriyasiz</option>`;
+        }
+        html += optionsList.map(name =>
+            `<option value="${Utils.escapeHtml(name)}" ${name === targetVal ? 'selected' : ''}>${Utils.escapeHtml(name)}</option>`
         ).join('');
+
+        select.innerHTML = html;
+        select.value = targetVal;
     },
 
+    onFormCategoryChange() {
+        this.updateDimensionPreview();
+    },
+
+    onFormCategorySelectClick() {
+        if (Store.getCategories().length === 0) {
+            const box = document.getElementById('prodFormInlineCatBox');
+            if (box && box.style.display === 'none') {
+                this.toggleInlineCategoryBox(true);
+            }
+        }
+    },
+
+    toggleInlineCategoryBox(forceState = null) {
+        const box = document.getElementById('prodFormInlineCatBox');
+        const input = document.getElementById('prodFormInlineCatInput');
+        if (!box) return;
+
+        const isCurrentlyOpen = box.style.display !== 'none';
+        const nextOpen = forceState !== null ? Boolean(forceState) : !isCurrentlyOpen;
+
+        this.clearInlineCategoryError();
+        if (nextOpen) {
+            box.style.display = 'block';
+            if (input) {
+                setTimeout(() => input.focus(), 30);
+            }
+        } else {
+            box.style.display = 'none';
+            if (input) input.value = '';
+        }
+    },
+
+    clearInlineCategoryError() {
+        const errEl = document.getElementById('prodFormInlineCatError');
+        if (errEl) {
+            errEl.style.display = 'none';
+            errEl.textContent = '';
+        }
+    },
+
+    showInlineCategoryError(msg) {
+        const errEl = document.getElementById('prodFormInlineCatError');
+        if (errEl) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+        }
+    },
+
+    onInlineCategoryKeydown(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.submitInlineCategory();
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.toggleInlineCategoryBox(false);
+        }
+    },
+
+    submitInlineCategory() {
+        const input = document.getElementById('prodFormInlineCatInput');
+        const rawName = input ? input.value : '';
+        const check = Store.validateCategoryName(rawName);
+
+        if (!check.valid) {
+            this.showInlineCategoryError(check.message);
+            Utils.showToast(check.message, 'warning');
+            if (input) input.focus();
+            return;
+        }
+
+        const created = Store.addCategory(check.cleanName);
+        if (!created) {
+            this.showInlineCategoryError("Kategoriyani saqlashda xatolik yuz berdi");
+            return;
+        }
+
+        this.syncCategorySelect(created.name);
+        this.updateDimensionPreview();
+        this.toggleInlineCategoryBox(false);
+        Utils.showToast(`"${created.name}" kategoriyasi yaratildi va tanlandi`, 'success');
+
+        this.render();
+        if (window.POSModule) POSModule.render();
+    },
+
+    _syncExternalCategoryConsumers() {
+        const modal = document.getElementById('productFormModal');
+        if (modal && modal.classList.contains('active')) {
+            const curVal = document.getElementById('prodFormCategory')?.value || '';
+            this.syncCategorySelect(curVal);
+        }
+        if (window.POSModule) {
+            POSModule.render();
+        }
+        if (window.ReportsModule && window.App && window.App.currentView === 'reports') {
+            ReportsModule.render();
+        }
+    },
     openCategoriesModal() {
+        this._editingCategoryName = null;
+        this._deletingCategoryName = null;
         this.renderCategoriesModalBody();
         Utils.openModal('categoriesModal');
     },
@@ -918,33 +1081,111 @@ const ProductsModule = {
         const body = document.getElementById('categoriesModalBody');
         if (!body) return;
         const cats = Store.getCategories();
-        const products = Store.getProducts().filter(p => !p.isArchived);
+        const allProducts = Store.getProducts();
+        const uncatCount = allProducts.filter(p => !String(p.category || '').trim()).length;
+        const nextColor = Store.getNextCategoryColor();
+
+        const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+        const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
         body.innerHTML = `
-            <form class="inv-cat-add-form" onsubmit="ProductsModule.addCategoryFromModal(event)">
-                <input type="color" id="newCatColorInput" class="inv-cat-color-input" value="#2563eb" title="Kategoriya rangi">
-                <input type="text" id="newCatNameInput" class="form-control" style="flex: 1; min-width: 160px;" placeholder="Yangi kategoriya nomi..." required>
+            <form class="inv-cat-add-form" onsubmit="ProductsModule.addCategoryFromModal(event)" novalidate>
+                <input type="color" id="newCatColorInput" class="inv-cat-color-input" value="${Utils.escapeHtml(nextColor)}" title="Kategoriya rangi">
+                <input type="text" id="newCatNameInput" class="form-control" style="flex: 1; min-width: 160px;" placeholder="Yangi kategoriya nomi..." autocomplete="off" oninput="const el=document.getElementById('catModalAddError'); if(el) el.style.display='none';">
                 <button type="submit" class="btn btn-primary btn-sm" style="min-height: 42px;">+ Qo'shish</button>
             </form>
+            <div id="catModalAddError" class="inline-cat-error" style="display: none; margin-top: -8px; margin-bottom: 12px;"></div>
 
-            <div class="inv-cat-list">
-                ${cats.map(c => {
-                    const cnt = products.filter(p => p.category === c.name).length;
-                    const escaped = Utils.escapeHtml(c.name).replace(/'/g, "\\'");
-                    return `
-                        <div class="inv-cat-row">
-                            <div class="inv-cat-row-left">
-                                <span class="inv-cat-dot" style="width: 12px; height: 12px; background-color: ${c.color};"></span>
-                                <span style="font-weight: 600; font-size: 14px; color: var(--text-main);">${Utils.escapeHtml(c.name)}</span>
-                                <span class="inv-pill-cnt">${cnt} ta</span>
+            ${cats.length === 0 ? `
+                <div class="inv-cat-empty">
+                    <div style="font-weight: 700; font-size: 14.5px; color: var(--text-main); margin-bottom: 4px;">Hozircha kategoriyalar yo'q</div>
+                    <div style="font-size: 13px; color: var(--text-muted);">Birinchi kategoriyangizni yuqoridagi maydon orqali qo'shing.</div>
+                </div>
+            ` : `
+                <div class="inv-cat-list">
+                    ${cats.map(c => {
+                        const cnt = allProducts.filter(p => Store.isSameCategory(p.category, c.name)).length;
+                        const isEditing = Boolean(this._editingCategoryName && Store.isSameCategory(this._editingCategoryName, c.name));
+                        const isDeleting = Boolean(this._deletingCategoryName && Store.isSameCategory(this._deletingCategoryName, c.name));
+
+                        if (isEditing) {
+                            return `
+                                <div class="inv-cat-row is-editing">
+                                    <div class="inv-cat-edit-bar">
+                                        <input type="color" id="editCatColorInput" class="inv-cat-color-input" value="${Utils.escapeHtml(c.color)}" title="Kategoriya rangi">
+                                        <input type="text" id="editCatNameInput" class="form-control" style="flex: 1; min-width: 150px;" value="${Utils.escapeHtml(c.name)}" autocomplete="off" onkeydown="ProductsModule.onRenameCategoryKeydown(event)" oninput="const el=document.getElementById('catModalRenameError'); if(el) el.style.display='none';">
+                                        <button type="button" class="btn btn-primary btn-sm" onclick="ProductsModule.saveRenameCategory()">Saqlash</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="ProductsModule.cancelRenameCategory()">Bekor</button>
+                                    </div>
+                                    <div id="catModalRenameError" class="inline-cat-error" style="display: none;"></div>
+                                </div>
+                            `;
+                        }
+
+                        if (isDeleting) {
+                            const otherCats = cats.filter(o => !Store.isSameCategory(o.name, c.name));
+                            const hasOthers = otherCats.length > 0;
+                            return `
+                                <div class="inv-cat-row is-deleting">
+                                    <div>
+                                        <div class="inv-cat-del-head">"${Utils.escapeHtml(c.name)}" ichida ${cnt} ta mahsulot mavjud</div>
+                                        <div class="inv-cat-del-sub">Mahsulotlar o'chmaydi. Ularni qanday saqlaymiz?</div>
+                                    </div>
+                                    <div class="inv-cat-del-options">
+                                        <label class="inv-cat-del-opt" style="${!hasOthers ? 'opacity: 0.55; cursor: not-allowed;' : ''}">
+                                            <span class="inv-cat-del-opt-head">
+                                                <input type="radio" name="catDelAction" value="move" ${hasOthers ? 'checked' : 'disabled'}>
+                                                <span>Boshqa kategoriyaga ko'chirish</span>
+                                            </span>
+                                            ${hasOthers ? `
+                                                <select id="delCatMoveSelect" class="form-select" onclick="const r=this.closest('label').querySelector('input[type=radio]'); if(r) r.checked=true;">
+                                                    ${otherCats.map(o => `<option value="${Utils.escapeHtml(o.name)}">${Utils.escapeHtml(o.name)}</option>`).join('')}
+                                                </select>
+                                            ` : `<span style="font-size: 12px; color: var(--text-muted); margin-left: 24px;">Ko'chirish uchun boshqa kategoriya mavjud emas</span>`}
+                                        </label>
+                                        <label class="inv-cat-del-opt">
+                                            <span class="inv-cat-del-opt-head">
+                                                <input type="radio" name="catDelAction" value="uncategorize" ${!hasOthers ? 'checked' : ''}>
+                                                <span>"Kategoriyasiz" qoldirish</span>
+                                            </span>
+                                            <span style="font-size: 12px; color: var(--text-muted); margin-left: 24px;">${cnt} ta mahsulot o'chirilmasdan "Kategoriyasiz" holatda qoladi</span>
+                                        </label>
+                                    </div>
+                                    <div class="inv-cat-del-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="ProductsModule.cancelDeleteCategory()">Bekor qilish</button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="ProductsModule.confirmDeleteCategoryWithProducts()">O'chirishni tasdiqlash</button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        return `
+                            <div class="inv-cat-row">
+                                <div class="inv-cat-row-left">
+                                    <span class="inv-cat-dot" style="width: 12px; height: 12px; background-color: ${Utils.escapeHtml(c.color)};"></span>
+                                    <span style="font-weight: 600; font-size: 14px; color: var(--text-main); word-break: break-word;">${Utils.escapeHtml(c.name)}</span>
+                                    <span class="inv-pill-cnt">${cnt} ta</span>
+                                </div>
+                                <div class="inv-cat-row-actions">
+                                    <button type="button" class="inv-icon-btn" data-cat="${Utils.escapeHtml(c.name)}" onclick="ProductsModule.startRenameCategory(this.dataset.cat)" title="Nomini o'zgartirish">
+                                        ${editSvg}
+                                    </button>
+                                    <button type="button" class="inv-icon-btn is-danger" data-cat="${Utils.escapeHtml(c.name)}" onclick="ProductsModule.promptDeleteCategory(this.dataset.cat)" title="O'chirish">
+                                        ${trashSvg}
+                                    </button>
+                                </div>
                             </div>
-                            <button type="button" class="inv-icon-btn is-danger" onclick="ProductsModule.deleteCategoryFromModal('${escaped}')" title="Ro'yxatdan o'chirish">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            </button>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `}
+
+            ${uncatCount > 0 ? `
+                <div style="margin-top: 12px; padding: 9px 12px; border-radius: var(--radius); background-color: var(--surface-2); border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+                    <span>Kategoriyasiz mahsulotlar</span>
+                    <span class="inv-pill-cnt">${uncatCount} ta</span>
+                </div>
+            ` : ''}
         `;
     },
 
@@ -952,27 +1193,164 @@ const ProductsModule = {
         if (event) event.preventDefault();
         const nameInput = document.getElementById('newCatNameInput');
         const colorInput = document.getElementById('newCatColorInput');
-        const name = (nameInput?.value || '').trim();
-        const color = colorInput?.value || '#2563eb';
-        if (!name) return;
+        const errEl = document.getElementById('catModalAddError');
+        const rawName = nameInput ? nameInput.value : '';
+        const color = colorInput?.value || Store.getNextCategoryColor();
 
-        Store.addCategory(name, color);
-        Utils.showToast(`"${name}" kategoriyasi saqlandi`, "success");
-        this.renderCategoriesModalBody();
-        this.render();
-    },
-
-    deleteCategoryFromModal(name) {
-        const products = Store.getProducts().filter(p => p.category === name);
-        if (products.length > 0) {
-            Utils.showToast(`Bu kategoriyada ${products.length} ta mahsulot bor. Avval ularning kategoriyasini o'zgartiring.`, "warning");
+        const check = Store.validateCategoryName(rawName);
+        if (!check.valid) {
+            if (errEl) {
+                errEl.textContent = check.message;
+                errEl.style.display = 'block';
+            }
+            Utils.showToast(check.message, 'warning');
+            if (nameInput) nameInput.focus();
             return;
         }
-        Store.deleteCategory(name);
-        if (this.currentCategory === name) this.currentCategory = 'all';
-        Utils.showToast("Kategoriya o'chirildi", "success");
+
+        const created = Store.addCategory(check.cleanName, color);
+        if (!created) return;
+
+        this._editingCategoryName = null;
+        this._deletingCategoryName = null;
+        Utils.showToast(`"${created.name}" kategoriyasi qo'shildi`, 'success');
         this.renderCategoriesModalBody();
         this.render();
+        this._syncExternalCategoryConsumers();
+        const nextInput = document.getElementById('newCatNameInput');
+        if (nextInput) nextInput.focus();
+    },
+
+    startRenameCategory(name) {
+        this._editingCategoryName = name;
+        this._deletingCategoryName = null;
+        this.renderCategoriesModalBody();
+        const input = document.getElementById('editCatNameInput');
+        if (input) {
+            setTimeout(() => {
+                input.focus();
+                try { input.select(); } catch (e) {}
+            }, 30);
+        }
+    },
+
+    cancelRenameCategory() {
+        this._editingCategoryName = null;
+        this.renderCategoriesModalBody();
+    },
+
+    onRenameCategoryKeydown(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            this.saveRenameCategory();
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            this.cancelRenameCategory();
+        }
+    },
+
+    saveRenameCategory() {
+        const oldName = this._editingCategoryName;
+        if (!oldName) return;
+        const input = document.getElementById('editCatNameInput');
+        const colorInput = document.getElementById('editCatColorInput');
+        const errEl = document.getElementById('catModalRenameError');
+        const rawNew = input ? input.value : '';
+        const newColor = colorInput ? colorInput.value : null;
+
+        const res = Store.renameCategory(oldName, rawNew, newColor);
+        if (!res.ok) {
+            if (errEl) {
+                errEl.textContent = res.message;
+                errEl.style.display = 'block';
+            }
+            Utils.showToast(res.message, 'warning');
+            if (input) input.focus();
+            return;
+        }
+
+        if (Store.isSameCategory(this.currentCategory, res.oldName)) {
+            this.currentCategory = res.newName;
+        }
+        if (window.POSModule && Store.isSameCategory(POSModule.activeCategory, res.oldName)) {
+            POSModule.activeCategory = res.newName;
+        }
+
+        this._editingCategoryName = null;
+        const msg = res.updatedProductsCount > 0
+            ? `"${res.newName}" saqlandi (${res.updatedProductsCount} ta mahsulotda yangilandi)`
+            : `"${res.newName}" nomi yangilandi`;
+        Utils.showToast(msg, 'success');
+
+        this.renderCategoriesModalBody();
+        this.render();
+        this._syncExternalCategoryConsumers();
+    },
+
+    promptDeleteCategory(name) {
+        const cnt = Store.getProducts().filter(p => Store.isSameCategory(p.category, name)).length;
+        if (cnt > 0) {
+            this._deletingCategoryName = name;
+            this._editingCategoryName = null;
+            this.renderCategoriesModalBody();
+            return;
+        }
+
+        const res = Store.deleteCategory(name);
+        if (!res.ok) {
+            Utils.showToast(res.message || "O'chirishda xatolik", 'error');
+            return;
+        }
+        if (Store.isSameCategory(this.currentCategory, name)) {
+            this.currentCategory = 'all';
+        }
+        if (window.POSModule && Store.isSameCategory(POSModule.activeCategory, name)) {
+            POSModule.activeCategory = 'all';
+        }
+        this._deletingCategoryName = null;
+        Utils.showToast(`"${name}" kategoriyasi o'chirildi`, 'success');
+        this.renderCategoriesModalBody();
+        this.render();
+        this._syncExternalCategoryConsumers();
+    },
+
+    cancelDeleteCategory() {
+        this._deletingCategoryName = null;
+        this.renderCategoriesModalBody();
+    },
+
+    confirmDeleteCategoryWithProducts() {
+        const name = this._deletingCategoryName;
+        if (!name) return;
+
+        const checkedRadio = document.querySelector('input[name="catDelAction"]:checked');
+        const action = checkedRadio ? checkedRadio.value : 'uncategorize';
+        const targetSelect = document.getElementById('delCatMoveSelect');
+        const targetCategory = action === 'move' ? (targetSelect ? targetSelect.value : '') : '';
+
+        const res = Store.deleteCategory(name, { action, targetCategory });
+        if (!res.ok) {
+            Utils.showToast(res.message || "O'chirishda xatolik", 'warning');
+            return;
+        }
+
+        if (Store.isSameCategory(this.currentCategory, name)) {
+            this.currentCategory = (action === 'move' && res.targetCategory) ? res.targetCategory : 'all';
+        }
+        if (window.POSModule && Store.isSameCategory(POSModule.activeCategory, name)) {
+            POSModule.activeCategory = (action === 'move' && res.targetCategory) ? res.targetCategory : 'all';
+        }
+
+        this._deletingCategoryName = null;
+        if (action === 'move') {
+            Utils.showToast(`"${name}" o'chirildi, ${res.affectedCount} ta mahsulot "${res.targetCategory}" ga ko'chirildi`, 'success');
+        } else {
+            Utils.showToast(`"${name}" o'chirildi, ${res.affectedCount} ta mahsulot "Kategoriyasiz" qoldirildi`, 'success');
+        }
+
+        this.renderCategoriesModalBody();
+        this.render();
+        this._syncExternalCategoryConsumers();
     },
 
     openMinStockModal() {
@@ -1130,7 +1508,12 @@ const ProductsModule = {
         const form = document.getElementById('productForm');
         if (form) form.reset();
 
-        this.syncCategorySelect(this.currentCategory !== 'all' ? this.currentCategory : '');
+        this._editingProduct = null;
+        this.toggleInlineCategoryBox(false);
+        const preselectCat = (this.currentCategory !== 'all' && this.currentCategory !== '__uncategorized__')
+            ? this.currentCategory
+            : '';
+        this.syncCategorySelect(preselectCat);
 
         document.getElementById('productFormModalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -1188,7 +1571,9 @@ const ProductsModule = {
             return;
         }
 
-        this.syncCategorySelect(product.category);
+        this._editingProduct = product;
+        this.toggleInlineCategoryBox(false);
+        this.syncCategorySelect(product.category || '');
 
         document.getElementById('productFormModalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--primary);"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -1201,13 +1586,11 @@ const ProductsModule = {
             archBtn.style.display = 'inline-flex';
             archBtn.textContent = product.isArchived ? '♻️ Faollashtirish' : '📦 Arxivlash';
         }
-
-        this._editingProduct = product;
         document.getElementById('prodFormId').value = product.id;
         document.getElementById('prodFormCustomId').value = product.id;
         document.getElementById('prodFormName').value = product.name;
         if (document.getElementById('prodFormBarcode')) document.getElementById('prodFormBarcode').value = product.barcode || '';
-        document.getElementById('prodFormCategory').value = product.category;
+        document.getElementById('prodFormCategory').value = product.category || '';
         if (document.getElementById('prodFormModel')) document.getElementById('prodFormModel').value = product.model || '';
         document.getElementById('prodFormColor').value = product.color || '';
         document.getElementById('prodFormSize').value = product.size || product.dimensions || '';
@@ -1504,9 +1887,15 @@ const ProductsModule = {
                 document.getElementById('prodFormName')?.focus();
                 return;
             }
-            if (!category) {
-                Utils.showToast("Kategoriyani tanlang!", "warning");
-                document.getElementById('prodFormCategory')?.focus();
+            const wasAlreadyUncat = Boolean(id && this._editingProduct && !String(this._editingProduct.category || '').trim());
+            if (!category && !wasAlreadyUncat) {
+                if (Store.getCategories().length === 0) {
+                    Utils.showToast("Birinchi kategoriyangizni yarating!", "warning");
+                    this.toggleInlineCategoryBox(true);
+                } else {
+                    Utils.showToast("Kategoriyani tanlang!", "warning");
+                    document.getElementById('prodFormCategory')?.focus();
+                }
                 return;
             }
             if (isNaN(buyPrice) || buyPrice < 0) {
@@ -2147,7 +2536,7 @@ const ProductsModule = {
                         <div class="pd-hero-info">
                             <div class="pd-hero-name">${Utils.escapeHtml(p.name)}</div>
                             <div class="pd-hero-meta">
-                                <span>${Utils.escapeHtml(p.category || '-')}</span>
+                                <span>${Utils.escapeHtml(p.category || 'Kategoriyasiz')}</span>
                                 <span>· ID: ${Utils.escapeHtml(p.id)}</span>
                                 ${(p.color || p.size) ? `<span>· ${Utils.escapeHtml([p.color, p.size].filter(Boolean).join(' · '))}</span>` : ''}
                             </div>

@@ -59,6 +59,17 @@ const POSModule = {
         if (!container) return;
 
         try {
+            const allActiveProducts = (await Store.getProducts()).filter(p => !p.isArchived);
+            const categories = Store.getCategories();
+            const uncatCount = allActiveProducts.filter(p => !String(p.category || '').trim()).length;
+            if (this.activeCategory !== 'all') {
+                const stillValid = this.activeCategory === '__uncategorized__'
+                    ? uncatCount > 0
+                    : categories.some(c => Store.isSameCategory(c.name, this.activeCategory));
+                if (!stillValid) {
+                    this.activeCategory = 'all';
+                }
+            }
             const products = await this.getFilteredProducts();
             const customers = await Store.getCustomers();
             const settings = await Store.getSettings();
@@ -86,10 +97,14 @@ const POSModule = {
 
                             <div class="pos-category-pills">
                                 <button type="button" class="pos-cat-pill ${this.activeCategory === 'all' ? 'active' : ''}" onclick="POSModule.setCategory('all')">Barchasi</button>
-                                <button type="button" class="pos-cat-pill ${this.activeCategory === 'PVC Panels' ? 'active' : ''}" onclick="POSModule.setCategory('PVC Panels')">PVC Panels</button>
-                                <button type="button" class="pos-cat-pill ${this.activeCategory === 'Dekorativ Plast 25 sm' ? 'active' : ''}" onclick="POSModule.setCategory('Dekorativ Plast 25 sm')">Dekorativ Plast 25 sm</button>
-                                <button type="button" class="pos-cat-pill ${this.activeCategory === 'Dekorativ Plast 30 sm' ? 'active' : ''}" onclick="POSModule.setCategory('Dekorativ Plast 30 sm')">Dekorativ Plast 30 sm</button>
-                                <button type="button" class="pos-cat-pill ${this.activeCategory === 'Dekorativ Plast 40 sm' ? 'active' : ''}" onclick="POSModule.setCategory('Dekorativ Plast 40 sm')">Dekorativ Plast 40 sm</button>
+                                ${categories.map(cat => `
+                                    <button type="button" class="pos-cat-pill ${Store.isSameCategory(this.activeCategory, cat.name) ? 'active' : ''}" data-cat="${Utils.escapeHtml(cat.name)}" onclick="POSModule.setCategory(this.dataset.cat)">
+                                        <span style="width:7px;height:7px;border-radius:50%;background-color:${Utils.escapeHtml(cat.color)};display:inline-block;margin-right:5px;vertical-align:middle;"></span>${Utils.escapeHtml(cat.name)}
+                                    </button>
+                                `).join('')}
+                                ${uncatCount > 0 ? `
+                                    <button type="button" class="pos-cat-pill ${this.activeCategory === '__uncategorized__' ? 'active' : ''}" onclick="POSModule.setCategory('__uncategorized__')">Kategoriyasiz</button>
+                                ` : ''}
                             </div>
                         </div>
 
@@ -304,9 +319,11 @@ const POSModule = {
     },
 
     async getFilteredProducts() {
-        let products = await Store.getProducts();
-        if (this.activeCategory !== 'all') {
-            products = products.filter(p => p.category === this.activeCategory);
+        let products = (await Store.getProducts()).filter(p => !p.isArchived);
+        if (this.activeCategory === '__uncategorized__') {
+            products = products.filter(p => !String(p.category || '').trim());
+        } else if (this.activeCategory !== 'all') {
+            products = products.filter(p => Store.isSameCategory(p.category, this.activeCategory));
         }
         if (this.searchQuery) {
             const q = Utils.normalizeSearch(this.searchQuery);

@@ -3935,3 +3935,161 @@
     flex-direction: column;
     gap: 4px;
 }
+
+
+/* ==========================================
+   FOYDALANUVCHI KATEGORIYALARI (FORMA + MODAL)
+   ========================================== */
+.cat-label-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+.cat-label-sep {
+    color: var(--text-muted);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.cat-inline-link {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.cat-inline-link:hover {
+    opacity: 0.82;
+}
+
+.inline-cat-creator {
+    margin-top: -4px;
+    margin-bottom: 14px;
+    padding: 12px;
+    border-radius: var(--radius);
+    background-color: var(--surface-2);
+    border: 1px solid var(--border-color);
+}
+
+.inline-cat-creator-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, auto);
+    gap: 10px;
+    align-items: stretch;
+}
+
+.inline-cat-create-btn {
+    min-height: 42px;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 8px 18px;
+    background-color: var(--bg-card);
+}
+
+.inline-cat-error {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--danger);
+}
+
+.inv-cat-empty {
+    padding: 24px 16px;
+    text-align: center;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-color);
+    background-color: var(--surface-2);
+}
+
+.inv-cat-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.inv-cat-row.is-editing,
+.inv-cat-row.is-deleting {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    background-color: var(--surface-2);
+}
+
+.inv-cat-edit-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.inv-cat-del-head {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.inv-cat-del-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.inv-cat-del-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inv-cat-del-opt {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    cursor: pointer;
+}
+
+.inv-cat-del-opt-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.inv-cat-del-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+    .inline-cat-creator-row {
+        grid-template-columns: 1fr;
+    }
+    .inline-cat-create-btn {
+        width: 100%;
+    }
+}
+
+.inv-cat-add-form .form-control,
+.inv-cat-edit-bar .form-control {
+    width: auto;
+    flex: 1 1 160px;
+}

@@ -14,7 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const featuredGrid = document.getElementById("featuredGrid");
   const productsGrid = document.getElementById("productsGrid");
-  const filterButtons = document.querySelectorAll(".filter-btn");
+  const categoryTabsContainer = document.getElementById("catalogCategoryTabs") || document.querySelector(".filter-tabs");
+  const panelTypeSelect = document.getElementById("panelType");
+  const footerCategoriesList = document.getElementById("footerCategoriesList");
   const searchInput = document.getElementById("searchInput");
   const clearSearchBtn = document.getElementById("clearSearchBtn");
   const productsCountEl = document.getElementById("productsCount");
@@ -52,11 +54,79 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${price} <span class="price-unit">/ ${unit}</span>`;
   }
 
+  function escapeHtmlSafe(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function getCategoryName(category) {
     if (typeof ProductService !== "undefined" && ProductService.getCategoryDisplayName) {
       return ProductService.getCategoryDisplayName(category);
     }
-    return category || "Devor Paneli";
+    return String(category || "").trim() || "Kategoriyasiz";
+  }
+
+  function renderCategoryControls() {
+    const categories = (typeof ProductService !== "undefined" && typeof ProductService.getPublicCategories === "function")
+      ? ProductService.getPublicCategories()
+      : [];
+
+    if (currentCategory !== "all" && !categories.some((c) => c.toLowerCase() === currentCategory.toLowerCase())) {
+      currentCategory = "all";
+    }
+
+    if (categoryTabsContainer) {
+      const tabsHtml = [
+        `<button class="filter-btn ${currentCategory === "all" ? "active" : ""}" data-category="all" role="tab">Barchasi</button>`,
+        ...categories.map((cat) => {
+          const isAct = currentCategory.toLowerCase() === cat.toLowerCase();
+          return `<button class="filter-btn ${isAct ? "active" : ""}" data-category="${escapeHtmlSafe(cat)}" role="tab">${escapeHtmlSafe(cat)}</button>`;
+        })
+      ].join("");
+      categoryTabsContainer.innerHTML = tabsHtml;
+      categoryTabsContainer.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          categoryTabsContainer.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentCategory = btn.getAttribute("data-category") || "all";
+          renderCatalogProducts();
+        });
+      });
+    }
+
+    if (panelTypeSelect) {
+      const prevVal = panelTypeSelect.value || "all";
+      panelTypeSelect.innerHTML = [
+        `<option value="all">Barchasi</option>`,
+        ...categories.map((cat) => `<option value="${escapeHtmlSafe(cat)}">${escapeHtmlSafe(cat)}</option>`),
+        `<option value="other">Boshqa maxsus buyurtma</option>`
+      ].join("");
+      if ([...panelTypeSelect.options].some((o) => o.value === prevVal)) {
+        panelTypeSelect.value = prevVal;
+      }
+    }
+
+    if (footerCategoriesList) {
+      if (categories.length === 0) {
+        footerCategoriesList.innerHTML = `<li><a href="#products" class="footer-link">Barcha mahsulotlar</a></li>`;
+      } else {
+        footerCategoriesList.innerHTML = categories
+          .slice(0, 6)
+          .map((cat) => `<li><a href="#products" class="footer-link" data-footer-cat="${escapeHtmlSafe(cat)}">${escapeHtmlSafe(cat)}</a></li>`)
+          .join("");
+        footerCategoriesList.querySelectorAll("[data-footer-cat]").forEach((link) => {
+          link.addEventListener("click", () => {
+            currentCategory = link.getAttribute("data-footer-cat") || "all";
+            renderCategoryControls();
+            renderCatalogProducts();
+          });
+        });
+      }
+    }
   }
 
   function getImageInfo(image) {
@@ -227,9 +297,11 @@ document.addEventListener("DOMContentLoaded", () => {
           searchQuery = "";
           if (searchInput) searchInput.value = "";
           if (clearSearchBtn) clearSearchBtn.classList.remove("show");
-          filterButtons.forEach((b) => b.classList.remove("active"));
-          const allBtn = document.querySelector('[data-category="all"]');
-          if (allBtn) allBtn.classList.add("active");
+          if (categoryTabsContainer) {
+            categoryTabsContainer.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+            const allBtn = categoryTabsContainer.querySelector('[data-category="all"]');
+            if (allBtn) allBtn.classList.add("active");
+          }
           renderCatalogProducts();
         });
       }
@@ -421,14 +493,7 @@ UNVERSAL XARID M jamoasi`;
 
   // --- Filters & Search Events ---
 
-  filterButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      filterButtons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentCategory = btn.dataset.category || "all";
-      renderCatalogProducts();
-    });
-  });
+  // Kategoriya tugmalari renderCategoryControls() orqali dinamik boshqariladi
 
   if (searchInput) {
     searchInput.addEventListener("input", (e) => {
@@ -582,12 +647,14 @@ UNVERSAL XARID M jamoasi`;
   // --- Realtime Cross-Tab Sync Subscription ---
   if (typeof ProductService !== 'undefined' && ProductService.onCatalogChange) {
     ProductService.onCatalogChange(() => {
+      renderCategoryControls();
       renderFeaturedProducts();
       renderCatalogProducts();
     });
   }
 
   // --- Initial Render ---
+  renderCategoryControls();
   renderFeaturedProducts();
   renderCatalogProducts();
 

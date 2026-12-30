@@ -39,14 +39,14 @@
     <script src="js/chart.umd.min.js"></script>
 
     <!-- CSS Uslublar -->
-    <link rel="stylesheet" href="css/main.css?v=2.3.3">
-    <link rel="stylesheet" href="css/components.css?v=2.3.3">
-    <link rel="stylesheet" href="css/pos.css?v=2.3.3">
-    <link rel="stylesheet" href="css/print.css?v=2.3.3">
-    <link rel="stylesheet" href="css/auth.css?v=2.3.3">
-    <link rel="stylesheet" href="css/notifications.css?v=2.3.3">
-    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.3">
-    <link rel="manifest" href="./manifest.json?v=2.3.3">
+    <link rel="stylesheet" href="css/main.css?v=2.3.4">
+    <link rel="stylesheet" href="css/components.css?v=2.3.4">
+    <link rel="stylesheet" href="css/pos.css?v=2.3.4">
+    <link rel="stylesheet" href="css/print.css?v=2.3.4">
+    <link rel="stylesheet" href="css/auth.css?v=2.3.4">
+    <link rel="stylesheet" href="css/notifications.css?v=2.3.4">
+    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.4">
+    <link rel="manifest" href="./manifest.json?v=2.3.4">
     <meta name="theme-color" id="themeColorMeta" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,11 +61,11 @@
             } catch(e) {}
         })();
     </script>
-    <link rel="icon" href="./favicon.ico?v=2.3.3" sizes="any">
-    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.3">
-    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.3">
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.3">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.3">
+    <link rel="icon" href="./favicon.ico?v=2.3.4" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.4">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.4">
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.4">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.4">
 </head>
 <body>
 
@@ -79,7 +79,7 @@
                 <div class="topbar-left">
                     <!-- Desktop BAZZAR Logosi (bosilganda Asosiy Menyu) -->
                     <button type="button" class="topbar-brand-btn" id="topbarBrandBtn" onclick="App.navigateTo('dashboard')" data-tooltip="Asosiy Menyu" aria-label="BAZZAR — Asosiy Menyu">
-                        <img src="./icons/logo-shaffof.png?v=2.3.3" alt="BAZZAR" class="topbar-brand-logo">
+                        <img src="./icons/logo-shaffof.png?v=2.3.4" alt="BAZZAR" class="topbar-brand-logo">
                         <span class="topbar-brand-word">BAZZAR</span>
                     </button>
                     <span class="topbar-left-sep" aria-hidden="true"></span>
@@ -280,19 +280,26 @@
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label">Artikul / ID Kodi</label>
+                                <label class="form-label" for="prodFormCustomId">Artikul / ID Kodi</label>
                                 <input type="text" class="form-control" id="prodFormCustomId" placeholder="Masalan: PNL-105">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Kategoriya <span class="required">*</span></label>
-                                <select class="form-select" id="prodFormCategory" required onchange="ProductsModule.updateDimensionPreview()">
-                                    <option value="PVC Panels">PVC Panels</option>
-                                    <option value="Dekorativ Plast 25 sm">Dekorativ Plast 25 sm</option>
-                                    <option value="Dekorativ Plast 30 sm">Dekorativ Plast 30 sm</option>
-                                    <option value="Dekorativ Plast 40 sm">Dekorativ Plast 40 sm</option>
-                                    <option value="Qovurg‘ali Dekorativ Plast">Qovurg‘ali Dekorativ Plast</option>
-                                </select>
+                                <div class="cat-label-row">
+                                    <label class="form-label" for="prodFormCategory" style="margin-bottom: 0;">Kategoriya <span class="required" id="prodFormCatReqMark">*</span></label>
+                                    <span class="cat-label-sep" aria-hidden="true">·</span>
+                                    <button type="button" class="cat-inline-link" id="prodFormNewCatLink" onclick="ProductsModule.toggleInlineCategoryBox()">+ Yangi</button>
+                                </div>
+                                <select class="form-select" id="prodFormCategory" onchange="ProductsModule.onFormCategoryChange()" onclick="ProductsModule.onFormCategorySelectClick()"></select>
                             </div>
+                        </div>
+
+                        <div class="inline-cat-creator" id="prodFormInlineCatBox" style="display: none;">
+                            <label class="form-label" for="prodFormInlineCatInput" style="margin-bottom: 6px;">Yangi kategoriya nomi</label>
+                            <div class="inline-cat-creator-row">
+                                <input type="text" class="form-control" id="prodFormInlineCatInput" placeholder="Masalan: Ichimliklar" autocomplete="off" onkeydown="ProductsModule.onInlineCategoryKeydown(event)" oninput="ProductsModule.clearInlineCategoryError()">
+                                <button type="button" class="btn btn-outline-primary inline-cat-create-btn" id="prodFormInlineCatSubmit" onclick="ProductsModule.submitInlineCategory()">Yaratish</button>
+                            </div>
+                            <div class="inline-cat-error" id="prodFormInlineCatError" style="display: none;"></div>
                         </div>
 
                         <div class="form-row">
@@ -912,23 +919,23 @@
          JAVASCRIPT MODULLARI
          ========================================== -->
     <script src="js/supabase.min.js"></script>
-    <script src="js/i18n.js?v=2.3.3"></script>
-    <script src="js/supabase.js?v=2.3.3"></script>
-    <script src="js/utils.js?v=2.3.3"></script>
-    <script src="js/store.js?v=2.3.3"></script>
-    <script src="js/auth.js?v=2.3.3"></script>
-    <script src="js/notifications.js?v=2.3.3"></script>
-    <script src="js/modules/dashboard.js?v=2.3.3"></script>
-    <script src="js/modules/products.js?v=2.3.3"></script>
-    <script src="js/modules/pos.js?v=2.3.3"></script>
-    <script src="js/modules/sales.js?v=2.3.3"></script>
-    <script src="js/modules/customers.js?v=2.3.3"></script>
-    <script src="js/modules/debts.js?v=2.3.3"></script>
-    <script src="js/modules/returns.js?v=2.3.3"></script>
-    <script src="js/modules/suppliers.js?v=2.3.3"></script>
-    <script src="js/modules/expenses.js?v=2.3.3"></script>
-    <script src="js/modules/reports.js?v=2.3.3"></script>
-    <script src="js/modules/settings.js?v=2.3.3"></script>
-    <script src="js/app.js?v=2.3.3"></script>
+    <script src="js/i18n.js?v=2.3.4"></script>
+    <script src="js/supabase.js?v=2.3.4"></script>
+    <script src="js/utils.js?v=2.3.4"></script>
+    <script src="js/store.js?v=2.3.4"></script>
+    <script src="js/auth.js?v=2.3.4"></script>
+    <script src="js/notifications.js?v=2.3.4"></script>
+    <script src="js/modules/dashboard.js?v=2.3.4"></script>
+    <script src="js/modules/products.js?v=2.3.4"></script>
+    <script src="js/modules/pos.js?v=2.3.4"></script>
+    <script src="js/modules/sales.js?v=2.3.4"></script>
+    <script src="js/modules/customers.js?v=2.3.4"></script>
+    <script src="js/modules/debts.js?v=2.3.4"></script>
+    <script src="js/modules/returns.js?v=2.3.4"></script>
+    <script src="js/modules/suppliers.js?v=2.3.4"></script>
+    <script src="js/modules/expenses.js?v=2.3.4"></script>
+    <script src="js/modules/reports.js?v=2.3.4"></script>
+    <script src="js/modules/settings.js?v=2.3.4"></script>
+    <script src="js/app.js?v=2.3.4"></script>
 </body>
 </html>

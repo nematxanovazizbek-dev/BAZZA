@@ -18,3 +18,4 @@ node_modules
 *.apk
 *.aab
 *.zip
+backup_pre_fixes_*

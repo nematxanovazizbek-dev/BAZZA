@@ -19,17 +19,26 @@ const STORAGE_KEYS = {
     MIGRATION_VERSION: 'bozor_migration_v1',
     MIGRATION_V2: 'bozor_migration_v2',
     MIGRATION_M2: 'bozor_migration_m2_v1',
-    PRODUCTS_BACKUP_PRE_M2: 'bozor_products_backup_pre_m2'
+    PRODUCTS_BACKUP_PRE_M2: 'bozor_products_backup_pre_m2',
+    MIGRATION_USER_CATEGORIES: 'bozor_migration_user_cats_v1',
+    BACKUP_PRE_USER_CATEGORIES: 'bozor_backup_pre_user_cats_v1',
+    ACTIVE_STORE_ID: 'bozor_active_store_id'
 };
 
-// Namunaviy dastlabki ma'lumotlar (Seed Data)
-const DEFAULT_CATEGORIES = [
-    { name: 'PVC Panels', color: '#2563eb' },
-    { name: 'Dekorativ Plast 25 sm', color: '#8b5cf6' },
-    { name: 'Dekorativ Plast 30 sm', color: '#06b6d4' },
-    { name: 'Dekorativ Plast 40 sm', color: '#10b981' },
-    { name: 'Qovurg‘ali Dekorativ Plast', color: '#f59e0b' }
-];
+// Kategoriya ranglari palitrasi (hech qanday tayyor kategoriya mavjud emas — to'liq foydalanuvchi boshqaradi)
+const CATEGORY_COLOR_PALETTE = ['#2563eb', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#14b8a6', '#6366f1'];
+
+// Faqat bir martalik migratsiyada mahsuloti yo'q eski avto-kategoriyalarni tozalash uchun
+const LEGACY_SEEDED_CATEGORY_KEYS = new Set([
+    'pvc panels',
+    'pvc panellar',
+    'pvx panellar',
+    'dekorativ panellar',
+    'dekorativ plast 25 sm',
+    'dekorativ plast 30 sm',
+    'dekorativ plast 40 sm',
+    "qovurg'ali dekorativ plast"
+]);
 
 const SEED_DATA = {
     settings: {
@@ -93,6 +102,10 @@ class StoreManager {
                             STORAGE_KEYS.DEBTS,
                             STORAGE_KEYS.DEBT_PAYMENTS,
                             STORAGE_KEYS.RETURNS,
+                            STORAGE_KEYS.CATEGORIES,
+                            STORAGE_KEYS.MIGRATION_USER_CATEGORIES,
+                            STORAGE_KEYS.BACKUP_PRE_USER_CATEGORIES,
+                            STORAGE_KEYS.ACTIVE_STORE_ID,
                             STORAGE_KEYS.RECEIPT_COUNTER
                         ].forEach(key => {
                             const val = window.AndroidBridge.getData(key);
@@ -152,6 +165,12 @@ class StoreManager {
 
         // 5. Eski mahsulotlarni zaxiralab, dona + m² o'lchamlariga xavfsiz o'tkazish
         this.migrateProductsM2();
+
+        // 6. Kategoriyalarni zaxiralab, faqat foydalanuvchi kategoriyalari va mahsuloti bor kategoriyalarni saqlab qolish
+        this.migrateUserCategoriesV1();
+
+        // 7. Akkaunt ulanganda foydalanuvchi kategoriyalarini Supabase bilan sinxronlash
+        this._initCloudCategorySync();
     }
 
     // Standart ma'lumotlarni qayta tiklash
@@ -165,6 +184,7 @@ class StoreManager {
         localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify([]));
         localStorage.setItem(STORAGE_KEYS.DEBT_PAYMENTS, JSON.stringify([]));
         localStorage.setItem(STORAGE_KEYS.RETURNS, JSON.stringify([]));
+        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify([]));
         localStorage.setItem(STORAGE_KEYS.RECEIPT_COUNTER, String(SEED_DATA.sales.length));
         localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
 
@@ -178,7 +198,8 @@ class StoreManager {
             STORAGE_KEYS.SETTINGS,
             STORAGE_KEYS.DEBTS,
             STORAGE_KEYS.DEBT_PAYMENTS,
-            STORAGE_KEYS.RETURNS
+            STORAGE_KEYS.RETURNS,
+            STORAGE_KEYS.CATEGORIES
         ].forEach(k => {
             this._persistToAndroidBridge(k, localStorage.getItem(k));
         });
@@ -756,22 +777,8 @@ class StoreManager {
     }
 
     getProducts() {
-        let products = this._get(STORAGE_KEYS.PRODUCTS) || [];
-        let migrated = false;
-        products = products.map(p => {
-            if (p.category === 'Dekorativ panellar' || p.category === 'decorative') {
-                p.category = 'Dekorativ Plast 25 sm';
-                migrated = true;
-            } else if (p.category === 'PVX panellar' || p.category === 'pvc' || p.category === 'Aksessuarlar va profillar') {
-                p.category = 'PVC Panels';
-                migrated = true;
-            }
-            return p;
-        });
-        if (migrated) {
-            this._set(STORAGE_KEYS.PRODUCTS, products);
-        }
-        return products;
+        const products = this._get(STORAGE_KEYS.PRODUCTS);
+        return Array.isArray(products) ? products : [];
     }
 
     getProductById(id) {
@@ -825,7 +832,14 @@ class StoreManager {
         const newProduct = {
             id: productData.id || this._generateId('PNL'),
             name: productData.name || '',
-            category: productData.category || 'Dekorativ Plast 25 sm',
+            category: (() => {
+                const rawCat = this.normalizeCategoryName(productData.category);
+                if (!rawCat) return '';
+                const existingCat = this.findCategoryByName(rawCat);
+                if (existingCat) return existingCat.name;
+                const created = this.addCategory(rawCat);
+                return created ? created.name : rawCat;
+            })(),
             model: productData.model || '',
             barcode: productData.barcode || '',
             color: productData.color || '',
@@ -886,6 +900,21 @@ class StoreManager {
         const nextPriceUnit = (updates.priceUnit || updates.unit)
             ? ((updates.priceUnit || updates.unit) === 'm²' ? 'm²' : 'dona')
             : (existing.priceUnit || existing.unit || 'dona');
+
+        if (updates.category !== undefined) {
+            const rawCat = this.normalizeCategoryName(updates.category);
+            if (!rawCat) {
+                updates = { ...updates, category: '' };
+            } else {
+                const existingCat = this.findCategoryByName(rawCat);
+                if (existingCat) {
+                    updates = { ...updates, category: existingCat.name };
+                } else {
+                    const created = this.addCategory(rawCat);
+                    updates = { ...updates, category: created ? created.name : rawCat };
+                }
+            }
+        }
 
         products[index] = {
             ...existing,
@@ -1002,92 +1031,509 @@ class StoreManager {
     }
 
     // ==========================================
-    // KATEGORIYALAR (CATEGORIES)
+    // KATEGORIYALAR (TO'LIQ FOYDALANUVCHI BOSHQARADIGAN YAGONA MANBA)
     // ==========================================
+    normalizeCategoryName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ');
+    }
+
+    normalizeCategoryKey(name) {
+        return this.normalizeCategoryName(name)
+            .replace(/[‘’ʼ`´]/g, "'")
+            .toLowerCase();
+    }
+
+    isSameCategory(a, b) {
+        const ka = this.normalizeCategoryKey(a);
+        const kb = this.normalizeCategoryKey(b);
+        return Boolean(ka && kb && ka === kb);
+    }
+
+    getNextCategoryColor() {
+        const cats = this.getCategories();
+        const used = new Set(cats.map(c => String(c.color || '').toLowerCase()));
+        const unused = CATEGORY_COLOR_PALETTE.find(col => !used.has(col.toLowerCase()));
+        return unused || CATEGORY_COLOR_PALETTE[cats.length % CATEGORY_COLOR_PALETTE.length];
+    }
+
+    migrateUserCategoriesV1() {
+        try {
+            if (this._getRaw(STORAGE_KEYS.MIGRATION_USER_CATEGORIES) === '1') return null;
+
+            const rawCatsStr = this._getRaw(STORAGE_KEYS.CATEGORIES);
+            const rawProdsStr = this._getRaw(STORAGE_KEYS.PRODUCTS);
+
+            // O'zgartirishdan oldin ma'lumotlarning to'liq zaxira nusxasini saqlash
+            if (!this._getRaw(STORAGE_KEYS.BACKUP_PRE_USER_CATEGORIES)) {
+                const backupPayload = JSON.stringify({
+                    backedUpAt: new Date().toISOString(),
+                    categoriesRaw: rawCatsStr || '[]',
+                    productsRaw: rawProdsStr || '[]'
+                });
+                this._setRaw(STORAGE_KEYS.BACKUP_PRE_USER_CATEGORIES, backupPayload);
+            }
+
+            const products = this.getProducts();
+            const stored = this._get(STORAGE_KEYS.CATEGORIES);
+
+            // Hozir mahsuloti bor barcha kategoriyalarni aniqlash
+            const usedKeys = new Set();
+            products.forEach(p => {
+                if (!p) return;
+                const clean = this.normalizeCategoryName(p.category);
+                if (clean) {
+                    usedKeys.add(this.normalizeCategoryKey(clean));
+                }
+            });
+
+            const finalMap = new Map();
+
+            // 1. Oldin saqlangan kategoriyalardan: foydalanuvchi o'zi yaratganlarini VA mahsuloti borlarini olib qolamiz
+            if (Array.isArray(stored)) {
+                stored.forEach((c, idx) => {
+                    const name = this.normalizeCategoryName(typeof c === 'string' ? c : (c && c.name));
+                    if (!name) return;
+                    const key = this.normalizeCategoryKey(name);
+                    if (finalMap.has(key)) return;
+                    const isLegacyDefault = LEGACY_SEEDED_CATEGORY_KEYS.has(key);
+                    if (!isLegacyDefault || usedKeys.has(key)) {
+                        const color = (typeof c === 'object' && c && c.color)
+                            ? c.color
+                            : CATEGORY_COLOR_PALETTE[idx % CATEGORY_COLOR_PALETTE.length];
+                        finalMap.set(key, { name, color });
+                    }
+                });
+            }
+
+            // 2. Mahsulotlarda ishlatilgan har qanday kategoriya yo'qolib qolmasligini kafolatlash
+            let productsTouched = false;
+            products.forEach(p => {
+                if (!p) return;
+                const clean = this.normalizeCategoryName(p.category);
+                if (!clean) {
+                    if (p.category !== '') {
+                        p.category = '';
+                        productsTouched = true;
+                    }
+                    return;
+                }
+                const key = this.normalizeCategoryKey(clean);
+                if (!finalMap.has(key)) {
+                    finalMap.set(key, {
+                        name: clean,
+                        color: CATEGORY_COLOR_PALETTE[finalMap.size % CATEGORY_COLOR_PALETTE.length]
+                    });
+                }
+                const canonical = finalMap.get(key).name;
+                if (p.category !== canonical) {
+                    p.category = canonical;
+                    productsTouched = true;
+                }
+            });
+
+            if (productsTouched) {
+                this._set(STORAGE_KEYS.PRODUCTS, products);
+            }
+
+            const finalCategories = Array.from(finalMap.values());
+            this._set(STORAGE_KEYS.CATEGORIES, finalCategories);
+            this._setRaw(STORAGE_KEYS.MIGRATION_USER_CATEGORIES, '1');
+            return finalCategories;
+        } catch (err) {
+            console.warn('migrateUserCategoriesV1 warning:', err);
+            return null;
+        }
+    }
+
     getCategories() {
         const stored = this._get(STORAGE_KEYS.CATEGORIES);
-        const palette = ['#2563eb', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#14b8a6', '#6366f1'];
+        if (!Array.isArray(stored) || stored.length === 0) {
+            return [];
+        }
         const map = new Map();
-
-        const baseList = (Array.isArray(stored) && stored.length > 0) ? stored : DEFAULT_CATEGORIES;
-        baseList.forEach((c, idx) => {
-            const name = typeof c === 'string' ? c.trim() : String((c && c.name) || '').trim();
-            if (!name || map.has(name)) return;
-            const color = (typeof c === 'object' && c && c.color) ? c.color : palette[idx % palette.length];
-            map.set(name, { name, color });
+        stored.forEach((c, idx) => {
+            const name = this.normalizeCategoryName(typeof c === 'string' ? c : (c && c.name));
+            if (!name) return;
+            const key = this.normalizeCategoryKey(name);
+            if (map.has(key)) return;
+            const color = (typeof c === 'object' && c && c.color)
+                ? c.color
+                : CATEGORY_COLOR_PALETTE[idx % CATEGORY_COLOR_PALETTE.length];
+            map.set(key, { name, color });
         });
-
-        const products = this.getProducts();
-        products.forEach((p) => {
-            const name = String(p.category || '').trim();
-            if (name && !map.has(name)) {
-                map.set(name, { name, color: palette[map.size % palette.length] });
-            }
-        });
-
         return Array.from(map.values());
     }
 
-    saveCategories(list) {
-        const clean = (Array.isArray(list) ? list : [])
-            .map(c => ({ name: String((c && c.name) || '').trim(), color: (c && c.color) || '#2563eb' }))
-            .filter(c => c.name);
+    findCategoryByName(name) {
+        const key = this.normalizeCategoryKey(name);
+        if (!key) return null;
+        return this.getCategories().find(c => this.normalizeCategoryKey(c.name) === key) || null;
+    }
+
+    validateCategoryName(rawName, excludeOldName = null) {
+        const cleanName = this.normalizeCategoryName(rawName);
+        if (!cleanName) {
+            return {
+                valid: false,
+                reason: 'empty',
+                message: "Kategoriya nomini kiriting!"
+            };
+        }
+        const key = this.normalizeCategoryKey(cleanName);
+        if (key === 'kategoriyasiz') {
+            return {
+                valid: false,
+                reason: 'reserved',
+                message: '"Kategoriyasiz" tizim holati hisoblanadi — boshqa nom kiriting!'
+            };
+        }
+        const excludeKey = excludeOldName ? this.normalizeCategoryKey(excludeOldName) : null;
+        const conflict = this.getCategories().find(c => {
+            const ck = this.normalizeCategoryKey(c.name);
+            return ck === key && ck !== excludeKey;
+        });
+        if (conflict) {
+            return {
+                valid: false,
+                reason: 'duplicate',
+                existing: conflict,
+                message: `"${conflict.name}" nomli kategoriya allaqachon mavjud!`
+            };
+        }
+        return { valid: true, cleanName, key };
+    }
+
+    _emitCategoriesUpdated(categories) {
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            try {
+                window.dispatchEvent(new CustomEvent('bazzar:categories-updated', {
+                    detail: { categories }
+                }));
+            } catch (e) {}
+        }
+    }
+
+    saveCategories(list, { skipCloudPush = false } = {}) {
+        const map = new Map();
+        (Array.isArray(list) ? list : []).forEach((c, idx) => {
+            const name = this.normalizeCategoryName(typeof c === 'string' ? c : (c && c.name));
+            if (!name) return;
+            const key = this.normalizeCategoryKey(name);
+            if (map.has(key)) return;
+            const color = (typeof c === 'object' && c && c.color)
+                ? c.color
+                : CATEGORY_COLOR_PALETTE[idx % CATEGORY_COLOR_PALETTE.length];
+            map.set(key, { name, color });
+        });
+        const clean = Array.from(map.values());
         this._set(STORAGE_KEYS.CATEGORIES, clean);
+
+        const activeStoreId = this._getActiveAuthStoreId();
+        if (activeStoreId) {
+            this._set(`bozor_categories_store_${activeStoreId}`, clean);
+            if (!skipCloudPush) {
+                this._setRaw(`bozor_categories_dirty_${activeStoreId}`, '1');
+                this._pushCategoriesToCloud(activeStoreId, clean);
+            }
+        }
+
+        this._emitCategoriesUpdated(clean);
         return clean;
     }
 
-    addCategory(name, color = '#2563eb') {
-        const trimmed = String(name || '').trim();
-        if (!trimmed) return null;
+    addCategory(name, color = null) {
+        const check = this.validateCategoryName(name);
+        if (!check.valid) return null;
         const cats = this.getCategories();
-        const exists = cats.find(c => c.name.toLowerCase() === trimmed.toLowerCase());
-        if (exists) {
-            exists.color = color || exists.color;
-            this.saveCategories(cats);
-            return exists;
-        }
-        const entry = { name: trimmed, color: color || '#2563eb' };
+        const chosenColor = color || this.getNextCategoryColor();
+        const entry = { name: check.cleanName, color: chosenColor };
         cats.push(entry);
         this.saveCategories(cats);
         return entry;
     }
-
     renameCategory(oldName, newName, newColor = null) {
-        const cleanNew = String(newName || '').trim();
-        if (!oldName || !cleanNew) return false;
-        const cats = this.getCategories();
-        const target = cats.find(c => c.name === oldName);
-        if (target) {
-            target.name = cleanNew;
-            if (newColor) target.color = newColor;
-        } else {
-            cats.push({ name: cleanNew, color: newColor || '#2563eb' });
+        if (!this.normalizeCategoryName(oldName)) {
+            return { ok: false, reason: 'invalid_old', message: "Eski kategoriya topilmadi!" };
         }
+        const check = this.validateCategoryName(newName, oldName);
+        if (!check.valid) {
+            return { ok: false, reason: check.reason, message: check.message };
+        }
+
+        const cats = this.getCategories();
+        const target = cats.find(c => this.isSameCategory(c.name, oldName));
+        if (!target) {
+            return { ok: false, reason: 'not_found', message: "Kategoriya topilmadi!" };
+        }
+
+        const prevCanonical = target.name;
+        target.name = check.cleanName;
+        if (newColor) target.color = newColor;
         this.saveCategories(cats);
 
+        // Barcha bog'langan mahsulotlarda ham kategoriya nomini yangilash
         const products = this.getProducts();
-        let changed = false;
+        let updatedProductsCount = 0;
         products.forEach(p => {
-            if (p.category === oldName) {
-                p.category = cleanNew;
-                changed = true;
+            if (p && this.isSameCategory(p.category, prevCanonical)) {
+                p.category = check.cleanName;
+                updatedProductsCount++;
             }
         });
-        if (changed) this._set(STORAGE_KEYS.PRODUCTS, products);
-        return true;
+        if (updatedProductsCount > 0) {
+            this._set(STORAGE_KEYS.PRODUCTS, products);
+        }
+
+        // Savdolar va vozvratlardagi keshlangan kategoriya nomini ham yangilash (Tahlil uchun)
+        const sales = this.getSales();
+        let salesTouched = false;
+        sales.forEach(s => {
+            (s && Array.isArray(s.items) ? s.items : []).forEach(it => {
+                if (it && this.isSameCategory(it.category, prevCanonical)) {
+                    it.category = check.cleanName;
+                    salesTouched = true;
+                }
+            });
+        });
+        if (salesTouched) this._set(STORAGE_KEYS.SALES, sales);
+
+        const returns = this.getReturns();
+        let returnsTouched = false;
+        returns.forEach(r => {
+            (r && Array.isArray(r.items) ? r.items : []).forEach(it => {
+                if (it && this.isSameCategory(it.category, prevCanonical)) {
+                    it.category = check.cleanName;
+                    returnsTouched = true;
+                }
+            });
+        });
+        if (returnsTouched) this._set(STORAGE_KEYS.RETURNS, returns);
+
+        return {
+            ok: true,
+            oldName: prevCanonical,
+            newName: check.cleanName,
+            updatedProductsCount
+        };
     }
 
-    deleteCategory(name) {
-        if (!name) return false;
-        const cats = this.getCategories().filter(c => c.name !== name);
-        this.saveCategories(cats);
-        return true;
+    deleteCategory(name, options = {}) {
+        const cleanTarget = this.normalizeCategoryName(name);
+        if (!cleanTarget) return { ok: false, message: "Kategoriya tanlanmagan!" };
+
+        const action = options.action === 'move' ? 'move' : 'uncategorize';
+        let moveDestName = '';
+
+        const products = this.getProducts();
+        const affected = products.filter(p => p && this.isSameCategory(p.category, cleanTarget));
+
+        if (affected.length > 0) {
+            if (action === 'move') {
+                const destCat = this.findCategoryByName(options.targetCategory);
+                if (!destCat || this.isSameCategory(destCat.name, cleanTarget)) {
+                    return { ok: false, message: "Ko'chirish uchun boshqa kategoriyani tanlang!" };
+                }
+                moveDestName = destCat.name;
+            }
+
+            // Mahsulotlar HECH QACHON o'chmaydi — boshqa kategoriyaga ko'chiriladi yoki "Kategoriyasiz" ('') qoldiriladi
+            products.forEach(p => {
+                if (p && this.isSameCategory(p.category, cleanTarget)) {
+                    p.category = action === 'move' ? moveDestName : '';
+                }
+            });
+            this._set(STORAGE_KEYS.PRODUCTS, products);
+        }
+
+        const remainingCats = this.getCategories().filter(c => !this.isSameCategory(c.name, cleanTarget));
+        this.saveCategories(remainingCats);
+
+        return {
+            ok: true,
+            affectedCount: affected.length,
+            action,
+            targetCategory: moveDestName
+        };
     }
 
     getCategoryColor(name) {
-        const cats = this.getCategories();
-        const found = cats.find(c => c.name === name);
+        if (!name) return '#94a3b8';
+        const found = this.findCategoryByName(name);
         return found ? found.color : '#64748b';
+    }
+
+    _getActiveAuthStoreId() {
+        try {
+            if (typeof window !== 'undefined' && window.Auth && typeof window.Auth.isAuthenticated === 'function' && window.Auth.isAuthenticated()) {
+                return window.Auth.getStoreId() || null;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    _getSupabaseClient() {
+        try {
+            if (typeof window !== 'undefined' && window.BazzarSupabase && typeof window.BazzarSupabase.getClient === 'function') {
+                return window.BazzarSupabase.getClient();
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    _initCloudCategorySync() {
+        if (typeof window === 'undefined') return;
+        window.addEventListener('bazzar:auth-ready', () => {
+            const storeId = this._getActiveAuthStoreId();
+            if (storeId) {
+                this.syncCategoriesWithCloud(storeId);
+            }
+        });
+    }
+
+    async _pushCategoriesToCloud(storeId, categoriesList = null) {
+        const sb = this._getSupabaseClient();
+        if (!sb || !storeId) return false;
+        const list = Array.isArray(categoriesList) ? categoriesList : this.getCategories();
+
+        try {
+            const { data: existingRows, error: selErr } = await sb
+                .from('categories')
+                .select('id, name')
+                .eq('store_id', storeId);
+            if (selErr) throw selErr;
+
+            const wantedNames = new Set(list.map(c => c.name));
+            const toDeleteIds = (existingRows || [])
+                .filter(row => !wantedNames.has(row.name))
+                .map(row => row.id);
+
+            if (toDeleteIds.length > 0) {
+                const { error: delErr } = await sb
+                    .from('categories')
+                    .delete()
+                    .in('id', toDeleteIds);
+                if (delErr) throw delErr;
+            }
+
+            if (list.length > 0) {
+                const payload = list.map((c, idx) => ({
+                    store_id: storeId,
+                    name: c.name,
+                    color: c.color || '#2563eb',
+                    sort_order: idx + 1
+                }));
+                const { error: upErr } = await sb
+                    .from('categories')
+                    .upsert(payload, { onConflict: 'store_id,name' });
+                if (upErr) throw upErr;
+            }
+
+            this._setRaw(`bozor_categories_dirty_${storeId}`, '0');
+            this._setRaw(`bozor_categories_synced_${storeId}`, '1');
+            return true;
+        } catch (err) {
+            console.warn('Cloud categories push warning:', err);
+            return false;
+        }
+    }
+
+    async syncCategoriesWithCloud(storeId) {
+        if (!storeId) return;
+        const prevStoreId = this._getRaw(STORAGE_KEYS.ACTIVE_STORE_ID);
+        const isStoreSwitch = Boolean(prevStoreId && prevStoreId !== storeId);
+        const isBrandNewStore = Boolean(typeof window !== 'undefined' && window.Auth && window.Auth.createdStoreName);
+        this._setRaw(STORAGE_KEYS.ACTIVE_STORE_ID, storeId);
+
+        if (isStoreSwitch || isBrandNewStore) {
+            const scopedRaw = this._getRaw(`bozor_categories_store_${storeId}`);
+            let scopedCats = [];
+            if (scopedRaw && !isBrandNewStore) {
+                try {
+                    const parsed = JSON.parse(scopedRaw);
+                    if (Array.isArray(parsed)) scopedCats = parsed;
+                } catch (e) {}
+            }
+            this.saveCategories(scopedCats, { skipCloudPush: true });
+            this._refreshCategoryViews();
+        }
+
+        const sb = this._getSupabaseClient();
+        if (!sb) return;
+
+        const isDirty = this._getRaw(`bozor_categories_dirty_${storeId}`) === '1';
+        if (isDirty) {
+            await this._pushCategoriesToCloud(storeId);
+            return;
+        }
+
+        try {
+            const { data: cloudRows, error } = await sb
+                .from('categories')
+                .select('name, color, sort_order')
+                .eq('store_id', storeId)
+                .order('sort_order', { ascending: true })
+                .order('created_at', { ascending: true });
+            if (error) throw error;
+
+            const cloudCats = (cloudRows || []).map((r, idx) => ({
+                name: this.normalizeCategoryName(r.name),
+                color: r.color || CATEGORY_COLOR_PALETTE[idx % CATEGORY_COLOR_PALETTE.length]
+            })).filter(c => c.name);
+
+            const alreadySynced = this._getRaw(`bozor_categories_synced_${storeId}`) === '1';
+
+            if (!alreadySynced && !isStoreSwitch && !isBrandNewStore) {
+                const mergedMap = new Map();
+                cloudCats.forEach(c => mergedMap.set(this.normalizeCategoryKey(c.name), c));
+                this.getCategories().forEach(c => {
+                    const k = this.normalizeCategoryKey(c.name);
+                    if (!mergedMap.has(k)) mergedMap.set(k, c);
+                });
+                const merged = Array.from(mergedMap.values());
+                this.saveCategories(merged, { skipCloudPush: true });
+                await this._pushCategoriesToCloud(storeId, merged);
+                this._refreshCategoryViews();
+                return;
+            }
+
+            const finalMap = new Map();
+            cloudCats.forEach(c => finalMap.set(this.normalizeCategoryKey(c.name), c));
+            if (!isStoreSwitch && !isBrandNewStore) {
+                this.getProducts().forEach(p => {
+                    const pCat = this.normalizeCategoryName(p && p.category);
+                    if (!pCat) return;
+                    const k = this.normalizeCategoryKey(pCat);
+                    if (!finalMap.has(k)) {
+                        finalMap.set(k, {
+                            name: pCat,
+                            color: CATEGORY_COLOR_PALETTE[finalMap.size % CATEGORY_COLOR_PALETTE.length]
+                        });
+                    }
+                });
+            }
+
+            const nextList = Array.from(finalMap.values());
+            const prevJson = JSON.stringify(this.getCategories());
+            this.saveCategories(nextList, { skipCloudPush: true });
+            this._setRaw(`bozor_categories_synced_${storeId}`, '1');
+            if (JSON.stringify(nextList) !== prevJson) {
+                this._refreshCategoryViews();
+            }
+        } catch (err) {
+            console.warn('Cloud categories sync warning:', err);
+        }
+    }
+
+    _refreshCategoryViews() {
+        if (typeof window === 'undefined') return;
+        try {
+            if (window.ProductsModule && window.App && window.App.currentView === 'products') {
+                window.ProductsModule.render();
+            }
+            if (window.POSModule && window.App && window.App.currentView === 'pos') {
+                window.POSModule.render();
+            }
+        } catch (e) {}
     }
 
 
@@ -2149,6 +2595,7 @@ class StoreManager {
             exportedAt: new Date().toISOString(),
             receiptCounter: this.getReceiptCounter(),
             settings: this.getSettings(),
+            categories: this.getCategories(),
             products: this.getProducts(),
             sales: this.getSales(),
             customers: this.getCustomers(),
@@ -2167,6 +2614,20 @@ class StoreManager {
 
         if (importedData.settings) this._set(STORAGE_KEYS.SETTINGS, importedData.settings);
         if (Array.isArray(importedData.products)) this._set(STORAGE_KEYS.PRODUCTS, importedData.products);
+        {
+            const importedCats = Array.isArray(importedData.categories) ? [...importedData.categories] : [];
+            const prods = Array.isArray(importedData.products) ? importedData.products : this.getProducts();
+            const catKeys = new Set(importedCats.map(c => this.normalizeCategoryKey(typeof c === 'string' ? c : (c && c.name))).filter(Boolean));
+            prods.forEach(p => {
+                const cName = this.normalizeCategoryName(p && p.category);
+                const cKey = this.normalizeCategoryKey(cName);
+                if (cName && cKey && !catKeys.has(cKey)) {
+                    catKeys.add(cKey);
+                    importedCats.push({ name: cName, color: CATEGORY_COLOR_PALETTE[importedCats.length % CATEGORY_COLOR_PALETTE.length] });
+                }
+            });
+            this.saveCategories(importedCats);
+        }
         if (Array.isArray(importedData.sales)) this._set(STORAGE_KEYS.SALES, importedData.sales);
         if (Array.isArray(importedData.customers)) this._set(STORAGE_KEYS.CUSTOMERS, importedData.customers);
         if (Array.isArray(importedData.suppliers)) this._set(STORAGE_KEYS.SUPPLIERS, importedData.suppliers);
@@ -2204,6 +2665,7 @@ class StoreManager {
         localStorage.removeItem(STORAGE_KEYS.DEBTS);
         localStorage.removeItem(STORAGE_KEYS.DEBT_PAYMENTS);
         localStorage.removeItem(STORAGE_KEYS.RETURNS);
+        localStorage.removeItem(STORAGE_KEYS.CATEGORIES);
         localStorage.removeItem(STORAGE_KEYS.RECEIPT_COUNTER);
         localStorage.removeItem(STORAGE_KEYS.INITIALIZED);
         localStorage.removeItem(STORAGE_KEYS.MIGRATION_V2);
@@ -2231,7 +2693,7 @@ if (typeof window !== 'undefined') {
     const originalSet = StoreManager.prototype._set;
     StoreManager.prototype._set = function(key, data) {
         const result = originalSet.call(this, key, data);
-        if (key === STORAGE_KEYS.PRODUCTS) {
+        if (key === STORAGE_KEYS.PRODUCTS || key === STORAGE_KEYS.CATEGORIES) {
             this.notify();
         }
         return result;
@@ -2239,7 +2701,7 @@ if (typeof window !== 'undefined') {
 
     // Listen to changes from other tabs (admin <-> public)
     window.addEventListener('storage', (e) => {
-        if (e.key === STORAGE_KEYS.PRODUCTS) {
+        if (e.key === STORAGE_KEYS.PRODUCTS || e.key === STORAGE_KEYS.CATEGORIES) {
             if (window.Store) window.Store.notify();
         }
     });

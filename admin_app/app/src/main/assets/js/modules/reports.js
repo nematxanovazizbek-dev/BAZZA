@@ -270,7 +270,7 @@ const ReportsModule = {
                                     <tr>
                                         <td data-label="Mahsulot">
                                             <strong style="color: var(--text-main);">${Utils.escapeHtml(p.name)}</strong><br>
-                                            <small style="color: var(--text-muted);">${Utils.escapeHtml(p.category)}</small>
+                                            <small style="color: var(--text-muted);">${Utils.escapeHtml(p.category || 'Kategoriyasiz')}</small>
                                         </td>
                                         <td data-label="Sotilgan Soni">
                                             <span class="badge badge-info">${p.quantity} ${Utils.escapeHtml(p.unit)}</span>
@@ -366,10 +366,12 @@ const ReportsModule = {
         filteredSales.forEach(sale => {
             (sale.items || []).forEach(item => {
                 if (!prodMap[item.productId]) {
+                    const liveProd = Store.getProductById(item.productId);
+                    const resolvedCat = liveProd ? (liveProd.category || '') : (item.category || '');
                     prodMap[item.productId] = {
                         id: item.productId,
-                        name: item.productName,
-                        category: item.category || '',
+                        name: liveProd ? (liveProd.name || item.productName) : item.productName,
+                        category: resolvedCat,
                         unit: item.unit || 'dona',
                         quantity: 0,
                         revenue: 0,
