@@ -692,7 +692,8 @@ const POSModule = {
             }
         } catch (error) {
             console.error("Savdoni yakunlash xatosi:", error);
-            Utils.showToast("Savdoni saqlashda xatolik yuz berdi.", "error");
+            const errMsg = (error && error.message) ? error.message : "Savdoni saqlashda xatolik yuz berdi.";
+            Utils.showToast(errMsg, "error", 5500);
             if (btn) {
                 btn.disabled = false;
                 btn.style.opacity = '1';

@@ -1657,18 +1657,29 @@ const ProductsModule = {
 
         try {
             const result = await Utils.compressImageFile(file);
-            document.getElementById('prodFormImage').value = result.dataUrl;
-            this.updateImagePreview(result.dataUrl);
+            let finalImageUrl = result.dataUrl;
+            if (window.BazzarSupabase && typeof window.BazzarSupabase.uploadImage === 'function' && window.Auth && Auth.isAuthenticated()) {
+                if (fileNameEl) {
+                    fileNameEl.innerHTML = `<span style="color:var(--primary)">Bulutga yuklanmoqda... ⏳</span>`;
+                }
+                finalImageUrl = await window.BazzarSupabase.uploadImage(result.dataUrl, 'products', file.name);
+            }
+            document.getElementById('prodFormImage').value = finalImageUrl;
+            this.updateImagePreview(finalImageUrl);
 
             if (fileNameEl) {
                 fileNameEl.innerHTML = `<span style="color:var(--success)">✅ Yuklandi: ${file.name}</span>`;
             }
 
-            Utils.showToast("Rasm muvaffaqiyatli yuklandi!", "success");
+            Utils.showToast("Rasm Supabase Storage'ga muvaffaqiyatli yuklandi!", "success");
         } catch (error) {
             console.error('Image upload failed:', error);
-            Utils.showToast("Rasmni yuklashda xatolik yuz berdi. Qaytadan urunib ko'ring.", "error");
-            if (fileNameEl) fileNameEl.textContent = 'Xatolik yuz berdi.';
+            const msg = (window.BazzarSupabase && window.BazzarSupabase.formatError)
+                ? window.BazzarSupabase.formatError(error, "Rasmni yuklashda xatolik yuz berdi.")
+                : (error && error.message ? error.message : "Rasmni yuklashda xatolik yuz berdi.");
+            Utils.showToast(msg, "error", 5000);
+            if (fileNameEl) fileNameEl.textContent = 'Yuklash amalga oshmadi.';
+            event.target.value = '';
         }
     },
 

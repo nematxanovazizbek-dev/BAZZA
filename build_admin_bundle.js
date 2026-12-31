@@ -23,6 +23,7 @@ const jsFiles = [
     'supabase.js',
     'utils.js',
     'store.js',
+    'cloud-sync.js',
     'auth.js',
     'notifications.js',
     'modules/dashboard.js',

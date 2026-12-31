@@ -125,6 +125,9 @@ const App = {
         this.updateNetworkStatus();
 
         try {
+            if (window.Store && typeof Store.syncAllFromCloud === 'function') {
+                await Store.syncAllFromCloud(null, { silent: false });
+            }
             if (navigator.onLine !== false && window.Store && typeof Store.syncUsdRateFromChannel === 'function') {
                 await Store.syncUsdRateFromChannel({ silent: true });
             }

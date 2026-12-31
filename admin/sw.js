@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bazzar-admin-v2.3.4';
+const CACHE_NAME = 'bazzar-admin-v2.3.5';
 
 const PRECACHE_URLS = [
   './',
@@ -28,13 +28,14 @@ const PRECACHE_URLS = [
   './js/chart.umd.min.js',
   './js/supabase.min.js',
   './js/i18n.js?v=2.3.4',
-  './js/supabase.js?v=2.3.4',
+  './js/supabase.js?v=2.3.5',
   './js/utils.js?v=2.3.4',
   './js/store.js?v=2.3.4',
+  './js/cloud-sync.js?v=2.3.5',
   './js/auth.js?v=2.3.4',
   './js/notifications.js?v=2.3.4',
   './js/modules/dashboard.js?v=2.3.4',
-  './js/modules/products.js?v=2.3.4',
+  './js/modules/products.js?v=2.3.5',
   './js/modules/sales.js?v=2.3.4',
   './js/modules/customers.js?v=2.3.4',
   './js/modules/debts.js?v=2.3.4',
@@ -42,9 +43,9 @@ const PRECACHE_URLS = [
   './js/modules/suppliers.js?v=2.3.4',
   './js/modules/expenses.js?v=2.3.4',
   './js/modules/reports.js?v=2.3.4',
-  './js/modules/settings.js?v=2.3.4',
-  './js/modules/pos.js?v=2.3.4',
-  './js/app.js?v=2.3.4'
+  './js/modules/settings.js?v=2.3.5',
+  './js/modules/pos.js?v=2.3.5',
+  './js/app.js?v=2.3.5'
 ];
 
 self.addEventListener('install', (event) => {

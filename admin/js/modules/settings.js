@@ -7,7 +7,7 @@
  */
 
 const SettingsModule = {
-    APP_VERSION: 'v2.3.4',
+    APP_VERSION: 'v2.3.5',
     activeDesktopSection: 'store',
 
     init() {
@@ -400,6 +400,53 @@ const SettingsModule = {
                             </div>
                         </div>
                     </div>
+
+                    <div>
+                        <div class="set-group-label">ZAXIRA NUSXA</div>
+                        <div class="set-group-card">
+                            <button type="button" class="set-row is-clickable" onclick="SettingsModule.exportData()">
+                                <div class="set-row-left">
+                                    <span class="set-ico tone-green">${this._icons.backup}</span>
+                                    <div class="set-row-text">
+                                        <div class="set-row-title">Zaxira yuklab olish (JSON)</div>
+                                        <div class="set-row-sub">Barcha mahsulot, savdo, mijoz va qarzlarni saqlash</div>
+                                    </div>
+                                </div>
+                                <span class="set-chevron">›</span>
+                            </button>
+                            <input type="file" id="backupJsonFileInputMobSettings" accept=".json,application/json" style="display:none;" onchange="SettingsModule.handleFileImport(event)">
+                            <button type="button" class="set-row is-clickable" onclick="document.getElementById('backupJsonFileInputMobSettings').click()">
+                                <div class="set-row-left">
+                                    <span class="set-ico tone-blue">${this._icons.backup}</span>
+                                    <div class="set-row-text">
+                                        <div class="set-row-title">Zaxiradan tiklash</div>
+                                        <div class="set-row-sub">Avval yuklab olingan JSON fayldan tiklash</div>
+                                    </div>
+                                </div>
+                                <span class="set-chevron">›</span>
+                            </button>
+                            <button type="button" class="set-row is-clickable" onclick="SettingsModule.migrateLocalToCloud()">
+                                <div class="set-row-left">
+                                    <span class="set-ico tone-purple">${this._icons.backup}</span>
+                                    <div class="set-row-text">
+                                        <div class="set-row-title">Lokal ma'lumotlarni bulutga ko'chirish</div>
+                                        <div class="set-row-sub">1 martalik ko'chirish (takror yozilmaydi, eskisi o'chmaydi)</div>
+                                    </div>
+                                </div>
+                                <span class="set-chevron">›</span>
+                            </button>
+                            <button type="button" class="set-row is-clickable" onclick="SettingsModule.syncNowFromCloud()">
+                                <div class="set-row-left">
+                                    <span class="set-ico tone-cyan">${this._icons.globe}</span>
+                                    <div class="set-row-text">
+                                        <div class="set-row-title">Bulutdan yangilash (Sinxronlash)</div>
+                                        <div class="set-row-sub">Telefon va noutbukdagi oxirgi ma'lumotlarni tortish</div>
+                                    </div>
+                                </div>
+                                <span class="set-chevron">›</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 2. DESKTOP 2-USTUNLI SOZLAMALAR (>= 1024px) -->
@@ -642,19 +689,39 @@ const SettingsModule = {
                                     <div class="set-row-left">
                                         <span class="set-ico tone-green">${this._icons.backup}</span>
                                         <div class="set-row-text">
-                                            <div class="set-row-title">Zaxira nusxani yuklab olish (Export JSON)</div>
-                                            <div class="set-row-sub">Mahsulotlar, savdolar, mijozlar va qarzlar</div>
+                                            <div class="set-row-title">Zaxira yuklab olish (JSON)</div>
+                                            <div class="set-row-sub">Mahsulotlar, savdolar, mijozlar, qarzlar va sozlamalar</div>
                                         </div>
                                     </div>
                                     <span class="set-chevron">›</span>
                                 </button>
-                                <input type="file" id="backupJsonFileInput" accept=".json" style="display:none;" onchange="SettingsModule.handleFileImport(event)">
+                                <input type="file" id="backupJsonFileInput" accept=".json,application/json" style="display:none;" onchange="SettingsModule.handleFileImport(event)">
                                 <button type="button" class="set-row is-clickable" onclick="document.getElementById('backupJsonFileInput').click()">
                                     <div class="set-row-left">
                                         <span class="set-ico tone-blue">${this._icons.backup}</span>
                                         <div class="set-row-text">
-                                            <div class="set-row-title">Zaxira JSON faylini yuklash (Import)</div>
+                                            <div class="set-row-title">Zaxiradan tiklash</div>
                                             <div class="set-row-sub">Avvalgi nusxadan ma'lumotlarni tiklash</div>
+                                        </div>
+                                    </div>
+                                    <span class="set-chevron">›</span>
+                                </button>
+                                <button type="button" class="set-row is-clickable" onclick="SettingsModule.migrateLocalToCloud()">
+                                    <div class="set-row-left">
+                                        <span class="set-ico tone-purple">${this._icons.backup}</span>
+                                        <div class="set-row-text">
+                                            <div class="set-row-title">Lokal ma'lumotlarni bulutga ko'chirish (1 marta)</div>
+                                            <div class="set-row-sub">localStorage ma'lumotlarini Supabase'ga xavfsiz o'tkazish (takror yozilmaydi, eskisi o'chmaydi)</div>
+                                        </div>
+                                    </div>
+                                    <span class="set-chevron">›</span>
+                                </button>
+                                <button type="button" class="set-row is-clickable" onclick="SettingsModule.syncNowFromCloud()">
+                                    <div class="set-row-left">
+                                        <span class="set-ico tone-cyan">${this._icons.globe}</span>
+                                        <div class="set-row-text">
+                                            <div class="set-row-title">Bulutdan yangilash (Sinxronlash)</div>
+                                            <div class="set-row-sub">Supabase bazasidagi eng so'nggi ma'lumotlarni yuklash</div>
                                         </div>
                                     </div>
                                     <span class="set-chevron">›</span>
@@ -979,9 +1046,11 @@ const SettingsModule = {
             'Zaxira nusxa (Backup / Restore)',
             `
                 <div style="display:flex;flex-direction:column;gap:10px;">
-                    <input type="file" id="backupJsonFileInputMob" accept=".json" style="display:none;" onchange="SettingsModule.handleFileImport(event)">
-                    <button type="button" class="btn btn-success" style="width:100%;" onclick="SettingsModule.exportData()">Zaxira nusxani yuklab olish (JSON)</button>
-                    <button type="button" class="btn btn-outline-primary" style="width:100%;" onclick="document.getElementById('backupJsonFileInputMob').click()">Zaxira faylini yuklash (Import)</button>
+                    <input type="file" id="backupJsonFileInputMob" accept=".json,application/json" style="display:none;" onchange="SettingsModule.handleFileImport(event)">
+                    <button type="button" class="btn btn-success" style="width:100%;" onclick="SettingsModule.exportData()">Zaxira yuklab olish (JSON)</button>
+                    <button type="button" class="btn btn-outline-primary" style="width:100%;" onclick="document.getElementById('backupJsonFileInputMob').click()">Zaxiradan tiklash</button>
+                    <button type="button" class="btn btn-primary" style="width:100%;" onclick="SettingsModule.migrateLocalToCloud()">Lokal ma'lumotlarni bulutga ko'chirish</button>
+                    <button type="button" class="btn btn-outline" style="width:100%;" onclick="SettingsModule.syncNowFromCloud()">Bulutdan yangilash (Sinxronlash)</button>
                     <button type="button" class="btn btn-outline" style="width:100%;" onclick="SettingsModule.resetToDemoData()">Namunaviy ma'lumotlarni tiklash</button>
                     <button type="button" class="btn btn-danger" style="width:100%;" onclick="SettingsModule.clearAllDatabase()">Barcha ma'lumotlarni tozalash</button>
                 </div>
@@ -1162,15 +1231,23 @@ const SettingsModule = {
         if (!file) return;
         try {
             const result = await Utils.compressImageFile(file, 600, 300, 0.9);
+            let finalLogoUrl = result.dataUrl;
+            if (window.BazzarSupabase && typeof window.BazzarSupabase.uploadImage === 'function' && window.Auth && Auth.isAuthenticated()) {
+                Utils.showToast("Logotip bulutga yuklanmoqda...", "info", 2000);
+                finalLogoUrl = await window.BazzarSupabase.uploadImage(result.dataUrl, 'logos', file.name);
+            }
             const inp = document.getElementById('setCompanyLogo');
-            if (inp) inp.value = result.dataUrl;
+            if (inp) inp.value = finalLogoUrl;
             const preview = document.getElementById('settingsLogoPreview');
-            if (preview) preview.innerHTML = `<img src="${result.dataUrl}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
+            if (preview) preview.innerHTML = `<img src="${finalLogoUrl}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
             const removeBtn = document.getElementById('settingsLogoRemoveBtn');
             if (removeBtn) removeBtn.style.display = 'inline-flex';
-            Utils.showToast("Logotip tanlandi! Saqlash tugmasini bosing.", "info");
+            Utils.showToast("Logotip Supabase Storage'ga yuklandi! Saqlash tugmasini bosing.", "success");
         } catch (err) {
-            Utils.showToast("Logotipni yuklashda xatolik yuz berdi.", "error");
+            const msg = (window.BazzarSupabase && window.BazzarSupabase.formatError)
+                ? window.BazzarSupabase.formatError(err, "Logotipni yuklashda xatolik yuz berdi.")
+                : "Logotipni yuklashda xatolik yuz berdi.";
+            Utils.showToast(msg, "error", 5000);
         }
     },
 
@@ -1189,23 +1266,101 @@ const SettingsModule = {
     // ==========================================
     // ZAXIRA (BACKUP / RESTORE / CLEAR)
     // ==========================================
+    async syncNowFromCloud() {
+        if (!window.Store || typeof Store.syncAllFromCloud !== 'function') {
+            Utils.showToast("Bulut sinxronizatsiya moduli topilmadi.", "error");
+            return;
+        }
+        await Store.syncAllFromCloud(null, { silent: false });
+    },
+
+    migrateLocalToCloud() {
+        if (!window.Auth || !Auth.isAuthenticated()) {
+            Utils.showToast("Avval email va parol bilan tizimga kiring.", "warning", 4000);
+            return;
+        }
+        if (!window.Store || typeof Store.migrateLocalDataToCloud !== 'function') {
+            Utils.showToast("Ko'chirish funksiyasi topilmadi.", "error");
+            return;
+        }
+        const status = Store.getCloudMigrationStatus ? Store.getCloudMigrationStatus() : { migrated: false };
+        const extraNote = status.migrated
+            ? " (Bu do'kon uchun ko'chirish avval ham bajarilgan — qayta bossangiz ham takror yozilmaydi.)"
+            : "";
+
+        Utils.confirmDialog({
+            title: "Lokal ma'lumotlarni bulutga ko'chirish",
+            message: "Qurilmadagi mavjud localStorage ma'lumotlari Supabase bazasiga ko'chiriladi. Takroriy yozuvlar yaratilmaydi va eski lokal ma'lumotlar o'chirilmaydi." + extraNote,
+            confirmText: "Ha, ko'chirish",
+            type: "info",
+            onConfirm: async () => {
+                try {
+                    Utils.showToast("Ma'lumotlar bulutga ko'chirilmoqda...", "info", 3000);
+                    const res = await Store.migrateLocalDataToCloud();
+                    const c = (res && res.counts) || {};
+                    const summary = [
+                        `Kategoriya: ${c.categories || 0}`,
+                        `Mahsulot: ${c.products || 0}`,
+                        `Mijoz: ${c.customers || 0}`,
+                        `Savdo: ${c.sales || 0}`,
+                        `Qarz: ${c.debts || 0}`,
+                        `To'lov: ${c.debtPayments || 0}`,
+                        `Qaytarish: ${c.returns || 0}`,
+                        `Xarajat: ${c.expenses || 0}`
+                    ].join(', ');
+                    Utils.showToast(`Bulutga muvaffaqiyatli ko'chirildi! (${summary})`, "success", 6000);
+                    await Store.syncAllFromCloud(null, { silent: true });
+                } catch (err) {
+                    const msg = (window.BazzarSupabase && window.BazzarSupabase.formatError)
+                        ? window.BazzarSupabase.formatError(err, "Ko'chirishda xatolik yuz berdi.")
+                        : (err && err.message ? err.message : "Ko'chirishda xatolik yuz berdi.");
+                    Utils.showToast(msg, "error", 6000);
+                }
+            }
+        });
+    },
+
     exportData() {
-        const data = Store.exportAllData();
-        const filename = `bozor_dekor_panel_backup_${Utils.getTodayDate()}.json`;
-        Utils.exportToJsonFile(data, filename);
-        Utils.showToast("Zaxira nusxa fayli yuklab olindi!", "success");
+        try {
+            const data = Store.exportAllData();
+            const filename = `bazzar_backup_${Utils.getTodayDate()}.json`;
+            Utils.exportToJsonFile(data, filename);
+            const summary = [
+                `Mahsulot: ${Array.isArray(data.products) ? data.products.length : 0}`,
+                `Savdo: ${Array.isArray(data.sales) ? data.sales.length : 0}`,
+                `Mijoz: ${Array.isArray(data.customers) ? data.customers.length : 0}`,
+                `Qarz: ${Array.isArray(data.debts) ? data.debts.length : 0}`
+            ].join(', ');
+            Utils.showToast(`Zaxira yuklab olindi! (${summary})`, "success", 4500);
+        } catch (err) {
+            Utils.showToast("Zaxira yaratishda xatolik: " + (err && err.message ? err.message : err), "error");
+        }
     },
 
     handleFileImport(event) {
-        const file = event.target.files[0];
+        const input = event && event.target;
+        const file = input && input.files && input.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
             try {
                 const data = JSON.parse(e.target.result);
+                const knownKeys = ['products', 'sales', 'customers', 'suppliers', 'expenses', 'debts', 'debtPayments', 'returns', 'categories', 'settings'];
+                const isValidBackup = data && typeof data === 'object' && !Array.isArray(data) && knownKeys.some(k => Object.prototype.hasOwnProperty.call(data, k));
+                if (!isValidBackup) {
+                    Utils.showToast("Noto'g'ri zaxira fayli! Faqat BAZZAR JSON faylini tanlang.", "error", 4000);
+                    return;
+                }
+                const summary = [
+                    `Mahsulot: ${Array.isArray(data.products) ? data.products.length : 0}`,
+                    `Savdo: ${Array.isArray(data.sales) ? data.sales.length : 0}`,
+                    `Mijoz: ${Array.isArray(data.customers) ? data.customers.length : 0}`,
+                    `Qarz: ${Array.isArray(data.debts) ? data.debts.length : 0}`,
+                    `Xarajat: ${Array.isArray(data.expenses) ? data.expenses.length : 0}`
+                ].join(', ');
                 Utils.confirmDialog({
-                    title: "Zaxirani tiklash",
-                    message: "Ushbu JSON fayldan ma'lumotlar qayta tiklansinmi? Joriy ma'lumotlar o'rniga fayldagilar yoziladi.",
+                    title: "Zaxiradan tiklash",
+                    message: `Ushbu JSON fayldan ma'lumotlar tiklansinmi? (${summary}). Joriy ma'lumotlar o'rniga fayldagilar yoziladi.`,
                     confirmText: "Ha, tiklansin",
                     type: "warning",
                     onConfirm: () => {
@@ -1216,7 +1371,13 @@ const SettingsModule = {
                 });
             } catch (err) {
                 Utils.showToast("Faylni o'qishda xatolik: Noto'g'ri JSON formati!", "error");
+            } finally {
+                if (input) input.value = '';
             }
+        };
+        reader.onerror = () => {
+            if (input) input.value = '';
+            Utils.showToast("Faylni o'qib bo'lmadi!", "error");
         };
         reader.readAsText(file);
     },

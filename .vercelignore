@@ -19,3 +19,5 @@ node_modules
 *.aab
 *.zip
 backup_pre_fixes_*
+
+supabase
