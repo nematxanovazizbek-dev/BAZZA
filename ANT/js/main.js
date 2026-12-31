@@ -675,6 +675,15 @@ UNVERSAL XARID M jamoasi`;
     window.location.hostname === '127.0.0.1';
   if (!isSecureLocal) return;
 
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+
   const register = () => {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {

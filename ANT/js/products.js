@@ -200,3 +200,68 @@ window.ProductService = {
     }
   }
 };
+
+// Supabase sessiyasi mavjud bo'lsa, do'kon katalogini bulutdan yangilash (RLS himoyalangan)
+(async function _syncCatalogFromSupabase() {
+  try {
+    if (!window.BazzarSupabase || typeof window.BazzarSupabase.getClient !== "function") return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    const sb = window.BazzarSupabase.getClient();
+    if (!sb) return;
+    const { data: sessData } = await sb.auth.getSession();
+    const user = sessData && sessData.session && sessData.session.user;
+    if (!user) return;
+
+    const { data: members } = await sb
+      .from("store_members")
+      .select("store_id, stores(usd_rate)")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .limit(1);
+    const member = Array.isArray(members) && members[0];
+    if (!member || !member.store_id) return;
+
+    const storeId = member.store_id;
+    const [catsRes, prodsRes] = await Promise.all([
+      sb.from("categories").select("name, color, sort_order").eq("store_id", storeId).order("sort_order", { ascending: true }),
+      sb.from("products").select("*").eq("store_id", storeId).order("created_at", { ascending: false })
+    ]);
+
+    let changed = false;
+    if (!catsRes.error && Array.isArray(catsRes.data)) {
+      const cats = catsRes.data.map(c => ({ name: normalizeCategory(c.name), color: c.color || "#2563eb" })).filter(c => c.name);
+      localStorage.setItem("bozor_categories", JSON.stringify(cats));
+      changed = true;
+    }
+    if (!prodsRes.error && Array.isArray(prodsRes.data)) {
+      const prods = prodsRes.data.map(r => ({
+        id: r.client_id,
+        name: r.name || "",
+        category: r.category || "",
+        model: r.model || "",
+        size: r.size || "",
+        dimensions: r.size || "",
+        unit: (r.price_unit || r.unit) === "m²" ? "m²" : "dona",
+        priceUnit: (r.price_unit || r.unit) === "m²" ? "m²" : "dona",
+        priceCurrency: (r.price_currency || "UZS").toUpperCase(),
+        sellPriceUsd: Number(r.sell_price_usd) || 0,
+        sellPrice: Number(r.sell_price) || 0,
+        price: Number(r.sell_price) || 0,
+        stock: Number(r.stock) || 0,
+        minStock: Number(r.min_stock ?? 5),
+        isPublished: r.is_published !== false,
+        isArchived: Boolean(r.is_archived),
+        isFeatured: Boolean(r.is_featured),
+        badge: r.badge || "",
+        image: r.image || "default-panel",
+        description: r.description || ""
+      }));
+      localStorage.setItem("bozor_products", JSON.stringify(prods));
+      changed = true;
+    }
+    if (changed) {
+      window.dispatchEvent(new CustomEvent("bazzar:categories-updated"));
+      if (window.Store && typeof window.Store.notify === "function") window.Store.notify();
+    }
+  } catch (e) {}
+})();
