@@ -254,7 +254,7 @@ const ExpensesModule = {
                             <tr>
                                 <td data-label="Xarajat Nomi">
                                     <strong style="color: var(--text-main);">${Utils.escapeHtml(e.title)}</strong>
-                                    ${(e.currency || 'UZS') === 'USD' ? `<span class="badge badge-info" style="margin-left: 4px; font-size: 10px;">$ USD</span>` : ''}
+                                    ${(e.currency || 'UZS') === 'USD' ? `<span class="badge badge-info" style="margin-left: 4px; font-size: 0.625rem;">$ USD</span>` : ''}
                                 </td>
                                 <td data-label="Kategoriya">${this.getCategoryBadge(e.category)}</td>
                                 <td data-label="Summa">

@@ -127,8 +127,8 @@ const ReportsModule = {
                         <img src="${settings.logo || './icons/logo-shaffof.png?v=2.3.0'}" alt="BAZZAR" class="report-brand-logo">
                         <div>
                             <div class="report-brand-title">BAZZAR — Moliyaviy Hisobot</div>
-                            <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">${this.getActivePeriodTitle()}</div>
-                            <div style="font-size: 12.5px; color: var(--text-muted);">Barcha ko'rsatkichlar tanlangan sana bo'yicha avtomatik yangilanadi</div>
+                            <div style="font-size: 0.875rem; font-weight: 700; color: var(--text-main);">${this.getActivePeriodTitle()}</div>
+                            <div style="font-size: 0.78125rem; color: var(--text-muted);">Barcha ko'rsatkichlar tanlangan sana bo'yicha avtomatik yangilanadi</div>
                         </div>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" onclick="ReportsModule.printReport()" title="Hisobotni chop etish">
@@ -475,11 +475,11 @@ const ReportsModule = {
                         y: {
                             beginAtZero: true,
                             grid: { color: gridColor },
-                            ticks: { color: textColor, callback: fmtTick }
+                            ticks: { color: textColor, callback: fmtTick, font: { size: Math.round(12 * ((window.Theme && Theme.getTextScale ? Theme.getTextScale() : 100) / 100)) } }
                         },
                         x: {
                             grid: { display: false },
-                            ticks: { color: textColor }
+                            ticks: { color: textColor, font: { size: Math.round(12 * ((window.Theme && Theme.getTextScale ? Theme.getTextScale() : 100) / 100)) } }
                         }
                     }
                 }
@@ -521,7 +521,7 @@ const ReportsModule = {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 }, color: textColor } },
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: Math.round(12 * ((window.Theme && Theme.getTextScale ? Theme.getTextScale() : 100) / 100)) }, color: textColor } },
                         tooltip: {
                             callbacks: {
                                 label: (c) => `${c.label}: ${isUsdOnly ? Utils.formatUsd(c.parsed) : Utils.formatMoney(c.parsed)}`

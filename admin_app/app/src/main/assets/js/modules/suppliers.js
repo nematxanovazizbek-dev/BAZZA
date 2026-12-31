@@ -28,7 +28,7 @@ const SuppliersModule = {
                 </div>
 
                 <div class="toolbar-right">
-                    <div style="font-size: 13px; color: var(--text-muted); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border-color);">
+                    <div style="font-size: 0.8125rem; color: var(--text-muted); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border-color);">
                         Hamkor zavodlar va ta'minotchilar: <strong style="color: var(--primary);">${suppliers.length} ta</strong>
                     </div>
                     <button class="btn btn-primary" onclick="SuppliersModule.openAddSupplierModal()">
@@ -85,7 +85,7 @@ const SuppliersModule = {
                             return `
                                 <tr>
                                     <td data-label="Ta'minotchi / Zavod">
-                                        <strong style="color: var(--text-main); font-size: 14px;">${s.name}</strong><br>
+                                        <strong style="color: var(--text-main); font-size: 0.875rem;">${s.name}</strong><br>
                                         <small style="color: var(--text-muted);">${s.company || 'Kompaniya'}</small>
                                     </td>
                                     <td data-label="Mas'ul Shaxs">
@@ -95,7 +95,7 @@ const SuppliersModule = {
                                         <span style="font-weight: 600;">${s.phone ? Utils.formatPhone(s.phone) : '-'}</span>
                                     </td>
                                     <td data-label="Panellar">
-                                        <div style="max-width: 240px; font-size: 13px; color: var(--text-main);" title="${s.productTypes || ''}">
+                                        <div style="max-width: 240px; font-size: 0.8125rem; color: var(--text-main);" title="${s.productTypes || ''}">
                                             ${s.productTypes || '-'}
                                         </div>
                                     </td>

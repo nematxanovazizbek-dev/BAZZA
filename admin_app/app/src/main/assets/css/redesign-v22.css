@@ -19,7 +19,7 @@
     border: 2px solid var(--border-color);
     background: linear-gradient(135deg, #2563eb 0%, #059669 100%);
     color: #ffffff;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     font-weight: 800;
     letter-spacing: 0.3px;
     display: inline-flex;
@@ -94,7 +94,7 @@
         height: 38px;
         min-width: 38px;
         min-height: 38px;
-        font-size: 12.5px;
+        font-size: 0.78125rem;
     }
 
     /* Inner pages: hide POS text button in topbar because center floating FAB opens POS */
@@ -128,7 +128,7 @@
         height: 38px;
         padding: 0 12px;
         justify-content: center;
-        font-size: 13.5px;
+        font-size: 0.84375rem;
     }
 
     body.is-home-view .topbar-pos-btn {
@@ -136,7 +136,7 @@
     }
 
     .page-title {
-        font-size: 16.5px;
+        font-size: 1.03125rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -218,7 +218,7 @@
     }
 
     .bottom-nav-item.mob-nav-slot span {
-        font-size: 10.5px !important;
+        font-size: 0.65625rem !important;
         font-weight: 600 !important;
         line-height: 1.1 !important;
         white-space: nowrap !important;
@@ -239,7 +239,7 @@
     .bottom-nav-badge {
         top: 2px !important;
         right: 8px !important;
-        font-size: 9.5px !important;
+        font-size: 0.59375rem !important;
         min-width: 16px !important;
         height: 16px !important;
         line-height: 14px !important;
@@ -295,7 +295,7 @@
     }
 
     .bottom-nav-item.mob-nav-fab > span:last-child {
-        font-size: 10.5px !important;
+        font-size: 0.65625rem !important;
         font-weight: 700 !important;
         color: var(--text-main) !important;
     }
@@ -365,7 +365,7 @@
     }
 
     .inv-mob-summary-title {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.4px;
@@ -373,7 +373,7 @@
     }
 
     .inv-mob-markup-pill {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 800;
         padding: 3px 8px;
         border-radius: 999px;
@@ -397,14 +397,14 @@
     }
 
     .inv-mob-val-lbl {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 600;
         color: var(--text-muted);
         margin-bottom: 2px;
     }
 
     .inv-mob-val-main {
-        font-size: 15px;
+        font-size: 0.9375rem;
         font-weight: 800;
         color: var(--text-main);
         white-space: nowrap;
@@ -417,7 +417,7 @@
     }
 
     .inv-mob-val-usd {
-        font-size: 11.5px;
+        font-size: 0.71875rem;
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -434,7 +434,7 @@
         color: var(--text-main);
         border-radius: 10px;
         padding: 6px 4px;
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 700;
         cursor: pointer;
         display: flex;
@@ -446,7 +446,7 @@
     }
 
     .inv-mob-status-pill strong {
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         font-weight: 800;
     }
 
@@ -479,7 +479,7 @@
     }
 
     .inv-mob-stock-foot {
-        font-size: 11.5px;
+        font-size: 0.71875rem;
         font-weight: 600;
         color: var(--text-muted);
         padding-top: 6px;
@@ -502,7 +502,7 @@
         border: 1px solid var(--border-color);
         background: var(--bg-card);
         color: var(--text-main);
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
@@ -533,7 +533,7 @@
         border-radius: 999px;
         background: #ef4444;
         color: #ffffff;
-        font-size: 9.5px;
+        font-size: 0.59375rem;
         font-weight: 800;
         line-height: 15px;
         text-align: center;
@@ -571,7 +571,7 @@
         border: 1px solid var(--border-color);
         background: var(--bg-card);
         color: var(--text-main);
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         padding: 0 28px 0 34px;
         font-family: inherit;
     }
@@ -588,7 +588,7 @@
         border: 1px solid var(--border-color);
         background: var(--bg-card);
         color: var(--text-main);
-        font-size: 12.5px;
+        font-size: 0.78125rem;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
@@ -612,7 +612,7 @@
         border: 1px solid var(--border-color);
         background: var(--bg-card);
         color: var(--text-muted);
-        font-size: 16px;
+        font-size: 1rem;
         font-weight: 800;
         cursor: pointer;
         flex-shrink: 0;
@@ -693,7 +693,7 @@
     }
 
     .inv-mob-name {
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         font-weight: 700;
         color: var(--text-main);
         line-height: 1.25;
@@ -704,7 +704,7 @@
     }
 
     .inv-mob-sub {
-        font-size: 11.5px;
+        font-size: 0.71875rem;
         color: var(--text-muted);
         display: flex;
         align-items: center;
@@ -741,14 +741,14 @@
     }
 
     .inv-mob-price {
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         font-weight: 800;
         color: var(--text-main);
         white-space: nowrap;
     }
 
     .inv-mob-price-usd {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 600;
         color: var(--text-muted);
         white-space: nowrap;
@@ -800,13 +800,13 @@
 }
 
 .inv-sheet-title {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
     color: var(--text-main);
 }
 
 .inv-sheet-section-lbl {
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     font-weight: 800;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -891,7 +891,7 @@
     border: 1px solid var(--border-color);
     background: var(--surface-2);
     color: var(--text-main);
-    font-size: 18px;
+    font-size: 1.125rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -900,7 +900,7 @@
 }
 
 .pd-topbar-title {
-    font-size: 16.5px;
+    font-size: 1.03125rem;
     font-weight: 800;
     color: var(--text-main);
     white-space: nowrap;
@@ -958,7 +958,7 @@
 }
 
 .pd-hero-name {
-    font-size: 16.5px;
+    font-size: 1.03125rem;
     font-weight: 800;
     color: var(--text-main);
     line-height: 1.25;
@@ -966,7 +966,7 @@
 }
 
 .pd-hero-meta {
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     color: var(--text-muted);
     display: flex;
     flex-wrap: wrap;
@@ -990,7 +990,7 @@
 }
 
 .pd-metric-lbl {
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.3px;
@@ -1003,7 +1003,7 @@
 }
 
 .pd-metric-val {
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 800;
     color: var(--text-main);
     line-height: 1.2;
@@ -1015,7 +1015,7 @@
 }
 
 .pd-metric-sub {
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-muted);
     margin-top: 2px;
@@ -1047,13 +1047,13 @@
 }
 
 .pd-strip-lbl {
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     color: var(--text-muted);
 }
 
 .pd-strip-val {
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     font-weight: 800;
     color: var(--text-main);
     margin-top: 2px;
@@ -1064,7 +1064,7 @@
 }
 
 .pd-strip-sub {
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: var(--text-muted);
     font-weight: 600;
 }
@@ -1080,7 +1080,7 @@
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
@@ -1091,7 +1091,7 @@
 }
 
 .pd-sec-title {
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     font-weight: 800;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -1106,7 +1106,7 @@
     gap: 10px;
     padding: 8px 0;
     border-bottom: 1px solid var(--border-light);
-    font-size: 13.5px;
+    font-size: 0.84375rem;
 }
 
 .pd-kv-row:last-child {
@@ -1145,13 +1145,13 @@
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
 }
 
 .pd-month-label {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 800;
     color: var(--text-main);
 }
@@ -1171,7 +1171,7 @@
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 7px 4px;
     border-radius: 8px;
@@ -1209,13 +1209,13 @@
 }
 
 .pd-kpi-tile-lbl {
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     color: var(--text-muted);
 }
 
 .pd-kpi-tile-val {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 800;
     color: var(--text-main);
     margin-top: 2px;
@@ -1241,7 +1241,7 @@
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 5px 12px;
     border-radius: 7px;
@@ -1293,7 +1293,7 @@
 .pd-bar-lbl {
     position: absolute;
     bottom: -18px;
-    font-size: 9.5px;
+    font-size: 0.59375rem;
     font-weight: 600;
     color: var(--text-muted);
 }
@@ -1315,13 +1315,13 @@
 }
 
 .pd-hist-title {
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     color: var(--text-main);
 }
 
 .pd-hist-sub {
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     color: var(--text-muted);
 }
 
@@ -1385,7 +1385,7 @@
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 18px;
+    font-size: 1.125rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -1394,7 +1394,7 @@
 }
 
 .set-back-title {
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 800;
     color: var(--text-main);
 }
@@ -1423,7 +1423,7 @@
     border-radius: 999px;
     background: linear-gradient(135deg, #2563eb 0%, #059669 100%);
     color: #ffffff;
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -1437,20 +1437,20 @@
 }
 
 .set-store-name {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
     color: var(--text-main);
     word-break: break-word;
 }
 
 .set-user-name {
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--text-muted);
 }
 
 .set-user-email {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--text-muted);
     word-break: break-all;
 }
@@ -1460,7 +1460,7 @@
     align-items: center;
     padding: 2px 9px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 800;
     background: var(--primary-light);
     color: var(--primary);
@@ -1487,7 +1487,7 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     color: var(--text-muted);
 }
 
@@ -1513,7 +1513,7 @@
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     font-weight: 600;
     padding: 10px 12px;
     border-radius: 10px;
@@ -1545,7 +1545,7 @@
 
 /* Section Label + Grouped Card */
 .set-group-label {
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     font-weight: 800;
     letter-spacing: 0.55px;
     text-transform: uppercase;
@@ -1635,14 +1635,14 @@
 }
 
 .set-row-title {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--text-main);
     line-height: 1.25;
 }
 
 .set-row-sub {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--text-muted);
     margin-top: 2px;
     line-height: 1.3;
@@ -1657,13 +1657,13 @@
 
 .set-chevron {
     color: var(--text-muted);
-    font-size: 18px;
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1;
 }
 
 .set-val-badge {
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     font-weight: 700;
     color: var(--text-muted);
     white-space: nowrap;
@@ -1684,7 +1684,7 @@
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 6px 10px;
     border-radius: 7px;
@@ -1774,7 +1774,7 @@
     border: 1px solid rgba(239, 68, 68, 0.35);
     background: rgba(239, 68, 68, 0.08);
     color: #ef4444;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -1799,7 +1799,7 @@
 
 .set-version-foot {
     text-align: center;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-muted);
     padding: 4px 0 8px 0;
@@ -1813,7 +1813,7 @@
 }
 
 .set-rate-chip {
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     font-weight: 700;
     color: var(--text-main);
     background: var(--surface-2);
@@ -1827,14 +1827,14 @@
 }
 
 .set-desktop-header h2 {
-    font-size: 22px;
+    font-size: 1.375rem;
     font-weight: 800;
     color: var(--text-main);
     margin: 0 0 2px 0;
 }
 
 .set-desktop-header p {
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     color: var(--text-muted);
     margin: 0;
 }
@@ -1881,7 +1881,7 @@
 }
 
 .bz-dyn-modal-title {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
     color: var(--text-main);
 }
@@ -1991,13 +1991,13 @@
         font-variant-numeric: tabular-nums;
     }
     .topbar-center .clock-time {
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 800;
         color: var(--text-main);
         line-height: 1.15;
     }
     .topbar-center .clock-date {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 500;
         color: var(--text-muted);
         line-height: 1.15;
@@ -2139,7 +2139,7 @@
     }
 
     .topbar-brand-word {
-        font-size: 15px;
+        font-size: 0.9375rem;
         font-weight: 900;
         letter-spacing: 0.5px;
         color: var(--text-main);
@@ -2164,7 +2164,7 @@
     }
 
     .topbar .page-title {
-        font-size: 16px;
+        font-size: 1rem;
         font-weight: 700;
         color: var(--text-main);
         line-height: 1.22;
@@ -2175,7 +2175,7 @@
     }
 
     .topbar .page-subtitle {
-        font-size: 12px;
+        font-size: 0.75rem;
         font-weight: 500;
         color: var(--text-muted);
         line-height: 1.22;
@@ -2212,7 +2212,7 @@
     }
 
     .topbar-center .clock-time {
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         font-weight: 800;
         color: var(--text-main);
         line-height: 1.15;
@@ -2221,7 +2221,7 @@
     }
 
     .topbar-center .clock-date {
-        font-size: 11px;
+        font-size: 0.6875rem;
         font-weight: 500;
         color: var(--text-muted);
         line-height: 1.15;
@@ -2294,7 +2294,7 @@
     }
 
     .topbar .store-pill-name {
-        font-size: 12.5px;
+        font-size: 0.78125rem;
         font-weight: 700;
         color: var(--text-main);
         max-width: 146px;
@@ -2306,7 +2306,7 @@
 
     .topbar .store-pill-state {
         display: block !important;
-        font-size: 10.5px;
+        font-size: 0.65625rem;
         font-weight: 600;
         color: var(--desk-online-text);
         line-height: 1.1;
@@ -2394,7 +2394,7 @@
         min-width: 17px !important;
         height: 17px !important;
         padding: 0 4px !important;
-        font-size: 10px !important;
+        font-size: 0.625rem !important;
         font-weight: 800 !important;
         line-height: 17px !important;
         background-color: #EF4444 !important;
@@ -2423,7 +2423,7 @@
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
         border: 1.5px solid rgba(255, 255, 255, 0.26) !important;
         color: #FFFFFF !important;
-        font-size: 13.5px !important;
+        font-size: 0.84375rem !important;
         font-weight: 800 !important;
         letter-spacing: 0.3px !important;
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.32) !important;
@@ -2498,7 +2498,7 @@
         border-radius: 999px;
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
         color: #FFFFFF;
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         font-weight: 800;
         display: inline-flex;
         align-items: center;
@@ -2515,7 +2515,7 @@
     }
 
     .prof-menu-name {
-        font-size: 13.5px;
+        font-size: 0.84375rem;
         font-weight: 700;
         color: var(--text-main);
         line-height: 1.2;
@@ -2536,7 +2536,7 @@
         align-items: center;
         padding: 1.5px 7px;
         border-radius: 999px;
-        font-size: 10.5px;
+        font-size: 0.65625rem;
         font-weight: 700;
         background: rgba(59, 130, 246, 0.16);
         color: #3B82F6;
@@ -2549,7 +2549,7 @@
     }
 
     .prof-menu-store {
-        font-size: 11.5px;
+        font-size: 0.71875rem;
         font-weight: 500;
         color: var(--text-muted);
         white-space: nowrap;
@@ -2577,7 +2577,7 @@
         border: none;
         background: transparent;
         color: var(--text-main);
-        font-size: 13px;
+        font-size: 0.8125rem;
         font-weight: 600;
         font-family: inherit;
         display: flex;
@@ -2629,7 +2629,7 @@
         border-radius: 8px;
         background: var(--desk-tooltip-bg);
         color: var(--desk-tooltip-text);
-        font-size: 11.5px;
+        font-size: 0.71875rem;
         font-weight: 600;
         line-height: 1.2;
         white-space: nowrap;
@@ -2787,7 +2787,7 @@
     }
 
     .bottom-nav .bottom-nav-item > span:not(.bottom-nav-badge):not(.mob-nav-fab-circle) {
-        font-size: 12px !important;
+        font-size: 0.75rem !important;
         font-weight: 500 !important;
         line-height: 1.15 !important;
         white-space: nowrap !important;
@@ -2828,7 +2828,7 @@
     .bottom-nav .bottom-nav-badge {
         top: 4px !important;
         right: 8px !important;
-        font-size: 10px !important;
+        font-size: 0.625rem !important;
         font-weight: 800 !important;
         min-width: 16px !important;
         height: 16px !important;
@@ -2879,5 +2879,312 @@
     .bottom-nav-wrapper,
     .topbar-profile-menu {
         display: none !important;
+    }
+}
+
+
+/* ==========================================================
+   7. TEXT SCALE (90% / 100% / 110%) OVERFLOW & CLIPPING SAFEGUARDS
+   - Prevents vertical text clipping in fixed-height containers at 110%
+   - Prevents navbar, dock, topbar, segmented switches, and buttons from overflowing on 360px mobile & 1024px+ laptops
+   ========================================================== */
+
+.btn-sm {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notif-bell-badge,
+.inv-btn-badge,
+.inv-mob-act-badge,
+.bottom-nav-badge {
+    height: auto !important;
+    min-height: 1.05rem !important;
+    line-height: 1.1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+}
+
+.form-control-price {
+    height: auto;
+    min-height: 3rem;
+}
+
+.pos-qty-container {
+    height: auto;
+    min-height: 2.875rem;
+}
+
+.pm-btn {
+    min-width: 0;
+    height: auto;
+    min-height: 2.625rem;
+    word-break: break-word;
+    text-align: center;
+    line-height: 1.18;
+}
+
+.inv-search-input,
+.inv-sort-select,
+.inv-archive-switch,
+.inv-view-switch {
+    height: auto;
+    min-height: 2.5rem;
+}
+
+.inv-archive-btn {
+    height: auto;
+    min-height: 2.125rem;
+    padding: 0.25rem 0.625rem;
+}
+
+.inv-pill {
+    height: auto;
+    min-height: 2.0625rem;
+    padding: 0.2rem 0.6875rem;
+}
+
+.set-row {
+    flex-wrap: wrap;
+}
+
+.set-row-left {
+    flex: 1 1 11rem;
+    min-width: 0;
+}
+
+.set-seg-group {
+    max-width: 100%;
+}
+
+.set-seg-btn {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.set-logout-btn {
+    height: auto;
+    min-height: 2.375rem;
+    padding: 0.45rem 1.125rem;
+}
+
+.bz-dyn-modal-foot {
+    flex-wrap: wrap;
+}
+
+.segmented-switch {
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+.period-controls-slot,
+.period-input-group,
+.period-range-group,
+.period-range-item {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.period-date-input,
+.period-select {
+    max-width: 100% !important;
+    min-width: 0;
+}
+
+/* Mobile (< 768px & 360px) safeguards at 110% */
+@media (max-width: 767px) {
+    body.is-home-view .bazzar-account-pill {
+        height: auto;
+        min-height: 2.375rem;
+        padding: 0.25rem 0.65rem;
+    }
+
+    .bottom-nav-wrapper {
+        height: auto !important;
+        min-height: 64px !important;
+    }
+
+    .bottom-nav {
+        height: auto !important;
+        min-height: 64px !important;
+    }
+
+    .bottom-nav-item.mob-nav-slot {
+        height: auto !important;
+        min-height: 52px !important;
+        padding: 4px 1px !important;
+    }
+
+    .bottom-nav-item.mob-nav-fab {
+        height: auto !important;
+        min-height: 74px !important;
+    }
+
+    .inv-mob-act-btn {
+        height: auto;
+        min-height: 2.5rem;
+        padding: 0.35rem 0.25rem;
+        min-width: 0;
+    }
+
+    .inv-mob-act-btn > span:not(.inv-mob-act-badge) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .inv-mob-search-input,
+    .inv-mob-filter-btn,
+    .inv-mob-help-btn {
+        height: auto;
+        min-height: 2.5rem;
+    }
+
+    .inv-mob-name {
+        line-height: 1.3;
+    }
+
+    .btn-quick-pos,
+    .btn-quick-secondary {
+        height: auto !important;
+        max-height: none !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .segmented-switch {
+        width: 100%;
+        display: flex;
+    }
+
+    .segmented-switch .segmented-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 0.4375rem 0.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@media (max-width: 380px) {
+    .bottom-nav-wrapper {
+        left: 8px !important;
+        right: 8px !important;
+    }
+
+    .bottom-nav {
+        padding: 4px 4px !important;
+    }
+
+    .set-row.is-stack-mobile .set-seg-btn {
+        padding: 0.4375rem 0.25rem;
+    }
+}
+
+/* Tablet (768px - 1023px) bottom nav safeguard */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .bottom-nav-wrapper,
+    .bottom-nav {
+        height: auto;
+        min-height: calc(var(--bottom-nav-height) + var(--safe-bottom));
+    }
+
+    .bottom-nav-item {
+        height: auto;
+        min-height: var(--bottom-nav-height);
+    }
+}
+
+/* Laptop & Desktop (>= 1024px) safeguards at 110% */
+@media (min-width: 1024px) {
+    .topbar {
+        height: auto !important;
+        min-height: 68px !important;
+        max-height: none !important;
+        padding: 8px 16px !important;
+        grid-template-columns: minmax(150px, 1fr) auto auto !important;
+    }
+
+    @media (min-width: 1320px) {
+        .topbar {
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        }
+    }
+
+    .topbar-brand-btn {
+        height: auto;
+        min-height: 42px;
+        padding: 4px 10px 4px 7px;
+    }
+
+    .topbar-center .system-clock {
+        height: auto !important;
+        min-height: 42px !important;
+        max-height: none !important;
+        padding: 4px 14px !important;
+    }
+
+    .topbar .bazzar-account-pill {
+        height: auto !important;
+        min-height: 42px !important;
+        max-height: none !important;
+        max-width: 210px !important;
+        padding: 4px 13px !important;
+    }
+
+    .topbar-profile-menu {
+        width: min(16.5rem, calc(100vw - 24px));
+    }
+
+    .prof-menu-item {
+        height: auto;
+        min-height: 2.375rem;
+        padding: 0.45rem 0.625rem;
+    }
+
+    .bottom-nav {
+        max-width: calc(100% - 24px) !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        scrollbar-width: none;
+    }
+
+    .bottom-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bottom-nav .bottom-nav-item {
+        --dock-item-w: clamp(68px, 5.8vw, 88px);
+        width: auto !important;
+        min-width: var(--dock-item-w) !important;
+        max-width: none !important;
+        flex: 0 0 auto !important;
+        height: auto !important;
+        min-height: 54px !important;
+        padding: 6px clamp(6px, 0.55vw, 10px) !important;
+    }
+
+    .set-desktop-shell {
+        grid-template-columns: minmax(260px, 18.5rem) minmax(0, 1fr);
+    }
+
+    .inv-prod-card {
+        flex-wrap: wrap;
+    }
+
+    .inv-card-top {
+        flex: 1 1 200px;
+        min-width: 0;
+    }
+
+    .inv-card-bottom {
+        margin-left: auto;
+        flex-wrap: wrap;
     }
 }

@@ -628,6 +628,19 @@
                 try {
                     if (storeRes.data) {
                         const mergedSettings = storeRowToSettings(storeRes.data, isStoreSwitch ? SEED_DATA.settings : this.getSettings());
+                        let localScale = null;
+                        try {
+                            const rawLocal = localStorage.getItem('bazzar_text_scale') || (window.AndroidBridge && window.AndroidBridge.getData ? window.AndroidBridge.getData('bazzar_text_scale') : '');
+                            const numLocal = Number(rawLocal);
+                            if (numLocal === 90 || numLocal === 100 || numLocal === 110) {
+                                localScale = numLocal;
+                            }
+                        } catch (e) {}
+                        if (localScale !== null) {
+                            mergedSettings.textScale = localScale;
+                        } else if (typeof window !== 'undefined' && window.Theme && typeof window.Theme.applyTextScale === 'function') {
+                            window.Theme.applyTextScale(mergedSettings.textScale);
+                        }
                         this._set(STORAGE_KEYS.SETTINGS, mergedSettings);
                         const cloudCounter = parseInt(storeRes.data.receipt_counter, 10) || 0;
                         this._setRaw(STORAGE_KEYS.RECEIPT_COUNTER, String(cloudCounter));
@@ -929,10 +942,20 @@
             const { sb, storeId } = getAuthCtx(this);
             if (sb && storeId && newSettings && typeof newSettings === 'object') {
                 const patch = settingsToStorePatch(newSettings);
-                if (Object.keys(patch).length > 1 && checkOnlineOrNotify("Sozlamalarni saqlash")) {
-                    sb.from('stores').update(patch).eq('id', storeId).then(({ error }) => {
-                        if (error) notifyCloudFailure("Sozlamalarni bulutga saqlashda xatolik", error);
-                    });
+                const sKeys = Object.keys(newSettings);
+                const isAppearanceOnly = sKeys.length > 0 && sKeys.every(k => k === 'textScale' || k === 'themeMode');
+                const canWriteStore = !(typeof window !== 'undefined' && window.Auth && typeof window.Auth.isAuthenticated === 'function' && window.Auth.isAuthenticated() && typeof window.Auth.can === 'function' && !window.Auth.can('settings'));
+                if (Object.keys(patch).length > 1 && canWriteStore) {
+                    if (isAppearanceOnly) {
+                        const sbHelper = getSbHelper();
+                        if (!sbHelper || sbHelper.isOnline()) {
+                            sb.from('stores').update(patch).eq('id', storeId).then(() => {}).catch(() => {});
+                        }
+                    } else if (checkOnlineOrNotify("Sozlamalarni saqlash")) {
+                        sb.from('stores').update(patch).eq('id', storeId).then(({ error }) => {
+                            if (error) notifyCloudFailure("Sozlamalarni bulutga saqlashda xatolik", error);
+                        });
+                    }
                 }
             }
         }

@@ -168,8 +168,8 @@ const POSModule = {
                             ${this.cart.length === 0 ? `
                                 <div class="cart-empty">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                                    <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px; color: var(--text-main);">Savat bo'sh</div>
-                                    <div style="font-size: 13px; color: var(--text-muted);" class="pos-cart-empty-text">
+                                    <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 4px; color: var(--text-main);">Savat bo'sh</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-muted);" class="pos-cart-empty-text">
                                         <span class="pos-empty-desktop">Chap tomondagi katalogdan mahsulotlarni tanlang</span>
                                         <span class="pos-empty-mobile">Yuqoridagi katalogdan mahsulotlarni tanlang</span>
                                     </div>
@@ -214,9 +214,9 @@ const POSModule = {
                                         <div class="cart-item-total" id="cartItemTotal_${index}">${Utils.formatDual(item.total, lineUsd, { html: true, settings })}</div>
                                     </div>
                                     ${sug ? `
-                                        <div id="cartItemSug_${index}" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                        <div id="cartItemSug_${index}" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);font-size: 0.75rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                                             <span>${Utils.formatAreaNumber(sug.targetM2)} m² = ${sug.exactDona} dona → <strong>${sug.suggestedDona} dona (${Utils.formatAreaNumber(sug.actualM2)} m²)</strong></span>
-                                            <button type="button" class="btn btn-sm btn-primary" style="padding:3px 9px;font-size:11.5px;" onclick="POSModule.acceptM2Suggestion(${index})">Qabul qilish</button>
+                                            <button type="button" class="btn btn-sm btn-primary" style="padding:3px 9px;font-size: 0.71875rem;" onclick="POSModule.acceptM2Suggestion(${index})">Qabul qilish</button>
                                         </div>
                                     ` : ''}
                                 </div>
@@ -254,7 +254,7 @@ const POSModule = {
                             </div>
 
                             <!-- To'lov turi (Naqd, Karta, Aralash, O'tkazma, Nasiya) -->
-                            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 2px;">To'lov Usuli:</div>
+                            <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-top: 2px;">To'lov Usuli:</div>
                             <div class="payment-methods-grid payment-methods-5">
                                 <button type="button" class="pm-btn ${this.paymentMethod === 'cash' ? 'active' : ''}" onclick="POSModule.setPaymentMethod('cash')">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>

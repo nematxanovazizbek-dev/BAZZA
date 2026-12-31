@@ -11,6 +11,27 @@
     <script>
         (function() {
             try {
+                var rawScale = localStorage.getItem('bazzar_text_scale');
+                if (!rawScale && window.AndroidBridge && window.AndroidBridge.getData) {
+                    rawScale = window.AndroidBridge.getData('bazzar_text_scale');
+                }
+                var scaleNum = Number(rawScale);
+                if (scaleNum !== 90 && scaleNum !== 100 && scaleNum !== 110) {
+                    try {
+                        var rawSet = localStorage.getItem('bozor_settings') || (window.AndroidBridge && window.AndroidBridge.getData ? window.AndroidBridge.getData('bozor_settings') : '');
+                        if (rawSet) {
+                            var parsedSet = JSON.parse(rawSet);
+                            scaleNum = Number(parsedSet && parsedSet.textScale);
+                        }
+                    } catch (e2) {}
+                }
+                if (scaleNum !== 90 && scaleNum !== 100 && scaleNum !== 110) {
+                    scaleNum = 100;
+                }
+                document.documentElement.setAttribute('data-text-scale', String(scaleNum));
+                document.documentElement.style.setProperty('--app-text-scale', String(scaleNum / 100));
+                document.documentElement.style.fontSize = scaleNum + '%';
+
                 var saved = localStorage.getItem('bazzar_theme');
                 var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
@@ -39,14 +60,14 @@
     <script src="js/chart.umd.min.js"></script>
 
     <!-- CSS Uslublar -->
-    <link rel="stylesheet" href="css/main.css?v=2.3.6">
-    <link rel="stylesheet" href="css/components.css?v=2.3.6">
-    <link rel="stylesheet" href="css/pos.css?v=2.3.6">
-    <link rel="stylesheet" href="css/print.css?v=2.3.6">
-    <link rel="stylesheet" href="css/auth.css?v=2.3.6">
-    <link rel="stylesheet" href="css/notifications.css?v=2.3.6">
-    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.6">
-    <link rel="manifest" href="./manifest.json?v=2.3.6">
+    <link rel="stylesheet" href="css/main.css?v=2.3.7">
+    <link rel="stylesheet" href="css/components.css?v=2.3.7">
+    <link rel="stylesheet" href="css/pos.css?v=2.3.7">
+    <link rel="stylesheet" href="css/print.css?v=2.3.7">
+    <link rel="stylesheet" href="css/auth.css?v=2.3.7">
+    <link rel="stylesheet" href="css/notifications.css?v=2.3.7">
+    <link rel="stylesheet" href="css/redesign-v22.css?v=2.3.7">
+    <link rel="manifest" href="./manifest.json?v=2.3.7">
     <meta name="theme-color" id="themeColorMeta" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,11 +82,11 @@
             } catch(e) {}
         })();
     </script>
-    <link rel="icon" href="./favicon.ico?v=2.3.6" sizes="any">
-    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.6">
-    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.6">
-    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.6">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.6">
+    <link rel="icon" href="./favicon.ico?v=2.3.7" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=2.3.7">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2.3.7">
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png?v=2.3.7">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2.3.7">
 </head>
 <body>
 
@@ -79,7 +100,7 @@
                 <div class="topbar-left">
                     <!-- Desktop BAZZAR Logosi (bosilganda Asosiy Menyu) -->
                     <button type="button" class="topbar-brand-btn" id="topbarBrandBtn" onclick="App.navigateTo('dashboard')" data-tooltip="Asosiy Menyu" aria-label="BAZZAR — Asosiy Menyu">
-                        <img src="./icons/logo-shaffof.png?v=2.3.6" alt="BAZZAR" class="topbar-brand-logo">
+                        <img src="./icons/logo-shaffof.png?v=2.3.7" alt="BAZZAR" class="topbar-brand-logo">
                         <span class="topbar-brand-word">BAZZAR</span>
                     </button>
                     <span class="topbar-left-sep" aria-hidden="true"></span>
@@ -333,8 +354,8 @@
                             </div>
                         </div>
                         <input type="hidden" id="prodFormSize" value="">
-                        <div id="prodFormAreaPreview" style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px;"></div>
-                        <div id="prodFormWidthWarning" style="display: none; font-size: 12.5px; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px;"></div>
+                        <div id="prodFormAreaPreview" style="font-size: 0.8125rem; font-weight: 700; color: var(--primary); margin-bottom: 6px;"></div>
+                        <div id="prodFormWidthWarning" style="display: none; font-size: 0.78125rem; font-weight: 600; color: #f59e0b; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px;"></div>
 
                         <div class="form-group">
                             <label class="form-label">Narx birligi (qoldiq har doim donada saqlanadi)</label>
@@ -357,7 +378,7 @@
                         <div class="image-upload-box">
                             <div id="prodFormImagePreview" class="image-preview-large" onclick="document.getElementById('prodFormImageFile').click()" title="Rasm yuklash yoki almashtirish uchun bosing">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 32px; height: 32px; color: var(--text-light); margin-bottom: 4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
+                                <span style="font-size: 0.6875rem; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
                             </div>
                             <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
                                 <input type="file" id="prodFormImageFile" accept="image/jpeg,image/png,image/webp,image/jpg" style="display: none;" onchange="ProductsModule.handleImageUpload(event)">
@@ -372,7 +393,7 @@
                                         ✕ Rasmni O'chirish
                                     </button>
                                 </div>
-                                <div id="prodFormImageFileName" style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Rasm tanlanmagan (ixtiyoriy)</div>
+                                <div id="prodFormImageFileName" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">Rasm tanlanmagan (ixtiyoriy)</div>
                                 <div class="input-hint">JPG, PNG yoki WEBP formatdagi sifatli rasm faylini tanlang. Rasm avtomatik ravishda optimallashtiriladi.</div>
                             </div>
                         </div>
@@ -386,7 +407,7 @@
                                 3. Narxlar va Sof Foyda Hisobi
                             </div>
                             <div class="currency-segment" style="display: flex; align-items: center; gap: 6px;">
-                                <label class="form-label" style="margin: 0; font-size: 13px;">Valyuta:</label>
+                                <label class="form-label" style="margin: 0; font-size: 0.8125rem;">Valyuta:</label>
                                 <select class="form-select" id="prodFormPriceCurrency" onchange="ProductsModule.onFormCurrencyChange()" style="width: auto; min-width: 120px; min-height: 36px; padding: 4px 28px 4px 10px; font-weight: 700;">
                                     <option value="UZS">So'm (UZS)</option>
                                     <option value="USD">Dollar ($)</option>
@@ -396,7 +417,7 @@
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label" style="font-size: 13.5px;">Keltirilgan Narxi (Tan narx) <span class="required">*</span></label>
+                                <label class="form-label" style="font-size: 0.84375rem;">Keltirilgan Narxi (Tan narx) <span class="required">*</span></label>
                                 <div class="price-input-wrapper">
                                     <input type="number" class="form-control-price" id="prodFormBuyPrice" placeholder="120000" min="0" step="any" required oninput="ProductsModule.calculateFormProfit()">
                                     <span class="price-currency-badge" id="prodFormBuyBadge">so'm</span>
@@ -404,7 +425,7 @@
                                 <div class="price-helper-formatted" id="prodFormBuyPriceHelper">0 so'm</div>
                             </div>
                             <div class="form-group">
-                                <label class="form-label" style="font-size: 13.5px;">Sotish Narxi (Web-sayt / Kassa) <span class="required">*</span></label>
+                                <label class="form-label" style="font-size: 0.84375rem;">Sotish Narxi (Web-sayt / Kassa) <span class="required">*</span></label>
                                 <div class="price-input-wrapper">
                                     <input type="number" class="form-control-price" id="prodFormSellPrice" placeholder="185000" min="0" step="any" required oninput="ProductsModule.calculateFormProfit()">
                                     <span class="price-currency-badge" id="prodFormSellBadge">so'm</span>
@@ -420,7 +441,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                                     1 Dona (Birlik) Uchun Sof Foyda:
                                 </div>
-                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                                <div style="font-size: 0.6875rem; color: var(--text-muted); margin-top: 2px;">
                                     Sotish narxi - Keltirilgan narx = Sof foyda
                                 </div>
                             </div>
@@ -445,10 +466,10 @@
                                 <label class="form-label">Ombordagi Qoldiq Soni <span class="required">*</span></label>
                                 <input type="number" class="form-control" id="prodFormStock" placeholder="50" min="0" required>
                                 <div style="display: flex; gap: 6px; margin-top: 6px;">
-                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(-10)">-10</button>
-                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(-1)">-1</button>
-                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(+1)">+1</button>
-                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 11px; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(+10)">+10</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.6875rem; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(-10)">-10</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.6875rem; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(-1)">-1</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.6875rem; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(+1)">+1</button>
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.6875rem; flex: 1;" onclick="ProductsModule.quickAdjustFormStock(+10)">+10</button>
                                 </div>
                             </div>
                             <div class="form-group">
@@ -487,7 +508,7 @@
                     <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('productFormModal')">
                         Bekor qilish
                     </button>
-                    <button type="submit" class="btn btn-primary" id="prodFormSubmitBtn" style="font-size: 14.5px; font-weight: 700; padding: 11px 24px; box-shadow: var(--shadow-md);">
+                    <button type="submit" class="btn btn-primary" id="prodFormSubmitBtn" style="font-size: 0.90625rem; font-weight: 700; padding: 11px 24px; box-shadow: var(--shadow-md);">
                         ➕ Mahsulotni Qo‘shish
                     </button>
                 </div>
@@ -507,9 +528,9 @@
                 <div class="modal-body">
                     <input type="hidden" id="stockAdjustProdId">
                     <div style="margin-bottom: 14px;">
-                        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Mahsulot:</div>
-                        <div style="font-weight: 700; font-size: 14px;" id="stockAdjustProdName">Panel nomi</div>
-                        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                        <div style="font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase;">Mahsulot:</div>
+                        <div style="font-weight: 700; font-size: 0.875rem;" id="stockAdjustProdName">Panel nomi</div>
+                        <div style="font-size: 0.78125rem; color: var(--text-muted); margin-top: 2px;">
                             Hozirgi qoldiq: <strong id="stockAdjustCurrentStock" style="color: var(--primary);">0 dona</strong>
                         </div>
                     </div>
@@ -759,7 +780,7 @@
                 <button class="modal-close" onclick="Utils.closeModal('confirmModal')">&times;</button>
             </div>
             <div class="modal-body">
-                <p id="confirmModalMessage" style="font-size: 14px; color: var(--text-main); line-height: 1.4;">Bu amalni bajarishga ishonchingiz komilmi?</p>
+                <p id="confirmModalMessage" style="font-size: 0.875rem; color: var(--text-main); line-height: 1.4;">Bu amalni bajarishga ishonchingiz komilmi?</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="Utils.closeModal('confirmModal')">Bekor qilish</button>
@@ -879,7 +900,7 @@
             <form id="quickPriceForm" onsubmit="ProductsModule.saveQuickPrice(event)">
                 <div class="modal-body">
                     <input type="hidden" id="qpProductId">
-                    <div id="qpProductName" style="font-weight: 700; font-size: 14.5px; margin-bottom: 12px; color: var(--text-main);"></div>
+                    <div id="qpProductName" style="font-weight: 700; font-size: 0.90625rem; margin-bottom: 12px; color: var(--text-main);"></div>
                     <div class="form-group">
                         <label class="form-label">Narx valyutasi</label>
                         <select class="form-select" id="qpCurrency" onchange="ProductsModule.updateQuickPricePreview()">
@@ -919,24 +940,24 @@
          JAVASCRIPT MODULLARI
          ========================================== -->
     <script src="js/supabase.min.js"></script>
-    <script src="js/i18n.js?v=2.3.6"></script>
-    <script src="js/supabase.js?v=2.3.6"></script>
-    <script src="js/utils.js?v=2.3.6"></script>
-    <script src="js/store.js?v=2.3.6"></script>
-    <script src="js/cloud-sync.js?v=2.3.6"></script>
-    <script src="js/auth.js?v=2.3.6"></script>
-    <script src="js/notifications.js?v=2.3.6"></script>
-    <script src="js/modules/dashboard.js?v=2.3.6"></script>
-    <script src="js/modules/products.js?v=2.3.6"></script>
-    <script src="js/modules/pos.js?v=2.3.6"></script>
-    <script src="js/modules/sales.js?v=2.3.6"></script>
-    <script src="js/modules/customers.js?v=2.3.6"></script>
-    <script src="js/modules/debts.js?v=2.3.6"></script>
-    <script src="js/modules/returns.js?v=2.3.6"></script>
-    <script src="js/modules/suppliers.js?v=2.3.6"></script>
-    <script src="js/modules/expenses.js?v=2.3.6"></script>
-    <script src="js/modules/reports.js?v=2.3.6"></script>
-    <script src="js/modules/settings.js?v=2.3.6"></script>
-    <script src="js/app.js?v=2.3.6"></script>
+    <script src="js/i18n.js?v=2.3.7"></script>
+    <script src="js/supabase.js?v=2.3.7"></script>
+    <script src="js/utils.js?v=2.3.7"></script>
+    <script src="js/store.js?v=2.3.7"></script>
+    <script src="js/cloud-sync.js?v=2.3.7"></script>
+    <script src="js/auth.js?v=2.3.7"></script>
+    <script src="js/notifications.js?v=2.3.7"></script>
+    <script src="js/modules/dashboard.js?v=2.3.7"></script>
+    <script src="js/modules/products.js?v=2.3.7"></script>
+    <script src="js/modules/pos.js?v=2.3.7"></script>
+    <script src="js/modules/sales.js?v=2.3.7"></script>
+    <script src="js/modules/customers.js?v=2.3.7"></script>
+    <script src="js/modules/debts.js?v=2.3.7"></script>
+    <script src="js/modules/returns.js?v=2.3.7"></script>
+    <script src="js/modules/suppliers.js?v=2.3.7"></script>
+    <script src="js/modules/expenses.js?v=2.3.7"></script>
+    <script src="js/modules/reports.js?v=2.3.7"></script>
+    <script src="js/modules/settings.js?v=2.3.7"></script>
+    <script src="js/app.js?v=2.3.7"></script>
 </body>
 </html>

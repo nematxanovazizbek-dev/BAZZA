@@ -788,7 +788,7 @@ const ProductsModule = {
                                             <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="cursor: pointer;" onclick="event.stopPropagation(); ProductsModule.togglePublish('${p.id}')" title="Bosib o'zgartirish">
                                                 ${isPub ? '🟢 Saytda faol' : '🔒 Yashirin'}
                                             </span>
-                                            ${prices.currency === 'USD' ? '<span class="badge badge-info" style="font-size: 10px;">$ USD narx</span>' : ''}
+                                            ${prices.currency === 'USD' ? '<span class="badge badge-info" style="font-size: 0.625rem;">$ USD narx</span>' : ''}
                                         </div>
                                     </td>
                                     <td class="col-specs desktop-col">
@@ -797,7 +797,7 @@ const ProductsModule = {
                                     </td>
                                     <td class="col-buy desktop-col" style="color: var(--text-muted);">${Utils.formatDual(prices.buyUzs, prices.buyUsd, { html: true, settings })}</td>
                                     <td class="col-price" style="white-space: nowrap;">
-                                        <strong style="color: var(--primary); font-size: 14.5px; white-space: nowrap;">${Utils.formatDual(prices.sellUzs, prices.sellUsd, { html: true, settings })}</strong>
+                                        <strong style="color: var(--primary); font-size: 0.90625rem; white-space: nowrap;">${Utils.formatDual(prices.sellUzs, prices.sellUsd, { html: true, settings })}</strong>
                                     </td>
                                     <td class="col-stock" style="white-space: nowrap;">
                                         <button type="button" class="inv-stock-pill ${isOut ? 'is-out' : (isLow ? 'is-low' : 'is-ok')}" onclick="event.stopPropagation(); ProductsModule.openStockAdjustModal('${p.id}')">
@@ -836,7 +836,7 @@ const ProductsModule = {
                         <div class="pos-product-card" style="cursor: pointer;" onclick="ProductsModule.openProductDetail('${p.id}')">
                             <div class="pos-card-texture ${hasUrlImg ? '' : (p.image || 'marble-gold')}" style="${hasUrlImg ? `background-image: url('${p.image}'); background-size: cover; background-position: center;` : ''}">
                                 <div style="display: flex; gap: 4px;">
-                                    <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="font-size: 10px; padding: 2px 6px;">
+                                    <span class="badge ${isPub ? 'badge-success' : 'badge-gray'}" style="font-size: 0.625rem; padding: 2px 6px;">
                                         ${isPub ? '🌐 Saytda' : '🔒 Yashirin'}
                                     </span>
                                     <span class="pos-stock-tag ${isOut ? 'badge-danger' : (isLow ? 'badge-warning' : '')}">
@@ -852,7 +852,7 @@ const ProductsModule = {
                                 ${prices.currency === 'USD' ? '<span class="inv-meta-usd-tag">$ USD</span>' : ''}
                             </div>
                             <div class="pos-product-name" style="height: auto; margin-bottom: 6px;">${Utils.escapeHtml(p.name)}</div>
-                            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px;">
                                 ${Utils.escapeHtml([p.color, p.size].filter(Boolean).join(' · ') || 'ID: ' + p.id)}
                             </div>
                             <div style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
@@ -1098,8 +1098,8 @@ const ProductsModule = {
 
             ${cats.length === 0 ? `
                 <div class="inv-cat-empty">
-                    <div style="font-weight: 700; font-size: 14.5px; color: var(--text-main); margin-bottom: 4px;">Hozircha kategoriyalar yo'q</div>
-                    <div style="font-size: 13px; color: var(--text-muted);">Birinchi kategoriyangizni yuqoridagi maydon orqali qo'shing.</div>
+                    <div style="font-weight: 700; font-size: 0.90625rem; color: var(--text-main); margin-bottom: 4px;">Hozircha kategoriyalar yo'q</div>
+                    <div style="font-size: 0.8125rem; color: var(--text-muted);">Birinchi kategoriyangizni yuqoridagi maydon orqali qo'shing.</div>
                 </div>
             ` : `
                 <div class="inv-cat-list">
@@ -1141,14 +1141,14 @@ const ProductsModule = {
                                                 <select id="delCatMoveSelect" class="form-select" onclick="const r=this.closest('label').querySelector('input[type=radio]'); if(r) r.checked=true;">
                                                     ${otherCats.map(o => `<option value="${Utils.escapeHtml(o.name)}">${Utils.escapeHtml(o.name)}</option>`).join('')}
                                                 </select>
-                                            ` : `<span style="font-size: 12px; color: var(--text-muted); margin-left: 24px;">Ko'chirish uchun boshqa kategoriya mavjud emas</span>`}
+                                            ` : `<span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 24px;">Ko'chirish uchun boshqa kategoriya mavjud emas</span>`}
                                         </label>
                                         <label class="inv-cat-del-opt">
                                             <span class="inv-cat-del-opt-head">
                                                 <input type="radio" name="catDelAction" value="uncategorize" ${!hasOthers ? 'checked' : ''}>
                                                 <span>"Kategoriyasiz" qoldirish</span>
                                             </span>
-                                            <span style="font-size: 12px; color: var(--text-muted); margin-left: 24px;">${cnt} ta mahsulot o'chirilmasdan "Kategoriyasiz" holatda qoladi</span>
+                                            <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 24px;">${cnt} ta mahsulot o'chirilmasdan "Kategoriyasiz" holatda qoladi</span>
                                         </label>
                                     </div>
                                     <div class="inv-cat-del-actions">
@@ -1163,7 +1163,7 @@ const ProductsModule = {
                             <div class="inv-cat-row">
                                 <div class="inv-cat-row-left">
                                     <span class="inv-cat-dot" style="width: 12px; height: 12px; background-color: ${Utils.escapeHtml(c.color)};"></span>
-                                    <span style="font-weight: 600; font-size: 14px; color: var(--text-main); word-break: break-word;">${Utils.escapeHtml(c.name)}</span>
+                                    <span style="font-weight: 600; font-size: 0.875rem; color: var(--text-main); word-break: break-word;">${Utils.escapeHtml(c.name)}</span>
                                     <span class="inv-pill-cnt">${cnt} ta</span>
                                 </div>
                                 <div class="inv-cat-row-actions">
@@ -1181,7 +1181,7 @@ const ProductsModule = {
             `}
 
             ${uncatCount > 0 ? `
-                <div style="margin-top: 12px; padding: 9px 12px; border-radius: var(--radius); background-color: var(--surface-2); border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+                <div style="margin-top: 12px; padding: 9px 12px; border-radius: var(--radius); background-color: var(--surface-2); border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 0.8125rem; color: var(--text-muted);">
                     <span>Kategoriyasiz mahsulotlar</span>
                     <span class="inv-pill-cnt">${uncatCount} ta</span>
                 </div>
@@ -1375,7 +1375,7 @@ const ProductsModule = {
                 <button type="button" class="btn btn-primary btn-sm" style="min-height: 44px;" onclick="ProductsModule.applyGlobalMinStock()">Hammaga qo'llash</button>
             </div>
 
-            <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
+            <div style="font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
                 Kam qolgan va tugagan tovarlar (${lowList.length} ta)
             </div>
 
@@ -1386,13 +1386,13 @@ const ProductsModule = {
                     ${lowList.map(p => `
                         <div class="inv-minstock-row">
                             <div style="min-width: 0; flex: 1;">
-                                <div style="font-weight: 700; font-size: 13.5px; color: var(--text-main);">${Utils.escapeHtml(p.name)}</div>
-                                <div style="font-size: 12px; color: var(--text-muted);">
+                                <div style="font-weight: 700; font-size: 0.84375rem; color: var(--text-main);">${Utils.escapeHtml(p.name)}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">
                                     Qoldiq: <strong style="color: ${p.stock <= 0 ? 'var(--danger)' : 'var(--warning)'};">${p.stock} ${Utils.escapeHtml(p.unit || 'dona')}</strong>
                                 </div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                                <label style="font-size: 11.5px; color: var(--text-muted);">Min:</label>
+                                <label style="font-size: 0.71875rem; color: var(--text-muted);">Min:</label>
                                 <input type="number" min="0" value="${p.minStock}" style="width: 68px; min-height: 34px; padding: 4px 8px;" class="form-control" onchange="ProductsModule.updateSingleMinStock('${p.id}', this.value)">
                             </div>
                         </div>
@@ -1695,7 +1695,7 @@ const ProductsModule = {
             preview.style.backgroundImage = 'none';
             preview.innerHTML = `
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 32px; height: 32px; color: var(--text-light); margin-bottom: 4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
+                <span style="font-size: 0.6875rem; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
             `;
         }
 
@@ -1717,7 +1717,7 @@ const ProductsModule = {
             preview.style.backgroundImage = 'none';
             preview.innerHTML = `
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 32px; height: 32px; color: var(--text-light); margin-bottom: 4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
+                <span style="font-size: 0.6875rem; color: var(--text-muted); font-weight: 600;">Rasm tanlash</span>
             `;
         }
     },
@@ -2231,7 +2231,7 @@ const ProductsModule = {
                 </div>
                 <form onsubmit="ProductsModule.saveWholesalePrice(event, '${p.id}')">
                     <div class="bz-dyn-modal-body">
-                        <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${Utils.escapeHtml(p.name)}</div>
+                        <div style="font-size: 0.8125rem;color:var(--text-muted);margin-bottom:10px;">${Utils.escapeHtml(p.name)}</div>
                         <div class="form-group">
                             <label class="form-label">Ulgurji narx (so'm)</label>
                             <input type="number" min="0" step="any" class="form-control" id="pdWholesaleInput" value="${currentVal || ''}" placeholder="Masalan: 95000">
@@ -2421,12 +2421,12 @@ const ProductsModule = {
                 </div>
                 <div class="pd-body">
                     <div class="pd-card">
-                        <div style="font-size:14px;font-weight:800;margin-bottom:4px;">${Utils.escapeHtml(p.name)}</div>
-                        <div style="font-size:13px;color:var(--text-muted);">Joriy qoldiq: <strong style="color:var(--text-main);">${Utils.formatStockDual(p)}</strong></div>
+                        <div style="font-size: 0.875rem;font-weight:800;margin-bottom:4px;">${Utils.escapeHtml(p.name)}</div>
+                        <div style="font-size: 0.8125rem;color:var(--text-muted);">Joriy qoldiq: <strong style="color:var(--text-main);">${Utils.formatStockDual(p)}</strong></div>
                     </div>
                     <div class="pd-card">
                         <div class="pd-sec-title">Harakatlar (${movements.length})</div>
-                        ${movements.length === 0 ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">Harakatlar tarixi hozircha bo'sh</div>` : movements.map(m => {
+                        ${movements.length === 0 ? `<div style="font-size: 0.8125rem;color:var(--text-muted);text-align:center;padding:16px 0;">Harakatlar tarixi hozircha bo'sh</div>` : movements.map(m => {
                             const isPos = m.delta >= 0;
                             const color = m.type === 'sale' ? 'var(--primary)' : (isPos ? '#10b981' : '#ef4444');
                             return `
@@ -2436,7 +2436,7 @@ const ProductsModule = {
                                         <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(m.date))}${m.reason ? ` · ${Utils.escapeHtml(m.reason)}` : ''}</div>
                                     </div>
                                     <div style="text-align:right;flex-shrink:0;">
-                                        <div style="font-size:14px;font-weight:800;color:${color};">${isPos ? '+' : ''}${m.delta} dona</div>
+                                        <div style="font-size: 0.875rem;font-weight:800;color:${color};">${isPos ? '+' : ''}${m.delta} dona</div>
                                         ${m.stockAfter !== null && m.stockAfter !== undefined ? `<div class="pd-hist-sub">qoldi: ${m.stockAfter}</div>` : ''}
                                     </div>
                                 </div>
@@ -2487,7 +2487,7 @@ const ProductsModule = {
             `;
         } else if (this.detailTab === 'history') {
             tabBodyHtml = analytics.saleEntries.length === 0
-                ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda sotuvlar yo'q</div>`
+                ? `<div style="font-size: 0.8125rem;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda sotuvlar yo'q</div>`
                 : analytics.saleEntries.map(e => `
                     <div class="pd-hist-item">
                         <div>
@@ -2495,7 +2495,7 @@ const ProductsModule = {
                             <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(e.date))} · ${e.qty} dona</div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-size:13.5px;font-weight:800;color:var(--text-main);">${Utils.formatMoney(e.totalUzs)}</div>
+                            <div style="font-size: 0.84375rem;font-weight:800;color:var(--text-main);">${Utils.formatMoney(e.totalUzs)}</div>
                             <div class="pd-hist-sub" style="color:#10b981;">+${Utils.formatMoney(e.profitUzs)}</div>
                         </div>
                     </div>
@@ -2503,19 +2503,19 @@ const ProductsModule = {
         } else if (this.detailTab === 'audit') {
             const monthMoves = movements.filter(m => (Utils.formatLocalDateKey(m.date) || '').startsWith(ym));
             tabBodyHtml = monthMoves.length === 0
-                ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda audit yozuvlari yo'q</div>`
+                ? `<div style="font-size: 0.8125rem;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda audit yozuvlari yo'q</div>`
                 : monthMoves.map(m => `
                     <div class="pd-hist-item">
                         <div>
                             <div class="pd-hist-title">${Utils.escapeHtml(m.label)}</div>
                             <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(m.date))}${m.reason ? ` · ${Utils.escapeHtml(m.reason)}` : ''}</div>
                         </div>
-                        <div style="font-size:13.5px;font-weight:800;color:${m.delta >= 0 ? '#10b981' : '#ef4444'};">${m.delta >= 0 ? '+' : ''}${m.delta}</div>
+                        <div style="font-size: 0.84375rem;font-weight:800;color:${m.delta >= 0 ? '#10b981' : '#ef4444'};">${m.delta >= 0 ? '+' : ''}${m.delta}</div>
                     </div>
                 `).join('');
         } else {
             tabBodyHtml = analytics.returnEntries.length === 0
-                ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda qaytarishlar yo'q</div>`
+                ? `<div style="font-size: 0.8125rem;color:var(--text-muted);text-align:center;padding:12px 0;">Bu oyda qaytarishlar yo'q</div>`
                 : analytics.returnEntries.map(r => `
                     <div class="pd-hist-item">
                         <div>
@@ -2523,7 +2523,7 @@ const ProductsModule = {
                             <div class="pd-hist-sub">${Utils.escapeHtml(Utils.formatDateTime(r.date))}${r.reason ? ` · ${Utils.escapeHtml(r.reason)}` : ''}</div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-size:13.5px;font-weight:800;color:#ef4444;">-${r.qty} dona</div>
+                            <div style="font-size: 0.84375rem;font-weight:800;color:#ef4444;">-${r.qty} dona</div>
                             <div class="pd-hist-sub">${Utils.formatMoney(r.totalUzs)}</div>
                         </div>
                     </div>
@@ -2571,7 +2571,7 @@ const ProductsModule = {
                         <div class="pd-metric-box" style="cursor:pointer;" onclick="ProductsModule.openStockAdjustModal('${p.id}')">
                             <div class="pd-metric-lbl">
                                 <span>Qoldiq</span>
-                                <span style="font-size:11px;color:var(--primary);">±</span>
+                                <span style="font-size: 0.6875rem;color:var(--primary);">±</span>
                             </div>
                             <div class="pd-metric-val" style="color:${p.stock <= 0 ? '#ef4444' : (p.stock <= p.minStock ? '#f59e0b' : 'var(--text-main)')};">${Utils.formatNumber(p.stock)} dona</div>
                             <div class="pd-metric-sub">${Utils.getProductPieceM2(p) > 0 ? `${Utils.formatAreaNumber(Utils.calcTotalM2(p.stock, Utils.getProductPieceM2(p)))} m²` : `Min: ${p.minStock}`}</div>

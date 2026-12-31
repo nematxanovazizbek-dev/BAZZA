@@ -471,7 +471,7 @@ const SalesModule = {
                         </div>
                         <div class="sale-compact-body">
                             <div class="sale-compact-top">
-                                <span class="sale-compact-num" style="font-size: 15px;">${Utils.escapeHtml(r.productName)}</span>
+                                <span class="sale-compact-num" style="font-size: 0.9375rem;">${Utils.escapeHtml(r.productName)}</span>
                             </div>
                             <div class="sale-compact-meta">№ ${Utils.escapeHtml(r.receiptNo)} · ${Utils.formatDateTime(r.date)} · ${Utils.escapeHtml(r.customerName)}</div>
                             <div class="sale-compact-items">
@@ -600,7 +600,7 @@ const SalesModule = {
                                     <td>
                                         <div class="receipt-item-title">${Utils.escapeHtml(item.productName)}</div>
                                         ${specText ? `<div class="receipt-item-spec">${Utils.escapeHtml(specText)}</div>` : ''}
-                                        ${item.returnedQuantity ? `<div style="font-size:10px;color:#b91c1c;">Qaytarilgan: ${item.returnedQuantity}</div>` : ''}
+                                        ${item.returnedQuantity ? `<div style="font-size: 0.625rem;color:#b91c1c;">Qaytarilgan: ${item.returnedQuantity}</div>` : ''}
                                     </td>
                                     <td class="text-center" style="white-space: nowrap;">
                                         <strong>${item.quantity}</strong> ${item.unit || 'dona'}
@@ -634,7 +634,7 @@ const SalesModule = {
                         <span>JAMI TO'LOV:</span>
                         <span>${Utils.formatMoney(sale.totalAmount, settings.currency)}</span>
                     </div>
-                    <div class="receipt-totals-row" style="font-size: 11px; color: #334155;">
+                    <div class="receipt-totals-row" style="font-size: 0.6875rem; color: #334155;">
                         <span>Dollar ($) ekvivalenti (1$=${Utils.formatNumber(rate)}):</span>
                         <strong>${Utils.formatUsd(totalUsd)}</strong>
                     </div>

@@ -801,8 +801,8 @@ const Theme = {
             if (['system', 'light', 'dark'].includes(savedSetting.themeMode)) {
                 mode = savedSetting.themeMode;
             }
-            this.applyTextScale(savedSetting.textScale || 100);
         } catch (e) {}
+        this.applyTextScale(this.getTextScale());
 
         let theme = localStorage.getItem('bazzar_theme');
         if (theme !== 'dark' && theme !== 'light') {
@@ -842,13 +842,60 @@ const Theme = {
         }
     },
 
-    applyTextScale(scale) {
-        const valid = [90, 100, 110];
-        const num = valid.includes(Number(scale)) ? Number(scale) : 100;
+    normalizeTextScale(scale) {
+        const num = Number(scale);
+        return (num === 90 || num === 100 || num === 110) ? num : 100;
+    },
+
+    getTextScale() {
         try {
+            let raw = localStorage.getItem('bazzar_text_scale');
+            if (!raw && window.AndroidBridge && window.AndroidBridge.getData) {
+                raw = window.AndroidBridge.getData('bazzar_text_scale');
+            }
+            const num = Number(raw);
+            if (num === 90 || num === 100 || num === 110) return num;
+        } catch (e) {}
+        try {
+            const s = (window.Store && typeof Store.getSettings === 'function')
+                ? (Store.getSettings() || {})
+                : {};
+            const sNum = Number(s.textScale);
+            if (sNum === 90 || sNum === 100 || sNum === 110) return sNum;
+        } catch (e) {}
+        return 100;
+    },
+
+    setTextScale(scale) {
+        const num = this.normalizeTextScale(scale);
+        try {
+            localStorage.setItem('bazzar_text_scale', String(num));
+            if (window.AndroidBridge && window.AndroidBridge.saveData) {
+                window.AndroidBridge.saveData('bazzar_text_scale', String(num));
+            }
+        } catch (e) {}
+        try {
+            if (window.Store && typeof Store.updateSettings === 'function') {
+                Store.updateSettings({ textScale: num });
+            }
+        } catch (e) {}
+        this.applyTextScale(num);
+        return num;
+    },
+
+    applyTextScale(scale) {
+        const num = this.normalizeTextScale(scale);
+        try {
+            document.documentElement.setAttribute('data-text-scale', String(num));
             document.documentElement.style.setProperty('--app-text-scale', String(num / 100));
             document.documentElement.style.fontSize = `${num}%`;
         } catch (e) {}
+        if (window.ReportsModule && (window.ReportsModule.trendChart || window.ReportsModule.paymentChart)) {
+            if (!window.App || window.App.currentView === 'reports') {
+                try { window.ReportsModule.render(); } catch (e) {}
+            }
+        }
+        return num;
     },
 
     apply(theme) {

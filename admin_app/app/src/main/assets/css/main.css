@@ -82,13 +82,13 @@
     --radius-xl: 18px;
 
     /* MARKAZIY SHRIFT O'LCHAMLARI (Theme Tokenlar) */
-    --font-xs: 13px;             /* badge, mayda meta (min 13px) */
-    --font-sm: 14px;             /* ikkilamchi matn, pastki panel, yordamchi matn (kamida 14px) */
-    --font-base: 16px;           /* asosiy matn, input, select, tugmalar (kamida 16px) */
-    --font-md: 18px;             /* kichik sarlavha, muhim yozuvlar */
-    --font-lg: 20px;             /* o'rta sarlavha, karta summalar */
-    --font-xl: 24px;             /* katta summalar */
-    --font-2xl: 28px;            /* asosiy kassa ko'rsatkichlari */
+    --font-xs: 0.8125rem;        /* badge, mayda meta (13px @ 100%) */
+    --font-sm: 0.875rem;         /* ikkilamchi matn, pastki panel, yordamchi matn (14px @ 100%) */
+    --font-base: 1rem;           /* asosiy matn, input, select, tugmalar (16px @ 100%) */
+    --font-md: 1.125rem;         /* kichik sarlavha, muhim yozuvlar (18px @ 100%) */
+    --font-lg: 1.25rem;          /* o'rta sarlavha, karta summalar (20px @ 100%) */
+    --font-xl: 1.5rem;           /* katta summalar (24px @ 100%) */
+    --font-2xl: 1.75rem;         /* asosiy kassa ko'rsatkichlari (28px @ 100%) */
 
     --line-height-base: 1.5;     /* 1.4 - 1.6 qulay oraliq */
 
@@ -180,8 +180,12 @@
     padding: 0;
 }
 
+html[data-text-scale="90"]  { font-size: 90%; }
+html[data-text-scale="100"] { font-size: 100%; }
+html[data-text-scale="110"] { font-size: 110%; }
+
 html {
-    font-size: 16px;
+    font-size: 100%;
     -webkit-text-size-adjust: 100%;
     width: 100%;
     max-width: 100%;
@@ -321,7 +325,7 @@ body {
 }
 
 .page-title {
-    font-size: clamp(16px, 3.8vw, 19px);
+    font-size: clamp(1rem, 0.75rem + 1vw, 1.1875rem);
     font-weight: 700;
     color: var(--text-main);
     line-height: 1.25;
@@ -504,7 +508,7 @@ body.keyboard-open .bottom-nav-wrapper {
 }
 
 .bottom-nav-item span {
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     font-weight: 500;
     line-height: 1.1;
     white-space: nowrap;
@@ -545,7 +549,7 @@ body.keyboard-open .bottom-nav-wrapper {
     right: 10px;
     background-color: var(--danger);
     color: #ffffff;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 700;
     padding: 1px 5px;
     border-radius: 10px;
@@ -571,7 +575,7 @@ body.keyboard-open .bottom-nav-wrapper {
         min-height: 52px;
     }
     .page-title {
-        font-size: 15.5px;
+        font-size: 0.96875rem;
     }
     .page-subtitle {
         display: none;
@@ -604,7 +608,7 @@ body.keyboard-open .bottom-nav-wrapper {
         padding: 4px 4px 6px 4px;
     }
     .bottom-nav-item span {
-        font-size: 13px;
+        font-size: 0.8125rem;
     }
 }
 
@@ -615,7 +619,7 @@ body.keyboard-open .bottom-nav-wrapper {
         min-height: 54px;
     }
     .page-title {
-        font-size: 16.5px;
+        font-size: 1.03125rem;
     }
     .page-subtitle {
         display: none;
@@ -639,7 +643,7 @@ body.keyboard-open .bottom-nav-wrapper {
         min-height: 56px;
     }
     .page-title {
-        font-size: 17.5px;
+        font-size: 1.09375rem;
     }
     .system-clock, .topbar-web-btn {
         display: none !important;
@@ -660,7 +664,7 @@ body.keyboard-open .bottom-nav-wrapper {
         min-height: 60px;
     }
     .page-title {
-        font-size: 18.5px;
+        font-size: 1.15625rem;
     }
     .page-subtitle {
         display: block;
@@ -745,14 +749,14 @@ body.is-home-view .toast-container {
 }
 
 .bottom-nav-item span {
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     line-height: 1.15;
 }
 
 @media (max-width: 480px) {
     .page-subtitle {
         display: block !important;
-        font-size: 11.5px;
+        font-size: 0.71875rem;
         line-height: 1.25;
         margin-top: 1px;
     }
@@ -764,7 +768,7 @@ body.is-home-view .toast-container {
         padding: 5px 7px 7px 7px;
     }
     .bottom-nav-item span {
-        font-size: 11.5px;
+        font-size: 0.71875rem;
     }
     body:not(.is-home-view) .content-body {
         padding-bottom: calc(var(--bottom-nav-height) + 28px + var(--safe-bottom));
@@ -808,7 +812,7 @@ body.is-home-view .toast-container {
         height: 40px;
         padding: 0 12px;
         justify-content: center;
-        font-size: 13.5px;
+        font-size: 0.84375rem;
     }
     .topbar-pos-btn {
         width: 44px;
@@ -860,7 +864,7 @@ html, body {
     filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.18));
 }
 .report-brand-title {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 900;
     letter-spacing: 0.6px;
     color: var(--text-main);

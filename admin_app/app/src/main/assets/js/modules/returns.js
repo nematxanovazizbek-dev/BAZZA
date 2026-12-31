@@ -149,13 +149,13 @@ const ReturnsModule = {
                                                 <span>${Utils.formatDateTime(r.date)}</span>
                                                 ${r.reason ? `<span>· ${Utils.escapeHtml(r.reason)}</span>` : ''}
                                             </div>
-                                            <div style="margin-top: 6px; font-size: 14.5px; color: var(--text-main); font-weight: 500;">${itemsText}</div>
+                                            <div style="margin-top: 6px; font-size: 0.90625rem; color: var(--text-main); font-weight: 500;">${itemsText}</div>
                                         </div>
                                     </div>
                                     <div class="debtor-right">
                                         <div class="debtor-amounts">
                                             <div class="debtor-remaining" style="color: var(--danger);">-${Utils.formatDual(r.totalAmount, r.totalAmountUsd, { html: true, settings })}</div>
-                                            <div style="font-size: 13px; color: var(--text-muted);">${r.totalQuantity || 0} dona qaytdi</div>
+                                            <div style="font-size: 0.8125rem; color: var(--text-muted);">${r.totalQuantity || 0} dona qaytdi</div>
                                         </div>
                                         <button type="button" class="btn btn-outline btn-sm" onclick="SalesModule.viewReceipt('${r.saleId}')">Chek</button>
                                     </div>
@@ -252,14 +252,14 @@ const ReturnsModule = {
                         <div style="padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
                             <div style="flex: 1; min-width: 180px;">
                                 <div style="font-weight: 700; color: var(--text-main);">${Utils.escapeHtml(item.productName)}</div>
-                                <div style="font-size: 13px; color: var(--text-muted);">
+                                <div style="font-size: 0.8125rem; color: var(--text-muted);">
                                     Sotilgan: ${item.quantity} ${Utils.escapeHtml(item.unit || 'dona')}
                                     ${item.returnedQuantity ? ` · Oldin qaytgan: ${item.returnedQuantity}` : ''}
                                     · Narxi: ${Utils.formatDual(item.sellPrice, item.sellPriceUsd)}
                                 </div>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Qaytarish:</label>
+                                <label style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);">Qaytarish:</label>
                                 <input type="number" class="form-control ret-qty-input" data-index="${idx}" data-max="${avail}" value="${avail}" min="0" max="${avail}" step="any" style="width: 96px; min-height: 40px; text-align: center; font-weight: 700;">
                             </div>
                         </div>

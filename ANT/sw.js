@@ -1,14 +1,14 @@
-const CACHE_NAME = 'bazzar-site-v2.3.6';
+const CACHE_NAME = 'bazzar-site-v2.3.7';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './manifest.json?v=2.3.6',
+  './manifest.json?v=2.3.7',
   './favicon.ico',
   './apple-touch-icon.png',
   './css/style.css',
-  './css/style.css?v=2.3.6',
+  './css/style.css?v=2.3.7',
   './icons/favicon.ico',
   './icons/favicon-16.png',
   './icons/favicon-32.png',
@@ -20,11 +20,11 @@ const PRECACHE_URLS = [
   './icons/maskable-512.png',
   './icons/icon-1024.png',
   './icons/logo-shaffof.png',
-  './js/products.js?v=2.3.6',
-  './js/main.js?v=2.3.6',
+  './js/products.js?v=2.3.7',
+  './js/main.js?v=2.3.7',
   '../admin/js/supabase.min.js',
-  '../admin/js/supabase.js?v=2.3.6',
-  '../admin/js/store.js?v=2.3.6'
+  '../admin/js/supabase.js?v=2.3.7',
+  '../admin/js/store.js?v=2.3.7'
 ];
 
 self.addEventListener('install', (event) => {

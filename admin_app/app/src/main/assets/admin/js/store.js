@@ -2612,7 +2612,16 @@ class StoreManager {
             throw new Error("Noto'g'ri fayl formati!");
         }
 
-        if (importedData.settings) this._set(STORAGE_KEYS.SETTINGS, importedData.settings);
+        if (importedData.settings) {
+            this._set(STORAGE_KEYS.SETTINGS, importedData.settings);
+            const sc = Number(importedData.settings.textScale);
+            if (sc === 90 || sc === 100 || sc === 110) {
+                this._setRaw('bazzar_text_scale', String(sc));
+                if (typeof window !== 'undefined' && window.Theme && typeof window.Theme.applyTextScale === 'function') {
+                    window.Theme.applyTextScale(sc);
+                }
+            }
+        }
         if (Array.isArray(importedData.products)) this._set(STORAGE_KEYS.PRODUCTS, importedData.products);
         {
             const importedCats = Array.isArray(importedData.categories) ? [...importedData.categories] : [];

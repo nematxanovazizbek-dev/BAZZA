@@ -314,7 +314,7 @@ const DebtsModule = {
                     </div>
                     <div class="kpi-strip-item" ${topDebtor ? `style="cursor: pointer;" onclick="DebtsModule.openDebtorHistoryModal('${Utils.escapeHtml(topDebtor.key)}')"` : ''}>
                         <div class="kpi-strip-label">Eng katta qarzdor</div>
-                        <div class="kpi-strip-value" style="font-size: 16px;">${topDebtor ? Utils.escapeHtml(topDebtor.name) : "Yo'q"}</div>
+                        <div class="kpi-strip-value" style="font-size: 1rem;">${topDebtor ? Utils.escapeHtml(topDebtor.name) : "Yo'q"}</div>
                         <div class="kpi-strip-sub" style="color: var(--danger); font-weight: 700;">
                             ${topDebtor ? Utils.formatDual(topDebtor.remainingUzs, topDebtor.remainingUsd, { inline: true, html: true, settings }) : "0 so'm"}
                         </div>
@@ -696,8 +696,8 @@ const DebtsModule = {
         const body = `
             <form id="debtPaySubmitForm" onsubmit="DebtsModule.submitPayDebt(event)">
                 <div class="profile-summary-banner" style="margin-bottom: 16px;">
-                    <div style="font-size: 13px; color: var(--text-muted);">${Utils.escapeHtml(subtitle)}</div>
-                    <div style="font-size: 20px; font-weight: 800; color: var(--danger); margin-top: 4px;">
+                    <div style="font-size: 0.8125rem; color: var(--text-muted);">${Utils.escapeHtml(subtitle)}</div>
+                    <div style="font-size: 1.25rem; font-weight: 800; color: var(--danger); margin-top: 4px;">
                         Joriy Qarz: ${Utils.formatDual(remainingUzs, remainingUsd)}
                     </div>
                 </div>
@@ -795,7 +795,7 @@ const DebtsModule = {
                         <input type="checkbox" class="batch-debt-cb" data-uzs="${d.remainingUzs}" data-usd="${d.remainingUsd}" value="${Utils.escapeHtml(d.entries.map(e => e.uid).join(','))}" onchange="DebtsModule.updateBatchSummary()" style="width: 18px; height: 18px; flex-shrink: 0;">
                         <div style="flex: 1; min-width: 0;">
                             <div style="font-weight: 700; color: var(--text-main);">${Utils.escapeHtml(d.name)}</div>
-                            <div style="font-size: 13px; color: var(--text-muted);">${d.openCount} ta qarz · ${Utils.escapeHtml(d.phone || '-')}</div>
+                            <div style="font-size: 0.8125rem; color: var(--text-muted);">${d.openCount} ta qarz · ${Utils.escapeHtml(d.phone || '-')}</div>
                         </div>
                         <div style="text-align: right; font-weight: 800; color: var(--danger);">
                             ${Utils.formatDual(d.remainingUzs, d.remainingUsd, { html: true })}
@@ -866,42 +866,42 @@ const DebtsModule = {
             <div class="profile-summary-banner" style="margin-bottom: 16px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
                     <div>
-                        <div style="font-size: 19px; font-weight: 800; color: var(--text-main);">${Utils.escapeHtml(debtor.name)}</div>
-                        <div style="font-size: 14px; color: var(--text-muted);">${Utils.escapeHtml(debtor.phone || 'Telefon kiritilmagan')}</div>
+                        <div style="font-size: 1.1875rem; font-weight: 800; color: var(--text-main);">${Utils.escapeHtml(debtor.name)}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">${Utils.escapeHtml(debtor.phone || 'Telefon kiritilmagan')}</div>
                     </div>
                     <div style="text-align: right;">
-                        <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Qoldiq Qarz</div>
-                        <div style="font-size: 20px; font-weight: 800; color: var(--danger);">${Utils.formatDual(debtor.remainingUzs, debtor.remainingUsd, { settings })}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Qoldiq Qarz</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: var(--danger);">${Utils.formatDual(debtor.remainingUzs, debtor.remainingUsd, { settings })}</div>
                     </div>
                 </div>
             </div>
 
-            <h4 style="margin-bottom: 10px; font-size: 15px;">Qarz Yozuvlari (${debtor.entries.length} ta):</h4>
+            <h4 style="margin-bottom: 10px; font-size: 0.9375rem;">Qarz Yozuvlari (${debtor.entries.length} ta):</h4>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;">
                 ${debtor.entries.map(e => `
                     <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <div>
                             <div style="font-weight: 700;">${Utils.escapeHtml(e.receiptNumber)} · ${Utils.formatDate(e.date)}</div>
-                            <div style="font-size: 13px; color: var(--text-muted);">${Utils.escapeHtml(e.note || '')}</div>
+                            <div style="font-size: 0.8125rem; color: var(--text-muted);">${Utils.escapeHtml(e.note || '')}</div>
                         </div>
                         <div style="text-align: right;">
                             <div style="font-weight: 800; color: ${e.isPaid ? 'var(--success)' : 'var(--danger)'};">
                                 ${e.isPaid ? "To'langan" : `Qoldiq: ${Utils.formatDual(e.remainingUzs, e.remainingUsd, { settings })}`}
                             </div>
-                            <div style="font-size: 12px; color: var(--text-muted);">Jami: ${Utils.formatDual(e.originalUzs, e.originalUsd, { settings })}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Jami: ${Utils.formatDual(e.originalUzs, e.originalUsd, { settings })}</div>
                         </div>
                     </div>
                 `).join('')}
             </div>
 
-            <h4 style="margin-bottom: 10px; font-size: 15px;">To'lovlar Tarixi (${payments.length} ta):</h4>
-            ${payments.length === 0 ? `<div style="color: var(--text-muted); font-size: 14px;">Hali to'lov qilinmagan</div>` : `
+            <h4 style="margin-bottom: 10px; font-size: 0.9375rem;">To'lovlar Tarixi (${payments.length} ta):</h4>
+            ${payments.length === 0 ? `<div style="color: var(--text-muted); font-size: 0.875rem;">Hali to'lov qilinmagan</div>` : `
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     ${payments.map(p => `
                         <div style="padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; gap: 10px;">
                             <div>
                                 <div style="font-weight: 600;">${Utils.formatDateTime(p.date)}</div>
-                                <div style="font-size: 13px; color: var(--text-muted);">${Utils.escapeHtml(p.note || "Qarz to'lovi")}</div>
+                                <div style="font-size: 0.8125rem; color: var(--text-muted);">${Utils.escapeHtml(p.note || "Qarz to'lovi")}</div>
                             </div>
                             <div style="font-weight: 800; color: var(--success);">+${Utils.formatDual(p.amount, p.amountUsd, { settings })}</div>
                         </div>
@@ -954,9 +954,9 @@ const DebtsModule = {
             </div>
             <div style="padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--surface-2);">
                 <div style="font-weight: 700; margin-bottom: 6px;">Valyuta bo'yicha qoldiq qarz:</div>
-                <div style="font-size: 15px;">So'mda yozilgan: <strong>${Utils.formatMoney(tot.nativeUzs)}</strong></div>
-                <div style="font-size: 15px; margin-top: 4px;">Dollarda yozilgan: <strong>${Utils.formatUsd(tot.nativeUsd)}</strong></div>
-                <div style="font-size: 16px; margin-top: 8px; color: var(--primary); font-weight: 800;">Umumiy ekvivalent: ${Utils.formatDual(tot.totalUzs, tot.totalUsd, { settings })}</div>
+                <div style="font-size: 0.9375rem;">So'mda yozilgan: <strong>${Utils.formatMoney(tot.nativeUzs)}</strong></div>
+                <div style="font-size: 0.9375rem; margin-top: 4px;">Dollarda yozilgan: <strong>${Utils.formatUsd(tot.nativeUsd)}</strong></div>
+                <div style="font-size: 1rem; margin-top: 8px; color: var(--primary); font-weight: 800;">Umumiy ekvivalent: ${Utils.formatDual(tot.totalUzs, tot.totalUsd, { settings })}</div>
             </div>
         `;
         const footer = `<button type="button" class="btn btn-secondary" onclick="Utils.closeModal('debtActionModal')">Yopish</button>`;

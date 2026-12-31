@@ -7,7 +7,7 @@
  */
 
 const SettingsModule = {
-    APP_VERSION: 'v2.3.6',
+    APP_VERSION: 'v2.3.7',
     activeDesktopSection: 'store',
 
     init() {
@@ -241,7 +241,9 @@ const SettingsModule = {
             const themeMode = (window.Theme && typeof Theme.getMode === 'function')
                 ? Theme.getMode()
                 : (settings.themeMode || 'system');
-            const textScale = Number(settings.textScale) || 100;
+            const textScale = (window.Theme && typeof Theme.getTextScale === 'function')
+                ? Theme.getTextScale()
+                : (Number(settings.textScale) || 100);
             const usdRate = Number(settings.usdRate) || 12850;
             const receiptWidth = String(settings.receiptWidth || '80');
 
@@ -755,7 +757,7 @@ const SettingsModule = {
                             <div class="set-group-card">
                                 <div class="set-row">
                                     <div class="set-row-left">
-                                        <img src="./icons/logo-shaffof.png?v=2.3.6" alt="BAZZAR" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;">
+                                        <img src="./icons/logo-shaffof.png?v=2.3.7" alt="BAZZAR" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;">
                                         <div class="set-row-text">
                                             <div class="set-row-title">BAZZAR</div>
                                             <div class="set-row-sub">Savdo, ombor, kassa va qarz daftari tizimi</div>
@@ -830,9 +832,13 @@ const SettingsModule = {
 
     setTextScale(scale) {
         const s = [90, 100, 110].includes(Number(scale)) ? Number(scale) : 100;
-        Store.updateSettings({ textScale: s });
-        if (window.Theme && typeof Theme.applyTextScale === 'function') {
-            Theme.applyTextScale(s);
+        if (window.Theme && typeof Theme.setTextScale === 'function') {
+            Theme.setTextScale(s);
+        } else {
+            Store.updateSettings({ textScale: s });
+            if (window.Theme && typeof Theme.applyTextScale === 'function') {
+                Theme.applyTextScale(s);
+            }
         }
         this.render();
     },
@@ -896,7 +902,7 @@ const SettingsModule = {
             'Dollar kursi (1 $ = so\'m)',
             `
                 <form id="manualRateModalForm" onsubmit="SettingsModule.saveManualRate(event)">
-                    <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px 0;">
+                    <p style="font-size:0.8125rem;color:var(--text-muted);margin:0 0 12px 0;">
                         Kurs orqa fonda avtomatik yangilanadi. Zarur bo'lsa, quyida qo'lda tuzatish kiritishingiz mumkin.
                     </p>
                     <div class="form-group">
@@ -935,7 +941,7 @@ const SettingsModule = {
                         <label class="form-label">Logotip (ixtiyoriy)</label>
                         <div style="display:flex;align-items:center;gap:12px;">
                             <div id="settingsLogoPreview" style="width:84px;height:52px;border-radius:10px;border:1px dashed var(--border-color);background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;" onclick="document.getElementById('settingsLogoFileInput').click()">
-                                <img src="${s.logo || './icons/logo-shaffof.png?v=2.3.6'}" alt="BAZZAR" style="max-width:100%;max-height:100%;object-fit:contain;">
+                                <img src="${s.logo || './icons/logo-shaffof.png?v=2.3.7'}" alt="BAZZAR" style="max-width:100%;max-height:100%;object-fit:contain;">
                             </div>
                             <input type="file" id="settingsLogoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" onchange="SettingsModule.handleLogoUpload(event)">
                             <input type="hidden" id="setCompanyLogo" value="${s.logo || ''}">
@@ -1063,11 +1069,11 @@ const SettingsModule = {
         this._openDynModal(
             "Biz bilan bog'lanish",
             `
-                <div style="font-size:13.5px;line-height:1.6;color:var(--text-main);">
+                <div style="font-size:0.84375rem;line-height:1.6;color:var(--text-main);">
                     <p style="margin:0 0 10px 0;">Savol, taklif yoki texnik yordam uchun do'kon ma'muriyati bilan bog'laning:</p>
                     <div><strong>Telefon:</strong> ${Utils.escapeHtml(s.phone || '+998 (91) 346-35-32')}</div>
                     <div><strong>Manzil:</strong> ${Utils.escapeHtml(s.address || 'Toshkent')}</div>
-                    <div style="margin-top:8px;color:var(--text-muted);font-size:12px;">BAZZAR POS ${this.APP_VERSION}</div>
+                    <div style="margin-top:8px;color:var(--text-muted);font-size:0.75rem;">BAZZAR POS ${this.APP_VERSION}</div>
                 </div>
             `,
             `<button type="button" class="btn btn-primary" onclick="SettingsModule._closeDynModal()">Yopish</button>`
@@ -1079,10 +1085,10 @@ const SettingsModule = {
     // ==========================================
     _renderTeamInnerHtml() {
         if (!window.Auth || !Auth.isAuthenticated()) {
-            return `<div style="font-size:13px;color:var(--text-muted);">Jamoa va xodimlarni boshqarish uchun akkaunt bilan tizimga kiring.</div>`;
+            return `<div style="font-size:0.8125rem;color:var(--text-muted);">Jamoa va xodimlarni boshqarish uchun akkaunt bilan tizimga kiring.</div>`;
         }
         if (!Auth.isOwner()) {
-            return `<div style="font-size:13px;color:var(--text-muted);">Faqat do'kon egasi xodimlarni taklif qilishi va ruxsatlarni boshqarishi mumkin.</div>`;
+            return `<div style="font-size:0.8125rem;color:var(--text-muted);">Faqat do'kon egasi xodimlarni taklif qilishi va ruxsatlarni boshqarishi mumkin.</div>`;
         }
         const t = (k, p) => (window.I18n ? I18n.t(k, p) : k);
         const permKeys = Auth.PERM_KEYS || ['sales', 'inventory', 'debts', 'returns', 'customers', 'suppliers', 'expenses', 'reports', 'settings'];
@@ -1109,7 +1115,7 @@ const SettingsModule = {
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%;">${t('staff.inviteBtn')}</button>
             </form>
-            <div class="js-staff-members-container" style="font-size:13px;color:var(--text-muted);">Yuklanmoqda...</div>`;
+            <div class="js-staff-members-container" style="font-size:0.8125rem;color:var(--text-muted);">Yuklanmoqda...</div>`;
     },
 
     async loadStaffList() {
@@ -1129,15 +1135,15 @@ const SettingsModule = {
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                             <div>
                                 <strong style="color:var(--text-main);">${Utils.escapeHtml(name)}</strong>
-                                <span style="margin-left:6px;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--surface-2);">${isOwn ? t('app.ownerBadge') : t('app.staffBadge')}</span>
-                                <div style="font-size:12px;color:var(--text-muted);">${Utils.escapeHtml(email)}</div>
+                                <span style="margin-left:6px;font-size:0.6875rem;padding:2px 7px;border-radius:999px;background:var(--surface-2);">${isOwn ? t('app.ownerBadge') : t('app.staffBadge')}</span>
+                                <div style="font-size:0.75rem;color:var(--text-muted);">${Utils.escapeHtml(email)}</div>
                             </div>
                             ${!isOwn ? `<button type="button" class="btn btn-sm btn-danger" onclick="SettingsModule.handleRemoveStaff('${m.id}')">O'chirish</button>` : ''}
                         </div>
                         ${!isOwn ? `
                             <div class="bazzar-perm-grid" style="margin-top:10px;margin-bottom:6px;">
                                 ${permKeys.map(pk => `
-                                    <label class="bazzar-perm-item" style="padding:5px 8px;font-size:12px;">
+                                    <label class="bazzar-perm-item" style="padding:5px 8px;font-size:0.75rem;">
                                         <input type="checkbox" data-member="${m.id}" data-perm="${pk}" ${m.permissions && m.permissions[pk] ? 'checked' : ''} onchange="SettingsModule.handleToggleMemberPerm('${m.id}')">
                                         <span>${Utils.escapeHtml(t('staff.perms.' + pk))}</span>
                                     </label>
@@ -1155,13 +1161,13 @@ const SettingsModule = {
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px dashed var(--border-color);border-radius:9px;margin-bottom:6px;">
                             <div>
                                 <strong style="color:var(--text-main);">${Utils.escapeHtml(inv.full_name || inv.email)}</strong>
-                                <div style="font-size:12px;color:var(--text-muted);">${Utils.escapeHtml(inv.email)}</div>
+                                <div style="font-size:0.75rem;color:var(--text-muted);">${Utils.escapeHtml(inv.email)}</div>
                             </div>
                             <button type="button" class="btn btn-sm btn-outline" onclick="SettingsModule.handleRevokeInvite('${inv.id}')">Bekor qilish</button>
                         </div>
                     `).join('')}
                 </div>
-            ` : `<div style="margin-top:8px;font-size:12px;">${t('staff.noPendingInvites')}</div>`;
+            ` : `<div style="margin-top:8px;font-size:0.75rem;">${t('staff.noPendingInvites')}</div>`;
 
             const outHtml = `<div style="font-weight:700;color:var(--text-main);margin-bottom:8px;">${t('staff.membersListTitle')}</div>${membersHtml}${invitesHtml}`;
             boxes.forEach(b => { b.innerHTML = outHtml; });
@@ -1257,7 +1263,7 @@ const SettingsModule = {
         const fileInput = document.getElementById('settingsLogoFileInput');
         if (fileInput) fileInput.value = '';
         const preview = document.getElementById('settingsLogoPreview');
-        if (preview) preview.innerHTML = '<img src="./icons/logo-shaffof.png?v=2.3.6" alt="BAZZAR" style="max-width:100%;max-height:100%;object-fit:contain;">';
+        if (preview) preview.innerHTML = '<img src="./icons/logo-shaffof.png?v=2.3.7" alt="BAZZAR" style="max-width:100%;max-height:100%;object-fit:contain;">';
         const removeBtn = document.getElementById('settingsLogoRemoveBtn');
         if (removeBtn) removeBtn.style.display = 'none';
         Utils.showToast("Logotip o'chirildi", "info");

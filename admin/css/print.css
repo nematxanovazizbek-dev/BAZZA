@@ -33,7 +33,7 @@
 }
 
 .receipt-logo {
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 800;
     text-transform: uppercase;
     margin-bottom: 4px;
@@ -41,13 +41,13 @@
 }
 
 .receipt-sub {
-    font-size: 11px;
+    font-size: 0.6875rem;
     line-height: 1.35;
     color: #1e293b;
 }
 
 .receipt-meta {
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     margin-bottom: 12px;
     line-height: 1.45;
     border-bottom: 1px dashed #000000;
@@ -63,7 +63,7 @@
 .receipt-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11.5px;
+    font-size: 0.71875rem;
     margin-bottom: 12px;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .receipt-item-spec {
-    font-size: 10px;
+    font-size: 0.625rem;
     color: #475569;
 }
 
@@ -102,7 +102,7 @@
 .receipt-totals {
     border-top: 1px dashed #000000;
     padding-top: 8px;
-    font-size: 12px;
+    font-size: 0.75rem;
     margin-bottom: 12px;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .receipt-totals-row.grand-total {
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 800;
     border-top: 1.5px solid #000000;
     border-bottom: 1.5px solid #000000;
@@ -124,7 +124,7 @@
 
 .receipt-footer {
     text-align: center;
-    font-size: 10.5px;
+    font-size: 0.65625rem;
     line-height: 1.4;
     border-top: 1px dashed #000000;
     padding-top: 10px;
@@ -132,7 +132,7 @@
 }
 
 .receipt-policy {
-    font-size: 10px;
+    font-size: 0.625rem;
     margin-top: 6px;
     font-style: italic;
     color: #334155;
@@ -147,13 +147,13 @@
 
 .receipt-barcode {
     font-family: 'Courier New', monospace;
-    font-size: 20px;
+    font-size: 1.25rem;
     letter-spacing: 4px;
     font-weight: 900;
 }
 
 .receipt-barcode-number {
-    font-size: 10px;
+    font-size: 0.625rem;
     letter-spacing: 2px;
     margin-top: 2px;
 }
@@ -170,6 +170,10 @@
     @page {
         margin: 4mm 2mm;
         size: 80mm auto;
+    }
+
+    html {
+        font-size: 16px !important;
     }
 
     html, body {
